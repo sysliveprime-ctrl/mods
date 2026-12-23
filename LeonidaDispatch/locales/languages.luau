@@ -1,0 +1,9 @@
+-- Generated from locales/languages.json.
+return {
+    { id = "fr", name = "Français", load = function() return require("leonida_dispatch/langues/lang_fr") end },
+    { id = "en", name = "English", load = function() return require("leonida_dispatch/langues/lang_en") end },
+    { id = "ru", name = "Русский", load = function() return require("leonida_dispatch/langues/lang_ru") end },
+    { id = "es", name = "Español", load = function() return require("leonida_dispatch/langues/lang_es") end },
+    { id = "de", name = "Deutsch", load = function() return require("leonida_dispatch/langues/lang_de") end },
+    { id = "zh-CN", name = "简体中文", load = function() return require("leonida_dispatch/langues/lang_zh_cn") end },
+}
