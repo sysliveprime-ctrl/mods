@@ -1,0 +1,10 @@
+{
+  "schema": "vise.mod.v1",
+  "id": "atm_mod",
+  "name": "Better ATMs",
+  "version": "1.0.1",
+  "entry": "scripts/main.luau",
+  "plugins": [
+    "plugins/atm-mod.asi"
+  ]
+}
