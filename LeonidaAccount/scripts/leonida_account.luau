@@ -59,16 +59,16 @@ local BANKS: { Bank } = {
     bank(1747.4, 1315.1, 3.9, "Lombank", 10, "Ocean Beach"),
     bank(1652.0, 32.3, 3.2, "Lombank", 10, "Vice Beach"),
     bank(-1134.9, -1452.4, 3.0, "Lombank", 10, "Tequesta"),
-    bank(1712.4, 1347.6, 3.7, "Leonida National Bank", 10, "Ocean Beach", true),
-    bank(-543.2, -293.6, 3.2, "Leonida National Bank", 10, "Downtown Vice City", true),
-    bank(-6934.2, 269.9, 14.3, "Gibson Brothers Bank", 10, "Capri"),
-    bank(-1392.9, 2803.7, 10.8, "Druthers State Bank", 10, "Belville"),
+    bank(1712.4, 1347.6, 3.7, "Национальный банк Леониды", 10, "Ocean Beach", true),
+    bank(-543.2, -293.6, 3.2, "Национальный банк Леониды", 10, "Downtown Vice City", true),
+    bank(-6934.2, 269.9, 14.3, "Банк Гибсонов", 10, "Capri"),
+    bank(-1392.9, 2803.7, 10.8, "Госбанк Дразерс", 10, "Belville"),
 }
 -- Names on the map signs and in the map's Leonida Banks list: the bank, then the area. Long
 -- names are shortened here so that they fit the list.
 local SHORT_NAMES: { [string]: string } = {
-    ["Leonida National Bank"] = "National Bank", ["Gibson Brothers Bank"] = "Gibson Brothers",
-    ["Druthers State Bank"] = "Druthers Bank",
+    ["Национальный банк Леониды"] = "Национальный банк", ["Банк Гибсонов"] = "Gibson Brothers",
+    ["Госбанк Дразерс"] = "Банк Дразерс",
 }
 local SHORT_AREAS: { [string]: string } = { ["Downtown Vice City"] = "Downtown" }
 local SHOW_BANKS_ON_MAP = true   -- false: no bank signs on the map
@@ -95,7 +95,7 @@ local MENU_BACK_DELAY = 0.1
 -- If rows ever look blank or wrong, set this to false to use plain strings instead.
 local USE_TEXT_KEYS = true
 local PHONE_APP = true        -- false: no Leonida Account app on the phone
-local NEWS_DELAY = 20         -- seconds after a character change (or a save load) before "Lucia sent you $500"
+local NEWS_DELAY = 20         -- seconds after a character change (or a save load) before "Люсия прислала вам $500"
 
 ------------------------------------------------------------------ constants
 local ListMenu = require("leonida_list_menu")
@@ -218,19 +218,19 @@ end
 -- Books money in the game and returns how much really changed: the balance is read
 -- again afterwards. If it doesn't look changed yet but VISE reported success, VISE is
 -- trusted (cash into an empty $0 pocket lands a moment later) and the balance is checked
--- again a few seconds later. Second result: why nothing moved ("unreadable" or "refused").
+-- again a few seconds later. Second result: why nothing moved ("нечитаемо" or "отклонено").
 local function book(bucket: number, delta: number, who: string?): (number, string?)
     local before = balance(bucket)
     if before == nil then
         vise.log(string.format("[leonida] balance unreadable (bucket %08X)", bucket))
-        return 0, "unreadable"
+        return 0, "нечитаемо"
     end
     local answer = call("VISE::_ADD_CASH", "u32,i64->i64", bucket, delta)
     local after = balance(bucket)
     if after == nil then
         vise.log(string.format("[leonida] balance unreadable after booking (bucket %08X, asked %d, answer %s)",
             bucket, delta, tostring(answer)))
-        return 0, "unreadable"
+        return 0, "нечитаемо"
     end
     local moved = after - before
     -- the mod's own bookings don't count as late money showing up
@@ -252,7 +252,7 @@ local function book(bucket: number, delta: number, who: string?): (number, strin
     end
     vise.log(string.format("[leonida] asked %d, really %d (bucket %08X, before %d, after %d, answer %s)",
         delta, moved, bucket, before, after, tostring(answer)))
-    return moved, if moved == 0 then "refused" else nil
+    return moved, if moved == 0 then "отклонено" else nil
 end
 
 -- BuckMe room from the game (VISE 0.9.1 and newer): the game says how much more BuckMe
@@ -399,7 +399,7 @@ local function learnLimit(bank: number?)
     local old = learnedLimit
     learnedLimit = newLimit
     if save() then
-        vise.log("[leonida] BuckMe limit " .. (if old then "raised" else "set") .. ": " .. money(newLimit))
+        vise.log("[leonida] BuckMe limit " .. (if old then "повышен" else "set") .. ": " .. money(newLimit))
     else
         learnedLimit = old
     end
@@ -454,7 +454,7 @@ local function addHistory(who: string, kind: string, amount: number, other: stri
         .. (if other then "." .. shortWho(other) else "")
     table.insert(history, 1, entry)
     while #history > HISTORY_MAX do table.remove(history) end
-    saveOrRetry("history")
+    saveOrRetry("история")
 end
 
 -- This character's last transactions as panel lines, newest first.
@@ -466,12 +466,12 @@ local function historyLines(who: string, count: number): { string }
             local a = money(tonumber(amount) or 0)
             local otherName = NAMES[longWho(other or "")] or "?"
             -- One menu row each: what happened, then the amount (+ in, - out)
-            local line = if kind == "D" then "Cash in +" .. a
-                elseif kind == "W" then "Cash out -" .. a
-                elseif kind == "F" then "From BuckMe +" .. a
-                elseif kind == "B" then "To BuckMe -" .. a
-                elseif kind == "S" then "Sent to " .. otherName .. " -" .. a
-                elseif kind == "R" then "From " .. otherName .. " +" .. a
+            local line = if kind == "D" then "Наличные +" .. a
+                elseif kind == "W" then "Наличные -" .. a
+                elseif kind == "F" then "Из BuckMe +" .. a
+                elseif kind == "B" then "В BuckMe -" .. a
+                elseif kind == "S" then "Отправлено " .. otherName .. " -" .. a
+                elseif kind == "R" then "От " .. otherName .. " +" .. a
                 elseif kind == "P" or kind == "V" then "Vice Living -" .. a
                 elseif kind == "I" then "Vice Living +" .. a
                 else a
@@ -485,13 +485,13 @@ end
 ------------------------------------------------------------------ rules
 -- If something stands in the way, returns the text to show on the panel.
 local function blocked(onPhone: boolean?): string?
-    if not ready then return "The bank is unavailable right now." end
-    if call("VISE::_IS_MISSION_ACTIVE", "->b") ~= false then return "Not available during a mission." end
+    if not ready then return "Банк сейчас недоступен." end
+    if call("VISE::_IS_MISSION_ACTIVE", "->b") ~= false then return "Недоступно во время миссии." end
     local ped = me()
-    if ped == nil then return "The bank is unavailable right now." end
+    if ped == nil then return "Банк сейчас недоступен." end
     local wanted = call("PLAYER::GET_PLAYER_WANTED_LEVEL", "h->i32", ped)
-    if type(wanted) == "number" and wanted > 0 then return "Not available while wanted." end
-    if not onPhone and call("WEAPON::IS_PED_ARMED", "h,i32->b", ped, 6) == true then return "Put your weapon away." end
+    if type(wanted) == "number" and wanted > 0 then return "Недоступно в розыске." end
+    if not onPhone and call("WEAPON::IS_PED_ARMED", "h,i32->b", ped, 6) == true then return "Уберите оружие." end
     return nil
 end
 
@@ -499,21 +499,21 @@ end
 -- All return (error text, amount booked); on success the error is nil. The amount can be
 -- less than asked (pocket, limit or balance too small); the message shows the real amount.
 
-local MSG_UNREADABLE = "Couldn't read your balance. Nothing moved."
-local MSG_REFUSED = "The game didn't accept the transaction. Nothing moved."
-local MSG_SAVE = "Couldn't write to your save. Nothing moved."
+local MSG_UNREADABLE = "Не удалось прочитать баланс. Ничего не изменилось."
+local MSG_REFUSED = "Игра не приняла транзакцию. Ничего не изменилось."
+local MSG_SAVE = "Не удалось записать в сохранение. Ничего не изменилось."
 -- The game deletes a BuckMe at $0 (it also opens at $0) and only an ATM deposit brings it back.
-local MSG_BUCKME_EMPTY = "Your BuckMe is empty. Deposit some cash at an ATM first."
-local MSG_BUCKME_NOTHING = "Your BuckMe is empty. Nothing to move."
-local MSG_BUCKME_LAST = "Only $1 is left in BuckMe. It has to stay there."
+local MSG_BUCKME_EMPTY = "BuckMe пуст. Сначала внесите наличные через банкомат."
+local MSG_BUCKME_NOTHING = "BuckMe пуст. Нечего переводить."
+local MSG_BUCKME_LAST = "В BuckMe остался только $1. Он должен там остаться."
 
 local function placeName(bucket: number): string
-    return if bucket == WALLET then "pocket" else "BuckMe"
+    return if bucket == WALLET then "карман" else "BuckMe"
 end
 
 local function bookError(reason: string?): string
-    return if reason == "unreadable" then MSG_UNREADABLE
-        elseif reason == "full" then "BuckMe limit reached."
+    return if reason == "нечитаемо" then MSG_UNREADABLE
+        elseif reason == "full" then "Лимит BuckMe достигнут."
         else MSG_REFUSED
 end
 
@@ -526,7 +526,7 @@ local function deposit(who: string, bucket: number, amount: number): (string?, n
     local usable = if bucket == BANK then have - 1 else have
     amount = math.min(amount, usable)
     if amount <= 0 then
-        return (if bucket == WALLET then "You have no cash to deposit."
+        return (if bucket == WALLET then "Нет наличных для внесения."
             elseif have <= 0 then MSG_BUCKME_NOTHING else MSG_BUCKME_LAST), 0
     end
     local moved, reason = book(bucket, -amount)
@@ -540,7 +540,7 @@ local function deposit(who: string, bucket: number, amount: number): (string?, n
         local returned = math.clamp(book(bucket, taken), 0, taken)
         if returned < taken then
             accounts[who] = old + (taken - returned)
-            saveOrRetry("deposit refund short by " .. tostring(taken - returned))
+            saveOrRetry("возврат при внесении нехватает " .. tostring(taken - returned))
             vise.log(string.format("[leonida] deposit: save failed and only %s of %s went back; the rest stays on the account",
                 money(returned), money(taken)))
             addHistory(who, if bucket == WALLET then "D" else "F", taken - returned)
@@ -561,7 +561,7 @@ local DEBIT_WAIT = 3        -- seconds BuckMe normally has to go down
 local DEBIT_LATE = 60       -- seconds it is still watched after that
 local debitNative = true    -- false: the way before 0.4.9 (until the script loads again)
 local debit: { who: string, amount: number, before: number, waited: number, last: number, told: boolean }? = nil
-local MSG_DEBIT_WAIT = "One moment, BuckMe is still busy with the last transfer."
+local MSG_DEBIT_WAIT = "Подождите, BuckMe ещё занят прошлым переводом."
 local debitDone: ((who: string, text: string, isError: boolean) -> ())? = nil -- shows the result
 
 local function fromBuckMe(who: string, amount: number): (string?, number, ...string)
@@ -584,10 +584,10 @@ local function fromBuckMe(who: string, amount: number): (string?, number, ...str
         debitNative = false
         vise.log(string.format("[leonida] BuckMe transaction refused (asked %d, answer %s, BuckMe %d), the old way from now on",
             amount, tostring(took), have))
-        return "The game didn't accept it. Nothing moved, please try again.", 0
+        return "Игра не приняла операцию. Ничего не изменилось, попробуйте ещё раз.", 0
     end
     debit = { who = who, amount = amount, before = have, waited = 0, last = vise.time.clock(), told = false }
-    return nil, 0, "Moving " .. money(amount) .. " from BuckMe..."
+    return nil, 0, "Перевод " .. money(amount) .. " из BuckMe..."
 end
 
 -- Every tick while a BuckMe transaction is open.
@@ -608,12 +608,12 @@ local function debitTick(now: number)
             if w.bucket == BANK then w.base -= d.amount end
         end
         accounts[d.who] = (accounts[d.who] or 0) + d.amount
-        saveOrRetry("from BuckMe " .. tostring(d.amount))
+        saveOrRetry("из BuckMe " .. tostring(d.amount))
         vise.log(string.format("[leonida] deposited %s from BuckMe (game transaction, booked after %.2f s), account %s",
             money(d.amount), d.waited, money(accounts[d.who] or 0)))
         addHistory(d.who, "F", d.amount)
         local done = debitDone
-        if done then done(d.who, "Moved " .. money(d.amount) .. " from BuckMe.", false) end
+        if done then done(d.who, "Переведено " .. money(d.amount) .. " из BuckMe.", false) end
         return
     end
     if d.waited >= DEBIT_WAIT and not d.told then
@@ -622,7 +622,7 @@ local function debitTick(now: number)
         vise.log(string.format("[leonida] WARNING BuckMe didn't go down by %d (before %d, now %s): nothing added to the account, still watching",
             d.amount, d.before, tostring(have)))
         local done = debitDone
-        if done then done(d.who, "The game didn't move the money. Your account is unchanged.", true) end
+        if done then done(d.who, "Игра не перевела деньги. Счёт без изменений.", true) end
     elseif d.waited >= DEBIT_WAIT + DEBIT_LATE then
         debit = nil
         vise.log(string.format("[leonida] BuckMe transfer of %d given up, nothing was added to the account (BuckMe now %s)",
@@ -634,34 +634,34 @@ end
 -- later) goes back on the account, with a notice.
 giveBack = function(who: string, amount: number, bucket: number)
     accounts[who] = (accounts[who] or 0) + amount
-    saveOrRetry("give back " .. tostring(amount))
+    saveOrRetry("вернуть " .. tostring(amount))
     addHistory(who, if bucket == WALLET then "D" else "F", amount)
-    local where = if bucket == WALLET then "your pocket" else "BuckMe"
+    local where = if bucket == WALLET then "ваш карман" else "BuckMe"
     vise.log(string.format("[leonida] %s didn't reach %s: back on the account, now %s",
         money(amount), where, money(accounts[who] or 0)))
-    pendingNotice = string.format("%s didn't reach %s. It is back in your account.", money(amount), where)
+    pendingNotice = string.format("%s не дошёл(шла) до %s. Деньги вернулись на счёт.", money(amount), where)
 end
 -- ... and when it shows up there after all, it comes off the account again.
 takeBack = function(who: string, amount: number, bucket: number)
     local have = accounts[who] or 0
     local take = math.min(amount, have)
     accounts[who] = have - take
-    saveOrRetry("take back " .. tostring(take))
+    saveOrRetry("забрать " .. tostring(take))
     addHistory(who, if bucket == WALLET then "W" else "B", take)
-    local where = if bucket == WALLET then "your pocket" else "BuckMe"
+    local where = if bucket == WALLET then "ваш карман" else "BuckMe"
     vise.log(string.format("[leonida] %s reached %s late: taken off the account again (%s), now %s",
         money(amount), where, money(take), money(accounts[who] or 0)))
     if take < amount then
         vise.log(string.format("[leonida] WARNING: only %s of %s could be taken back (account too small)", money(take), money(amount)))
     end
-    pendingNotice = string.format("%s reached %s late. Taken off your account again.", money(amount), where)
+    pendingNotice = string.format("%s дошёл(шла) до %s с опозданием. Деньги снова списаны со счёта.", money(amount), where)
 end
 
 -- From the account into the game: take it off the account and save first, then book it
 -- in the game. If the game books less, only the part that didn't go through comes back.
 local function withdraw(who: string, bucket: number, amount: number, room: number): (string?, number)
     local old = accounts[who] or 0
-    if old <= 0 then return "Your account is empty.", 0 end
+    if old <= 0 then return "Счёт пуст.", 0 end
     if bucket == BANK then
         if debit then return MSG_DEBIT_WAIT, 0 end
         local have = balance(BANK)
@@ -670,8 +670,8 @@ local function withdraw(who: string, bucket: number, amount: number, room: numbe
     end
     amount = math.min(amount, old, room)
     if amount <= 0 then
-        return (if bucket == WALLET then "Your pocket is full (" .. money(WALLET_CAP) .. " max)."
-            else "BuckMe limit reached."), 0
+        return (if bucket == WALLET then "Карман полон (" .. money(WALLET_CAP) .. " макс)."
+            else "Лимит BuckMe достигнут."), 0
     end
     accounts[who] = old - amount
     if not save() then
@@ -684,7 +684,7 @@ local function withdraw(who: string, bucket: number, amount: number, room: numbe
         -- The part that didn't reach the game goes back on the account. This save must not
         -- be lost (the save now holds the smaller balance), so it is retried until it works.
         accounts[who] = old - given
-        saveOrRetry("withdraw short by " .. tostring(amount - given))
+        saveOrRetry("при снятии нехватает " .. tostring(amount - given))
         if given == 0 then return bookError(reason), 0 end
     end
     vise.log(string.format("[leonida] withdrew %s to %s, account %s", money(given), placeName(bucket), money(accounts[who] or 0)))
@@ -695,7 +695,7 @@ end
 -- Between Jason's and Lucia's accounts: only the save changes, nothing in the game.
 local function transfer(from: string, to: string, amount: number): (string?, number)
     local oldFrom, oldTo = accounts[from] or 0, accounts[to] or 0
-    if oldFrom <= 0 then return "Your account is empty.", 0 end
+    if oldFrom <= 0 then return "Счёт пуст.", 0 end
     amount = math.min(amount, oldFrom)
     accounts[from] = oldFrom - amount
     accounts[to] = oldTo + amount
@@ -757,17 +757,17 @@ local function amountOf(a: number): number
 end
 
 -- done: the message after a successful transaction (%s = amount booked)
-local DEPOSIT_CASH: Action = { text = "CASH TO ACCOUNT", done = "Deposited %s.", amounts = AMOUNTS_CASH, accent = "cash", run = function(who, a)
+local DEPOSIT_CASH: Action = { text = "НАЛИЧНЫЕ → СЧЁТ", done = "Внесено %s.", amounts = AMOUNTS_CASH, accent = "cash", run = function(who, a)
     return deposit(who, WALLET, amountOf(a)) end }
-local WITHDRAW_CASH: Action = { text = "ACCOUNT TO CASH", done = "Withdrew %s.", amounts = AMOUNTS_CASH, accent = "cash", run = function(who, a)
+local WITHDRAW_CASH: Action = { text = "СЧЁТ → НАЛИЧНЫЕ", done = "Снято %s.", amounts = AMOUNTS_CASH, accent = "cash", run = function(who, a)
     return withdraw(who, WALLET, amountOf(a), walletRoom()) end }
-local FROM_BUCKME: Action = { text = "BUCKME TO ACCOUNT", done = "Moved %s from BuckMe.", amounts = AMOUNTS_BUCKME, accent = "buckme", run = function(who, a)
+local FROM_BUCKME: Action = { text = "BUCKME → СЧЁТ", done = "Переведено %s из BuckMe.", amounts = AMOUNTS_BUCKME, accent = "buckme", run = function(who, a)
     return fromBuckMe(who, amountOf(a)) end }
-local TO_BUCKME: Action = { text = "ACCOUNT TO BUCKME", done = "Moved %s to BuckMe.", amounts = AMOUNTS_BUCKME, accent = "buckme", showsLimit = true, showsRoom = true, run = function(who, a)
+local TO_BUCKME: Action = { text = "СЧЁТ → BUCKME", done = "Переведено %s в BuckMe.", amounts = AMOUNTS_BUCKME, accent = "buckme", showsLimit = true, showsRoom = true, run = function(who, a)
     return withdraw(who, BANK, amountOf(a), buckmeRoom()) end }
-local SEND: Action = { text = "SEND", done = "Sent %s.", amounts = AMOUNTS_SEND,
-    label = function(who) return "SEND TO " .. string.upper(NAMES[otherOf(who) or ""] or "?") end,
-    doneFor = function(who) return "Sent %s to " .. (NAMES[otherOf(who) or ""] or "?") .. "." end,
+local SEND: Action = { text = "ОТПРАВИТЬ", done = "Отправлено %s.", amounts = AMOUNTS_SEND,
+    label = function(who) return "ОТПРАВИТЬ " .. string.upper(NAMES[otherOf(who) or ""] or "?") end,
+    doneFor = function(who) return "Отправлено %s " .. (NAMES[otherOf(who) or ""] or "?") .. "." end,
     -- Only once the other character has been played in this save (so not while the
     -- story hasn't introduced them yet, for example Lucia in prison at the start)
     only = function(who)
@@ -776,25 +776,25 @@ local SEND: Action = { text = "SEND", done = "Sent %s.", amounts = AMOUNTS_SEND,
     end,
     run = function(who, a)
         local to = otherOf(who)
-        if to == nil then return "Not available for this character.", 0 end
+        if to == nil then return "Недоступно для этого персонажа.", 0 end
         return transfer(who, to, amountOf(a))
     end }
-local HISTORY: Action = { text = "HISTORY", done = "", amounts = {}, isHistory = true,
+local HISTORY: Action = { text = "ИСТОРИЯ", done = "", amounts = {}, isHistory = true,
     run = function(_who, _a) return nil, 0 end }
 
 -- QUICK: one press, everything that fits (BuckMe keeps $1, the pocket holds $20,000,
 -- BuckMe stops at its limit). The list stays open, the result shows on the panel.
-local DEPOSIT_ALL_CASH: Action = { text = "DEPOSIT ALL CASH", done = "Deposited %s.", amounts = {}, instant = true, accent = "cash",
-    short = "All cash", preview = function(_who) return balance(WALLET) or 0 end,
+local DEPOSIT_ALL_CASH: Action = { text = "ВСЕ НАЛИЧНЫЕ", done = "Внесено %s.", amounts = {}, instant = true, accent = "cash",
+    short = "Все наличные", preview = function(_who) return balance(WALLET) or 0 end,
     run = function(who, _a) return deposit(who, WALLET, amountOf(ALL)) end }
-local DEPOSIT_ALL_BUCKME: Action = { text = "DEPOSIT ALL BUCKME", done = "Moved %s from BuckMe.", amounts = {}, instant = true, accent = "buckme",
-    short = "All BuckMe", preview = function(_who) return (balance(BANK) or 1) - 1 end,
+local DEPOSIT_ALL_BUCKME: Action = { text = "ВЕСЬ BUCKME", done = "Переведено %s из BuckMe.", amounts = {}, instant = true, accent = "buckme",
+    short = "Весь BuckMe", preview = function(_who) return (balance(BANK) or 1) - 1 end,
     run = function(who, _a) return fromBuckMe(who, amountOf(ALL)) end }
-local FILL_POCKET: Action = { text = "FILL POCKET", done = "Withdrew %s.", amounts = {}, instant = true, accent = "cash",
-    short = "Fill pocket", preview = function(who) return math.min(accounts[who] or 0, walletRoom()) end,
+local FILL_POCKET: Action = { text = "ПОПОЛНИТЬ КАРМАН", done = "Снято %s.", amounts = {}, instant = true, accent = "cash",
+    short = "Пополнить карман", preview = function(who) return math.min(accounts[who] or 0, walletRoom()) end,
     run = function(who, _a) return withdraw(who, WALLET, amountOf(ALL), walletRoom()) end }
-local FILL_BUCKME: Action = { text = "FILL BUCKME", done = "Moved %s to BuckMe.", amounts = {}, instant = true, accent = "buckme",
-    short = "Fill BuckMe", preview = function(who)
+local FILL_BUCKME: Action = { text = "ПОПОЛНИТЬ BUCKME", done = "Переведено %s в BuckMe.", amounts = {}, instant = true, accent = "buckme",
+    short = "Пополнить BuckMe", preview = function(who)
         if (balance(BANK) or 0) <= 0 then return 0 end
         return math.min(accounts[who] or 0, buckmeRoom())
     end,
@@ -802,15 +802,15 @@ local FILL_BUCKME: Action = { text = "FILL BUCKME", done = "Moved %s to BuckMe."
     run = function(who, _a) return withdraw(who, BANK, amountOf(ALL), buckmeRoom()) end }
 
 -- Everything in the pocket goes to the account, except the amount picked.
-local KEEP_IN_POCKET: Action = { text = "KEEP IN POCKET", done = "Deposited %s.", amounts = { 500, 1000, 2500, 5000, 10000 }, accent = "cash",
-    rowLabel = function(a) return "KEEP " .. money(a) end,
+local KEEP_IN_POCKET: Action = { text = "ОСТАВИТЬ В КАРМАНЕ", done = "Внесено %s.", amounts = { 500, 1000, 2500, 5000, 10000 }, accent = "cash",
+    rowLabel = function(a) return "ОСТАВИТЬ " .. money(a) end,
     run = function(who, a)
         local have = balance(WALLET)
         if have == nil then return MSG_UNREADABLE, 0 end
-        if have <= a then return "You have " .. money(have) .. " in your pocket. Nothing to deposit.", 0 end
+        if have <= a then return "У вас " .. money(have) .. " в кармане. Нечего вносить.", 0 end
         local why, moved = deposit(who, WALLET, have - a)
         if why then return why, moved end
-        return nil, moved, "Deposited " .. money(moved) .. ". " .. money(have - moved) .. " stays in your pocket."
+        return nil, moved, "Внесено " .. money(moved) .. ". " .. money(have - moved) .. " остаётся в кармане."
     end }
 
 -- BUCKME LIMIT: pick the story's limit for this save, or AUTOMATIC.
@@ -823,17 +823,17 @@ local function pickLimit(limit: number): (string?, number, ...string)
         chosenLimit = old
         return MSG_SAVE, 0
     end
-    vise.log("[leonida] BuckMe limit picked: " .. (if chosenLimit then money(chosenLimit) else "automatic"))
+    vise.log("[leonida] BuckMe limit picked: " .. (if chosenLimit then money(chosenLimit) else "авто"))
     if chosenLimit == nil then
-        return nil, 0, "BuckMe limit: automatic (" .. money(buckmeLimit()) .. " now)."
+        return nil, 0, "Лимит BuckMe: авто (" .. money(buckmeLimit()) .. " сейчас)."
     end
-    return nil, 0, "BuckMe limit set to " .. money(chosenLimit) .. "."
+    return nil, 0, "Лимит BuckMe установлен: " .. money(chosenLimit) .. "."
 end
 local BUCKME_LIMIT_PICK: Action = {
-    text = "BUCKME LIMIT", done = "", amounts = TIER_ROWS, showsLimit = true,
+    text = "ЛИМИТ BUCKME", done = "", amounts = TIER_ROWS, showsLimit = true,
     rowLabel = function(a)
-        if a == AUTO then return "AUTOMATIC" end
-        return money(a) .. " - CHAPTER " .. tostring(table.find(BUCKME_TIERS, a) or "?")
+        if a == AUTO then return "АВТОМАТИЧЕСКИ" end
+        return money(a) .. " — ГЛАВА " .. tostring(table.find(BUCKME_TIERS, a) or "?")
     end,
     -- not needed when the game itself says how much fits (VISE 0.9.1)
     only = function(_who) return BUCKME_LIMIT <= 0 and gameBankRoom() == nil end,
@@ -843,9 +843,9 @@ local BUCKME_LIMIT_PICK: Action = {
 -- The first list: a few headings, each opening its own short list (then BACK).
 type Group = { text: string, accent: string?, items: { Action } }
 local GROUPS: { Group } = {
-    { text = "QUICK", items = { DEPOSIT_ALL_CASH, DEPOSIT_ALL_BUCKME, KEEP_IN_POCKET, FILL_POCKET, FILL_BUCKME } },
-    { text = "CASH AND BUCKME", items = { DEPOSIT_CASH, WITHDRAW_CASH, FROM_BUCKME, TO_BUCKME } },
-    { text = "ACCOUNT", items = { SEND, HISTORY, BUCKME_LIMIT_PICK } },
+    { text = "БЫСТРО", items = { DEPOSIT_ALL_CASH, DEPOSIT_ALL_BUCKME, KEEP_IN_POCKET, FILL_POCKET, FILL_BUCKME } },
+    { text = "НАЛИЧНЫЕ И BUCKME", items = { DEPOSIT_CASH, WITHDRAW_CASH, FROM_BUCKME, TO_BUCKME } },
+    { text = "СЧЁТ", items = { SEND, HISTORY, BUCKME_LIMIT_PICK } },
 }
 
 -- The headings and actions shown to this character, in menu order (empty headings left out).
@@ -960,7 +960,7 @@ local function refreshPanel()
     -- In the TO BUCKME list: the BuckMe limit in use, so players see why it stops where
     -- it does. In automatic mode also how the limit rises.
     if m.action and m.action.isHistory then
-        table.insert(lines, { "Last transactions, newest first.", UI.look.colors.footer })
+        table.insert(lines, { "Последние операции, сначала новые.", UI.look.colors.footer })
     end
     -- In QUICK: what each row would move right now
     if m.group and m.action == nil and m.group.items[1] and m.group.items[1].instant then
@@ -974,21 +974,21 @@ local function refreshPanel()
     end
     if m.action and m.action.showsLimit then
         if m.action.showsRoom then
-            table.insert(lines, "Room left: " .. money(math.max(0, buckmeRoom())))
+            table.insert(lines, "Осталось места: " .. money(math.max(0, buckmeRoom())))
         end
         if gameBankRoom() ~= nil then
-            table.insert(lines, { "(the game's own BuckMe limit)", UI.look.colors.footer })
+            table.insert(lines, { "(лимит BuckMe от игры)", UI.look.colors.footer })
         else
-            local how = if BUCKME_LIMIT > 0 then "set in the file"
-                elseif chosenLimit then "picked by you" else "automatic"
-            table.insert(lines, { "BuckMe limit: " .. money(buckmeLimit()), UI.look.colors.footer })
+            local how = if BUCKME_LIMIT > 0 then "задано в файле"
+                elseif chosenLimit then "выбрано вами" else "авто"
+            table.insert(lines, { "Лимит BuckMe: " .. money(buckmeLimit()), UI.look.colors.footer })
             table.insert(lines, { "(" .. how .. ")", UI.look.colors.footer })
         end
     end
     local name = NAMES[m.who]
     local kind = (m.action and m.action.accent) or (m.group and m.group.accent)
     local fields = {
-        title = if name then name .. "'s Account" else "Leonida Account",
+        title = if name then name .. " — счёт" else "Leonida Account",
         value = money(accounts[m.who] or 0),
         lines = lines,
         -- the HUD's own colours: cash green, BuckMe purple
@@ -1034,25 +1034,25 @@ local function draw(highlight: number?)
     local rows: { any } = {}
     local stay = false
     if m.locked then
-        table.insert(rows, rowText("CLOSE"))
+        table.insert(rows, rowText("ЗАКРЫТЬ"))
     elseif m.action and m.action.isHistory then
         -- BACK first, then the last 10 transactions greyed (A on them does nothing)
-        table.insert(rows, rowText("BACK"))
+        table.insert(rows, rowText("НАЗАД"))
         local past = historyLines(m.who, HISTORY_ROWS)
-        if #past == 0 then table.insert(rows, { text = rowText("No transactions yet"), enabled = false }) end
+        if #past == 0 then table.insert(rows, { text = rowText("Операций ещё не было"), enabled = false }) end
         for _, line in past do table.insert(rows, { text = rowText(line), enabled = false }) end
     elseif m.group == nil then
         for _, g in m.groups do table.insert(rows, rowText(g.text)) end
-        table.insert(rows, rowText("CLOSE"))
+        table.insert(rows, rowText("ЗАКРЫТЬ"))
     elseif m.action == nil then
         -- stays open, so a QUICK action can be pressed again; others switch lists
         for _, a in m.group.items do table.insert(rows, rowText(if a.label then a.label(m.who) else a.text)) end
-        table.insert(rows, rowText("BACK"))
+        table.insert(rows, rowText("НАЗАД"))
         stay = true
     else
         local label = m.action.rowLabel
         for _, a in m.action.amounts do
-            table.insert(rows, rowText(if label then label(a) elseif a == ALL then "ALL" else money(a)))
+            table.insert(rows, rowText(if label then label(a) elseif a == ALL then "ВСЁ" else money(a)))
         end
         stay = true
     end
@@ -1148,14 +1148,14 @@ end
 local arrestCheck = true -- false once the game refuses the arrest check
 local function characterGone(m: any): string?
     local ped = me()
-    if ped == nil or ped ~= m.ped then return "character changed" end
-    if call("ENTITY::IS_ENTITY_DEAD", "h->b", ped) == true then return "character died" end
+    if ped == nil or ped ~= m.ped then return "смена персонажа" end
+    if call("ENTITY::IS_ENTITY_DEAD", "h->b", ped) == true then return "смерть персонажа" end
     if arrestCheck then
         local ok, arrested = pcall(N.call, "PLAYER::IS_PLAYER_BEING_ARRESTED", "h,b->b", ped, true)
         if not ok then
             arrestCheck = false
         elseif arrested == true then
-            return "being arrested"
+            return "арест"
         end
     end
     return nil
@@ -1194,21 +1194,21 @@ local function menuTick()
         end
         return
     end
-    if event == nil or event == "blocked" then return end
+    if event == nil or event == "заблокирован" then return end
     if m.locked then closeMenu() return end
     local group = m.group
     if group == nil then
         -- the headings: A opens one, CLOSE or B closes the bank
-        if event == "back" or (event == "picked" and row == #m.groups + 1) then
+        if event == "back" or (event == "выбрано" and row == #m.groups + 1) then
             closeMenu()
-        elseif event == "picked" and row and m.groups[row] then
+        elseif event == "выбрано" and row and m.groups[row] then
             notify(nil)
             switchTo(m.groups[row], nil, 1)
         end
     elseif m.action == nil then
         -- a heading's list: BACK or B goes back to the headings
         local backRow = table.find(m.groups, group) or 1
-        local action = if event == "picked" and row then group.items[row] else nil
+        local action = if event == "выбрано" and row then group.items[row] else nil
         if action == nil then
             notify(nil)
             switchTo(nil, nil, backRow, if event == "back" then MENU_BACK_DELAY else nil)
@@ -1224,9 +1224,9 @@ local function menuTick()
         local action = m.action
         local backRow = table.find(group.items, action) or 1
         if action.isHistory then
-            -- BACK (row 1) or B: back to the heading's list. Greyed rows report "blocked" (ignored above).
+            -- BACK (row 1) or B: back to the heading's list. Greyed rows report "заблокирован" (ignored above).
             switchTo(group, nil, backRow, if event == "back" then MENU_BACK_DELAY else nil)
-        elseif event == "picked" and row and action.amounts[row] then
+        elseif event == "выбрано" and row and action.amounts[row] then
             -- The list stays open; the result shows on the panel, the balance on its right
             runAction(m, action, action.amounts[row])
         else -- B / back: the list closed, go back to the heading's list
@@ -1310,7 +1310,7 @@ local function scan()
     -- Same teller and the prompt is still there: leave it
     if h == teller and promptId and Prompt.exists(promptId) then return end
     dropPrompt()
-    local id, why = Prompt.on(h, "BANK ACCOUNT", 0, 0, PROMPT_HEIGHT)
+    local id, why = Prompt.on(h, "БАНКОВСКИЙ СЧЁТ", 0, 0, PROMPT_HEIGHT)
     if id == nil then
         vise.log("[leonida] prompt not created: " .. tostring(why))
         return
@@ -1331,7 +1331,7 @@ local function diagnose()
         if i > 10 then break end -- VISE writes at most 16 log lines per frame
         local model = call("ENTITY::GET_ENTITY_MODEL", "h->u64", h)
         vise.log(string.format("[leonida] SCAN ped %s %.1f m%s", tostring(model), distance(h, x, y, z),
-            if model and tellerKey[tostring(model)] then " TELLER" else ""))
+            if model and tellerKey[tostring(model)] then " КАССИР" else ""))
     end
 end
 
@@ -1394,10 +1394,10 @@ local function checkIntro(now: number)
     if introDone or not ready or now < loadedAt + INTRO_DELAY then return end
     if call("VISE::_IS_MISSION_ACTIVE", "->b") ~= false then return end
     introDone = true
-    showHint("Leonida Account " .. VERSION .. " loaded. Walk up to any bank teller to use your account.")
+    showHint("Leonida Account " .. VERSION .. " загружен. Подойдите к кассиру любого банка.")
 end
 
--- "Lucia sent you $500": the first time a character is played after money was sent to them.
+-- "Люсия прислала вам $500": the first time a character is played after money was sent to them.
 -- The game's own phone notification (VISE 0.9.7 and newer), else one of the mod's notices.
 local PHONE_SECONDS = 6
 local function cstr(text: string): buffer
@@ -1430,10 +1430,10 @@ local function checkNews(now: number)
     local amount = if who then news[who] else nil
     if who == nil or amount == nil then return end
     news[who] = nil
-    saveOrRetry("money received notice")
+    saveOrRetry("уведомление о деньгах")
     if amount <= 0 then return end
-    local from = NAMES[otherOf(who) or ""] or "Someone"
-    local body = from .. " sent you " .. money(amount) .. ". It is in your bank account."
+    local from = NAMES[otherOf(who) or ""] or "Кто-то"
+    local body = from .. " прислал(а) вам " .. money(amount) .. " — на вашем банковском счёте."
     vise.log("[leonida] told " .. (NAMES[who] or who) .. ": " .. body)
     if not phoneNotice(body) then showHint(body) end
     if not Phone.shown then Phone.dots[who] = true end -- red dot on the app until it is opened
@@ -1556,7 +1556,7 @@ local function checkClosedBranch(now: number)
         tellerSeen[door] = true
         if noTeller[door] then
             noTeller[door] = nil
-            vise.log("[leonida] teller seen at " .. door.name .. ", " .. door.area .. ": open now")
+            vise.log("[leonida] teller seen at " .. door.name .. ", " .. door.area .. ": открыт сейчас")
         end
         return
     end
@@ -1568,16 +1568,16 @@ local function checkClosedBranch(now: number)
     local routed = false
     if other and GPS_TO_OPEN_BANK then routed = startRoute(other, now) end
     if other and routed then
-        showHint("No bank teller here right now. Waypoint set to " .. other.name .. ", " .. other.area
+        showHint("Сейчас нет кассира. Маршрут проложен до " .. other.name .. ", " .. other.area
             .. " (" .. distanceText(far) .. ").")
     elseif other then
-        showHint("No bank teller here right now. Nearest branch: " .. other.name .. ", " .. other.area
+        showHint("Сейчас нет кассира. Ближайшее отделение: " .. other.name .. ", " .. other.area
             .. " (" .. distanceText(far) .. ").")
     else
-        showHint("No bank teller here right now. Try another bank branch.")
+        showHint("Сейчас нет кассира. Попробуйте другое отделение.")
     end
     vise.log(string.format("[leonida] no-teller notice at %s, %s (%.1f, %.1f)%s", door.name, door.area, x, y,
-        if other then (if routed then ", waypoint to " else ", nearest ") .. other.name .. ", " .. other.area else ""))
+        if other then (if routed then ", маршрут до " else ", ближайший ") .. other.name .. ", " .. other.area else ""))
 end
 
 -- Bank signs on the map (the game's own bank icon), through VISE's game UI library.
@@ -1610,14 +1610,14 @@ local function placeBankBlips()
     end
     removeBankBlips()
     if bankStyle == nil then
-        -- Our own filter row on the pause map ("Leonida Banks", with a bank picture).
+        -- Our own filter row on the pause map ("Банки Леониды", with a bank picture).
         -- Without the picture, a plain row; without rows, plain signs.
         if bankRow == nil then
             local rok, row, rwhy = pcall(GameUI.map.row, "leonida_banks",
-                { label = "Leonida Banks", image = "leonida_account/bank_row.png", glyph = true })
+                { label = "Банки Леониды", image = "leonida_account/bank_row.png", glyph = true })
             if not (rok and type(row) == "number") then
                 vise.log("[leonida] map row picture not taken: " .. tostring(if rok then rwhy else row))
-                rok, row, rwhy = pcall(GameUI.map.row, "leonida_banks", { label = "Leonida Banks" })
+                rok, row, rwhy = pcall(GameUI.map.row, "leonida_banks", { label = "Банки Леониды" })
             end
             if rok and type(row) == "number" then
                 bankRow = row
@@ -1677,7 +1677,7 @@ end
 -- the character being played, over VISE's event bus. Protocol 1 (by Vice Living), all
 -- fields flat:
 --   <- leonida_account.hello    { v = 1, from = "..." }                     answered with leonida_account.ready
---   <- leonida_account.request  { v = 1, id = N, op = "balance"|"take"|"add", amount = N, note = "...", from = "..." }
+--   <- leonida_account.request  { v = 1, id = N, op = "баланс"|"take"|"add", amount = N, note = "...", from = "..." }
 --   -> leonida_account.ready    { v = 1, who = "Jason", balance = N }
 --   -> leonida_account.reply    { v = 1, id = N, ok = bool, who = "Jason", amount = N, balance = N, error = "..." }
 -- "take" is all or nothing. Money in the game (cash, BuckMe) is moved by the other mod,
@@ -1721,23 +1721,23 @@ local function linkTick()
                     balance = if who and name then accounts[who] or 0 else 0, error = err or "" })
             end
             if who == nil or name == nil then
-                answer(false, if ready then "This character has no account." else "The bank is unavailable right now.")
-            elseif op == "balance" then
+                answer(false, if ready then "У этого персонажа нет счёта." else "Банк сейчас недоступен.")
+            elseif op == "баланс" then
                 amount = 0
                 answer(true)
             elseif amount <= 0 then
-                answer(false, "No amount.")
+                answer(false, "Нет суммы.")
             elseif op == "take" then
                 if have < amount then
-                    answer(false, "Not enough in your account (" .. money(have) .. ").")
+                    answer(false, "Недостаточно на счёте (" .. money(have) .. ").")
                 else
                     accounts[who] = have - amount
                     if save() then
                         addHistory(who, "P", amount)
-                        local note = if type(p.note) == "string" and p.note ~= "" then p.note else "a purchase"
+                        local note = if type(p.note) == "string" and p.note ~= "" then p.note else "покупка"
                         vise.log(string.format("[leonida] link: %s paid %s to %s (%s), %s left", name, money(amount),
                             linkFrom(p), note, money(accounts[who] or 0)))
-                        showHint(linkFrom(p) .. ": " .. money(amount) .. " paid from your account. Balance "
+                        showHint(linkFrom(p) .. ": " .. money(amount) .. " оплачено с вашего счёта. Баланс "
                             .. money(accounts[who] or 0) .. ".")
                         answer(true)
                     else
@@ -1751,11 +1751,11 @@ local function linkTick()
                 addHistory(who, "I", amount) -- saves (and keeps trying)
                 vise.log(string.format("[leonida] link: %s got %s from %s, %s now", name, money(amount), linkFrom(p),
                     money(accounts[who] or 0)))
-                showHint(linkFrom(p) .. ": " .. money(amount) .. " added to your account. Balance "
+                showHint(linkFrom(p) .. ": " .. money(amount) .. " добавлено на счёт. Баланс "
                     .. money(accounts[who] or 0) .. ".")
                 answer(true)
             else
-                answer(false, "Unknown request.")
+                answer(false, "Неизвестный запрос.")
             end
         end
     end
@@ -1872,10 +1872,10 @@ local function phoneApp() -- a function of its own: Luau allows 200 locals in on
         local ok, id, why = pcall(api.app_add, "leonida_account", "Leonida Account", Phone.icon())
         if ok and type(id) == "number" then
             tile = id
-            log("on the home screen")
+            log("на главном экране")
         elseif not saidWhy then
             saidWhy = true
-            log("tile not taken yet (" .. tostring(if ok then why else id) .. "), asking again")
+            log("плитка ещё не создана (" .. tostring(if ok then why else id) .. "), asking again")
         end
     end
 
@@ -1917,7 +1917,7 @@ local function phoneApp() -- a function of its own: Luau allows 200 locals in on
         blockFor = vise.time.clock() + BLOCK_AFTER
         if type(api.overlay_set) == "function" then pcall(api.overlay_set, tile, false) end
         giveBack(vise.time.clock())
-        log("closed (" .. why .. ")")
+        log("закрыт (" .. why .. ")")
     end
 
     local function open(now: number)
@@ -1929,7 +1929,7 @@ local function phoneApp() -- a function of its own: Luau allows 200 locals in on
         hideHint()
         Phone.dots[whoAmI() or ""] = nil
         if type(api.overlay_set) == "function" then pcall(api.overlay_set, tile, true, "Leonida Account") end
-        log("opened")
+        log("открыт")
     end
 
     -- A short line under the page: the result of a transfer, or why not
@@ -1947,7 +1947,7 @@ local function phoneApp() -- a function of its own: Luau allows 200 locals in on
         return function(_now: number)
             local who = whoAmI()
             local why = blocked(true)
-            if why == nil and (who == nil or NAMES[who] == nil) then why = "Not available for this character." end
+            if why == nil and (who == nil or NAMES[who] == nil) then why = "Недоступно для этого персонажа." end
             local moved, message = 0, nil
             if why == nil then why, moved, message = action.run(who :: string, amount) end
             if why then
@@ -1960,15 +1960,15 @@ local function phoneApp() -- a function of its own: Luau allows 200 locals in on
     local function gps(b: Bank, d: number)
         return function(now: number)
             if d <= b.range then
-                Phone.say("You are already there.")
+                Phone.say("Вы уже там.")
             elseif route and route.bank == b and waypointIsOurs(b) then
                 stopRoute()
-                Phone.say("GPS off.")
+                Phone.say("GPS выключен.")
             elseif startRoute(b, now, true) then
-                Phone.say("GPS set to " .. b.name .. ", " .. b.area .. ".")
+                Phone.say("GPS установлен: " .. b.name .. ", " .. b.area .. ".")
                 vise.log("[leonida] phone app: waypoint set to " .. b.name .. ", " .. b.area)
             else
-                Phone.say("Couldn't set the GPS.", true)
+                Phone.say("Не удалось установить GPS.", true)
             end
         end
     end
@@ -1989,8 +1989,8 @@ local function phoneApp() -- a function of its own: Luau allows 200 locals in on
             table.insert(p.items, item)
             table.insert(p.picks, item)
         end
-        if not ready then p.message = "Load a story save first." return end
-        if who == nil or NAMES[who] == nil then p.message = "Not available for this character." return end
+        if not ready then p.message = "Сначала загрузите сохранение." return end
+        if who == nil or NAMES[who] == nil then p.message = "Недоступно для этого персонажа." return end
         local name = NAMES[who]
         local other = otherOf(who)
         if other and accounts[other] == nil then other = nil end -- not played in this save yet
@@ -2005,13 +2005,13 @@ local function phoneApp() -- a function of its own: Luau allows 200 locals in on
         end
 
         if id == "home" then
-            p.card = { name = name .. "'s bank account", amount = money(accounts[who] or 0) }
-            head("MONEY")
-            row("Balances", nil, go("balances"), true)
+            p.card = { name = name .. " — банковский счёт", amount = money(accounts[who] or 0) }
+            head("ДЕНЬГИ")
+            row("Балансы", nil, go("балансы"), true)
             row("BuckMe", nil, go("buckme"), true, PURPLE)
-            if other then row("Send to " .. NAMES[other], nil, go("send"), true) end
-            row("History", nil, go("history"), true)
-            head("NEAREST OPEN BANK")
+            if other then row("Отправить " .. NAMES[other], nil, go("send"), true) end
+            row("История", nil, go("история"), true)
+            head("БЛИЖАЙШИЙ ОТКРЫТЫЙ БАНК")
             local b, d = nil, 0
             local ped = me()
             if ped then
@@ -2020,52 +2020,52 @@ local function phoneApp() -- a function of its own: Luau allows 200 locals in on
             end
             if b then
                 row(b.name .. ", " .. b.area, distanceText(d), gps(b, d), false, PINK)
-                p.note = if route and route.bank == b and waypointIsOurs(b) then "GPS is on. Press %s to turn it off." else "Press %s on the bank to set the GPS."
+                p.note = if route and route.bank == b and waypointIsOurs(b) then "GPS включён. Нажмите %s чтобы выключить." else "Нажмите %s у банка чтобы установить GPS."
             else
-                line("None known yet", "")
+                line("Пока ничего не известно", "")
             end
-        elseif id == "balances" then
-            p.title = "Balances"
-            head("BANK ACCOUNTS")
+        elseif id == "балансы" then
+            p.title = "Балансы"
+            head("БАНКОВСКИЕ СЧЕТА")
             line(name, money(accounts[who] or 0))
             if other then line(NAMES[other], money(accounts[other] or 0)) end
-            head(string.upper(name) .. "'S POCKET")
+            head(string.upper(name) .. " — КАРМАН")
             line("Cash", cash(WALLET), GREEN)
-            head(string.upper(name) .. "'S BUCKME")
+            head(string.upper(name) .. " — BUCKME")
             line("BuckMe", cash(BANK), PURPLE)
-            line("Room left", money(math.max(0, buckmeRoom())))
+            line("Осталось места", money(math.max(0, buckmeRoom())))
         elseif id == "buckme" then
             p.title = "BuckMe"
-            head("BALANCE")
-            line("Bank account", money(accounts[who] or 0))
+            head("БАЛАНС")
+            line("Банковский счёт", money(accounts[who] or 0))
             line("BuckMe", cash(BANK), PURPLE)
-            line("Room left", money(math.max(0, buckmeRoom())))
-            head("MOVE MONEY")
-            row("Account to BuckMe", nil, go("to"), true)
-            row("BuckMe to account", nil, go("from"), true)
+            line("Осталось места", money(math.max(0, buckmeRoom())))
+            head("ПЕРЕВОД СРЕДСТВ")
+            row("Счёт → BuckMe", nil, go("to"), true)
+            row("BuckMe → счёт", nil, go("from"), true)
         elseif id == "to" or id == "from" then
-            p.title = if id == "to" then "Account to BuckMe" else "BuckMe to account"
-            line("Bank account", money(accounts[who] or 0))
+            p.title = if id == "to" then "Счёт → BuckMe" else "BuckMe → счёт"
+            line("Банковский счёт", money(accounts[who] or 0))
             line("BuckMe", cash(BANK), PURPLE)
-            if id == "to" then line("Room left", money(math.max(0, buckmeRoom()))) end
-            head("AMOUNT")
+            if id == "to" then line("Осталось места", money(math.max(0, buckmeRoom()))) end
+            head("СУММА")
             amounts(if id == "to" then TO_BUCKME else FROM_BUCKME, PURPLE)
         elseif id == "send" then
             if other == nil then
-                p.message = "Not available yet."
+                p.message = "Пока недоступно."
                 return
             end
-            p.title = "Send to " .. NAMES[other]
+            p.title = "Отправить " .. NAMES[other]
             line(name, money(accounts[who] or 0))
             line(NAMES[other], money(accounts[other] or 0))
-            head("AMOUNT")
+            head("СУММА")
             amounts(SEND, PINK)
-        elseif id == "history" then
+        elseif id == "история" then
             if shownWho == nil or accounts[shownWho] == nil then shownWho = who end
-            p.title = "History"
-            head(string.upper(NAMES[shownWho :: string] or "") .. "'S LAST TRANSACTIONS")
+            p.title = "История"
+            head(string.upper(NAMES[shownWho :: string] or "") .. " — ПОСЛЕДНИЕ ОПЕРАЦИИ")
             local past = historyLines(shownWho :: string, HISTORY_ROWS)
-            if #past == 0 then line("No transactions yet", "") end
+            if #past == 0 then line("Операций ещё не было", "") end
             for _, text in past do
                 local what, amount = text:match("^(.-) ([+-]%$.*)$")
                 line(what or text, amount or "", if amount and amount:sub(1, 1) == "+" then GREEN else PINK)
@@ -2124,31 +2124,31 @@ local function phoneApp() -- a function of its own: Luau allows 200 locals in on
         if said then
             D.text(said.text, left, h - 138, { size = 25, color = if said.isError then PINK else GREEN, wrap = right - left })
         end
-        local back = nameOf("back") .. "  Back"
-        D.text(if #p.picks > 0 then nameOf("pick") .. "  Select     " .. back else back, left, h - 56, { size = 22, color = MUTED })
-        if p.turn then D.text("< >  Switch", right, h - 56, { size = 22, color = MUTED, align = "right" }) end
+        local back = nameOf("back") .. "  Назад"
+        D.text(if #p.picks > 0 then nameOf("pick") .. "  Выбрать     " .. back else back, left, h - 56, { size = 22, color = MUTED })
+        if p.turn then D.text("< >  Переключить", right, h - 56, { size = 22, color = MUTED, align = "right" }) end
     end
 
     local function render(now: number, dt: number)
         local e = handset()
         if e == nil then
             if not rt.attached and now - openedAt < HAND_WAIT then return end
-            error("the phone is not in the hand")
+            error("телефон не в руке")
         end
         if rt.id and rt.entity ~= e then
-            if rt.attached and alive(rt.entity) then error("the phone changed") end
+            if rt.attached and alive(rt.entity) then error("телефон сменился") end
             free()
         end
         if rt.id == nil then
             local id = N.call("GRAPHICS::_ALLOCATE_RENDER_TARGET", "i32,i32,i32,b->i32", W, H, FORMAT, false)
-            if type(id) ~= "number" or id <= 0 then error("no picture for the screen") end
+            if type(id) ~= "number" or id <= 0 then error("нет картинки для экрана") end
             rt = { id = id, entity = e, draws = 0 }
         end
         if rt.draws >= WARM_DRAWS and not rt.attached then
             local own = N.call("HUD::_GET_ENTITY_RENDER_TARGET_ID", "h,i32->i32", e, 0)
-            if type(own) ~= "number" or own <= 0 then error("the phone has no screen") end
+            if type(own) ~= "number" or own <= 0 then error("у телефона нет экрана") end
             if own ~= rt.id then rt.original = own end
-            if rt.original == nil then error("the phone has no screen of its own") end
+            if rt.original == nil then error("у телефона нет своего экрана") end
             rt.attached = true
             setScreen(e, rt.id)
         end
@@ -2184,7 +2184,7 @@ local function phoneApp() -- a function of its own: Luau allows 200 locals in on
             if not (isOpen and type(presses) == "number" and presses > 0) then return end
             open(now)
         end
-        if not isOpen then return Phone.close("phone put away") end
+        if not isOpen then return Phone.close("телефон убран") end
         hold()
         if said and now >= said.untilAt then said = nil end
         if pressed("back", now) then
@@ -2218,7 +2218,7 @@ local function phoneApp() -- a function of its own: Luau allows 200 locals in on
 
     function Phone.tick(dt: number)
         if not usable or UI == nil then
-            Phone.close("drawing is off")
+            Phone.close("отрисовка выключена")
             return
         end
         local now = vise.time.clock()
@@ -2226,7 +2226,7 @@ local function phoneApp() -- a function of its own: Luau allows 200 locals in on
         if ok then return end
         if Phone.shown then
             Phone.close(tostring(why))
-            showHint("The phone app closed: it couldn't use the phone's screen. Your accounts are fine.")
+            showHint("Приложение телефона закрылось: не удалось использовать экран. Счета в порядке.")
         elseif not saidWhy then
             saidWhy = true
             log(tostring(why))
@@ -2235,8 +2235,8 @@ local function phoneApp() -- a function of its own: Luau allows 200 locals in on
 
     function Phone.unload(reason: string)
         if not usable then return end
-        pcall(Phone.close, "unloading")
-        if reason == "shutdown" then return end
+        pcall(Phone.close, "выгрузка")
+        if reason == "выключение" then return end
         if rt.attached and alive(rt.entity) then pcall(setScreen, rt.entity, rt.original) end
         free()
         if tile then pcall(api.app_remove, tile) end
@@ -2246,7 +2246,7 @@ end
 phoneApp()
 
 ------------------------------------------------------------------ main loop
-vise.log("[leonida] Leonida Account " .. VERSION .. " loaded: BuckMe limit " .. (if BUCKME_LIMIT > 0 then money(BUCKME_LIMIT) else "automatic"))
+vise.log("[leonida] Leonida Account " .. VERSION .. " загружен: лимит BuckMe " .. (if BUCKME_LIMIT > 0 then money(BUCKME_LIMIT) else "авто"))
 
 -- When the script reloads or is removed, don't leave the menu on screen
 if type(vise.on_unload) == "function" then
@@ -2264,7 +2264,7 @@ vise.on_tick(function(_dt: number)
     local gen, payload, err = vise.gameui.save_get(SAVE_NAME)
     if type(gen) == "number" and gen ~= generation then
         generation = gen
-        ready = err ~= "not_read"
+        ready = err ~= "не прочитано"
         decode(payload)
         unsaved = false -- a newly loaded save replaces anything not saved yet
         loadedAt = vise.time.clock()
@@ -2279,10 +2279,10 @@ vise.on_tick(function(_dt: number)
         debit = nil -- the loaded save has the BuckMe and the account from before it
         debitNative = true -- a load puts BuckMe's books right again
         if menu then closeMenu() end
-        Phone.close("another save")
+        Phone.close("другое сохранение")
         table.clear(Phone.dots)
         promptId, teller = nil, nil -- loading a save removes the game's prompts
-        vise.log("[leonida] save read (generation " .. tostring(gen) .. "): " .. (if ready then encode() else "unreadable"))
+        vise.log("[leonida] save read (generation " .. tostring(gen) .. "): " .. (if ready then encode() else "нечитаемо"))
         -- With a fixed limit set, drop a limit learned earlier in automatic mode, so that
         -- going back to automatic (0) later doesn't start from an old value.
         if ready and BUCKME_LIMIT > 0 and learnedLimit ~= nil then
