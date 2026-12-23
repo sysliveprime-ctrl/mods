@@ -1,11 +1,12 @@
--- Fishing Reimagined v1.0.0 (LikesMod) | VISE build 1.0.2.1 | story mode / single player only
+-- Copyright (c) 2026 LikesMod. All rights reserved. Part of Fishing Reimagined, licensed only under the LikesMod Licence in LICENSE.txt: no redistribution, modification, rebranding, commercial use or reuse of this code without written permission from LikesMod.
+-- Fishing Reimagined v1.1.0 "The Merchant Update" (LikesMod) | game build 1.0.2.1 | story mode / single player only
 -- Fish inventory (hold X / H to KEEP, THROW BACK unchanged), genuine catch weights (weight-tap plugin), weight-based pricing, Kenton's SELL FISH panel and payment,
 -- FISH CAUGHT / FISH SOLD cards, PlayStation / Xbox / keyboard glyphs (lib/input_glyphs.luau), and the KEEP cinematic (lib/fish_keep_scene.luau, fish_keep_site.luau,
 -- fish_keep_prop.luau): a cut to a cooler camera while Jason releases the fish, then straight back to fishing with the rod still equipped.
 -- Every optional setting lives in lib/fishing_business_settings.luau (documented, never required). The script's file name must never change: VISE stores the inventory by script name.
 -- Version history: CHANGELOG.txt. Development tools (test inventory, animation probe, input lab, trace keys) are not part of this build; they ship in the Developer Extras.
 local SETTINGS = (function()
-    local d = {prompt_anchor="position", kenton_radius=2.5, prompt_text="ПРОДАТЬ РЫБУ", pay_bucket="WALLET", card_width=350, card_top=108, card_right=40, card_seconds=4.2,
+    local d = {prompt_anchor="position", kenton_radius=2.5, prompt_text="МАГАЗИН КЕНТОНА", settle_payment="", v101_fish="", pay_bucket="WALLET", card_width=350, card_top=108, card_right=40, card_seconds=4.2,
         controller_glyphs="AUTO", unidentified_controller_glyphs="PLAYSTATION", initial_input_device="AUTO",
         require_kenton=false, prompt_height=0.5, shop_x=-2009.0, shop_y=-5707.2, shop_z=2.2}
     local enum = {prompt_anchor={position=1,entity=1}, pay_bucket={WALLET=1,BANK=1}, controller_glyphs={AUTO=1,PLAYSTATION=1,XBOX=1},
@@ -29,6 +30,7 @@ local SETTINGS = (function()
             elseif type(v) ~= type(def) then notes[#notes+1] = "setting '"..k.."' must be a "..type(def).."; the default is used"
             elseif enum[k] and not enum[k][v] then notes[#notes+1] = "setting '"..k.."' has an invalid value '"..tostring(v).."'; the default is used"
             elseif range[k] and (v < range[k][1] or v > range[k][2]) then notes[#notes+1] = "setting '"..k.."' must be from "..range[k][1].." to "..range[k][2].."; the default is used"
+            elseif k == "prompt_text" and v == "SELL FISH" then notes[#notes+1] = "prompt_text was the old default SELL FISH: KENTON'S SHOP is shown" -- a settings file kept from v1.0.1
             else d[k] = v end
         end
     end
@@ -57,7 +59,7 @@ end
 -- Which device the glyphs show before the first genuine key or controller press of a session. AUTO = keyboard, or controller when
 -- CONTROLLER_GLYPHS is PLAYSTATION/XBOX or VISE sees a real pad. After that the glyphs follow the last genuine press. Glyphs only:
 -- every controller and keyboard control works in all cases.
-local input_test={diagnostics=false, fallback_priority=false, lure_safe_footer=true, rod_equipped=false, last=nil} -- test-only settings and state
+local input_test={hard_max=100, diagnostics=false, fallback_priority=false, lure_safe_footer=true, rod_equipped=false, last=nil} -- test-only settings and state
 do
     local ok,mod=pcall(require,"fish_keep_scene")
     if ok and type(mod)=="table" then input_test.keep_scene=mod else vise.log("[Fishing KEEP Scene] module unavailable: "..tostring(mod)) end
@@ -85,7 +87,7 @@ if SETTINGS.initial_input_device=="AUTO" and type(vise.storage)=="table" and typ
     local okp,pref=pcall(vise.storage.get,"fishing_input_pref_v1")
     if okp and type(pref)=="table" and pref.version==1 and (pref.device=="pad" or pref.device=="keyboard") then
         IG.configure({start=pref.device=="pad" and "CONTROLLER" or "KEYBOARD"}); input_test.pref_saved=pref.device
-        vise.log("[Fishing Reimagined v1.0.0] INPUT | starting device from last session: "..pref.device)
+        vise.log("[Fishing Reimagined v1.1.0] INPUT | starting device from last session: "..pref.device)
     end
 end
 IG.define("keep",{pad="A",key="H"}); IG.define("release",{pad="B",key="R"}); IG.define("drop",{pad="Y",key="DEL"})
@@ -105,7 +107,7 @@ local function cancel_flash() flash=0 end
 -- Inventory is stored by VISE under this script filename; original release animation remains unchanged.
 -- No experimental flag writes; physical keep and exact sync are not implemented.
 -- Generic fallback is experimental, requiring a stable held entity, rod and active fishing task.
-local MAX_FISH = 50
+local MAX_FISH = 50 -- v1.1.0: the capacity in use; set from lib/fish_capacity.luau when the inventory is loaded and after an upgrade
 local ROD, WEAPON = 0x32AB3961, 0xCCCA787D
 local known = {
     [0x66A12B8F] = "Atlantic Spadefish",
@@ -192,12 +194,12 @@ local script_models = {
     [0xEE19E020] = "Yellowfin Tuna", -- index 39
 }
 local function species(m)
-    return known[m] or script_models[m] or catalog[m] or "Unidentified fish"
+    return known[m] or script_models[m] or catalog[m] or "Неопознанная рыба"
 end
 local function named(m)
     return known[m] ~= nil or script_models[m] ~= nil or catalog[m] ~= nil
 end
--- Custom gameplay economy, not Rockstar prices or observed spawn rarity.
+-- Custom gameplay economy, not Rockstar prices or observed spawn rarity. The prices below are the v1.0.1 base prices; v1.1.0 converts them just after this table.
 local economy = {
     ["American Eel"] = {price=1250, rarity="Uncommon"},
     ["Atlantic Spadefish"] = {price=600, rarity="Common"},
@@ -235,7 +237,10 @@ local economy = {
     ["Yellowfin Tuna"] = {price=12500, rarity="Legendary"},
     ["Yellowtail Snapper"] = {price=1750, rarity="Uncommon"},
 }
-local unknown_economy = {price=500, rarity="Unclassified"}
+-- v1.1.0 Standard economy (owner approved): every base price is 25 % of its v1.0.1 price, rounded to the nearest dollar, halves up. The v1.0.1 price is kept
+-- as v1, only to check payment records and contracts made before v1.1.0 (pricing version 1, see input_test.price_of).
+for _,e in pairs(economy) do e.v1=e.price; e.price=(e.v1*25+50)//100 end
+local unknown_economy = {price=125, v1=500, rarity="Unclassified"}
 local function fish_info(m) return economy[species(m)] or unknown_economy end
 local function money(n)
     local text=tostring(math.floor(n))
@@ -251,10 +256,11 @@ local function format_weight(lb)
     local total_oz=math.floor(lb*16) -- the game truncates ounces (matched 3 of 3 in-game screenshots)
     return string.format("%dLB %dOZ",total_oz//16,total_oz%16)
 end
--- v0.32 weight pricing. Configurable. Integer maths on whole ounces, so the price always agrees with the weight on screen.
--- price = base * (1 + min(BONUS_CAP_PERCENT, whole_pounds_as_shown * BONUS_PERCENT_PER_LB) / 100), rounded to the nearest dollar.
-local WEIGHT_BONUS_PERCENT_PER_LB = 5
-local WEIGHT_BONUS_CAP_PERCENT = 100
+-- Weight pricing. Integer maths on whole ounces, so the price always agrees with the weight on screen.
+-- price = base * (1 + min(BONUS_CAP_PERCENT, pounds_as_shown * BONUS_PERCENT_PER_LB) / 100), rounded to the nearest dollar, halves up.
+-- v1.1.0 Standard economy: +2.5 % a pound, at most +50 % (v1.0.1: +5 % a pound, at most +100 %). The values are also written as integers in price_for.
+local WEIGHT_BONUS_PERCENT_PER_LB = 2.5
+local WEIGHT_BONUS_CAP_PERCENT = 50
 local function weight_oz(lb) if not valid_lb(lb) then return nil end return math.floor(lb*16) end
 local function bonus_percent(lb)
     local oz=weight_oz(lb)
@@ -264,8 +270,17 @@ end
 local function price_for(base,lb)
     local oz=weight_oz(lb)
     if not oz then return base end -- unknown weight: original base price, never estimated
-    local units=math.min(oz*WEIGHT_BONUS_PERCENT_PER_LB, WEIGHT_BONUS_CAP_PERCENT*16) -- percent x 16
-    return math.floor((base*(1600+units)+800)/1600)
+    local units=math.min(oz*5, 1600) -- percent x 32: 2.5 % a pound is 5 an ounce, the 50 % cap is 1600
+    return math.floor((base*(3200+units)+1600)/3200)
+end
+-- Pricing versions. 2: the v1.1.0 Standard economy above, used for everything shown, sold and listed. 1: v1.0.1 and the v1.1.0 builds before it (base v1,
+-- +5 % a pound up to +100 %), used only to check payment records and contracts made under it. A record without a version is version 1.
+input_test.PRICING=2
+input_test.price_of=function(info,lb,pv)
+    if pv~=1 then return price_for(info.price,lb) end
+    local oz=weight_oz(lb)
+    if not oz then return info.v1 end
+    return math.floor((info.v1*(1600+math.min(oz*5,1600))+800)/1600)
 end
 -- Total value of a stock table: every fish individually. w[key] lists weights of some fish of that model; the rest are unweighed.
 local function stock_value(t,w)
@@ -297,7 +312,7 @@ local hud_ready = false
 local keep_notified = false -- the fallback toast for the keep prompt has been shown for this catch
 local errors = {}
 local ok_ui, GameUI = pcall(require, "game_ui")
-local function log(s) vise.log("[Fishing Reimagined v1.0.0] " .. s) end
+local function log(s) vise.log("[Fishing Reimagined v1.1.0] " .. s) end
 if not ok_ui then log("UI unavailable: " .. tostring(GameUI)); return end
 -- Notifications only: never open a list menu or inject game input.
 local function notice(s, seconds)
@@ -308,15 +323,26 @@ local function notice(s, seconds)
     end
 end
 -- Persist before accepting a catch. A pending payment is never automatically retried.
--- The VISE store is per script stem, not per game save or character.
-local function persist(next_stock, pending, next_weights)
+-- v1.1.0: with VISE 0.5.2 the record is part of the story save (lib/fish_save.luau) and goes back with the money when an older save is loaded. Without it the VISE store is
+-- used as in v1.0.1: one record per script stem, not per game save or character.
+-- how (save data only): also = a change to other records in the same write. Payments write through kenton_money.luau, not here.
+local function persist(next_stock, pending, next_weights, how)
     if not storage_ok then return false end
     local payload={version=1, stock=next_stock, pending=pending}
     -- v0.34.1: an unfinished sale's journal travels with every inventory write until it is resolved (never dropped, never invented).
     local txn=(Selling and Selling.journal and Selling.journal()) or input_test.pending_txn
+    if input_test.save then local s=input_test.save.state(); txn=s and s.inv.txn end -- only ever there in a damaged save: kept as it is
     if txn~=nil then payload.txn=txn end
     local w=next_weights or weights
     if next(w)~=nil then payload.weights=w end -- omitted when empty so unweighed saves stay byte-compatible with v0.30
+    if input_test.save then
+        local done,where=input_test.save.commit(function(s)
+            s.inv=payload
+            if how and how.also then how.also(s) end
+        end,how)
+        if done~=true then log("Inventory not saved ("..tostring(where).."); nothing changed") end
+        return done==true
+    end
     local ok, result = pcall(vise.storage.set, STOCK_KEY, payload)
     if not ok or result~=true then
         storage_ok=false
@@ -339,27 +365,38 @@ local function copy_weights()
     end
     return result
 end
-local function load_stock()
-    if type(vise.storage)~="table" or type(vise.storage.get)~="function" or type(vise.storage.set)~="function" then
-        log("Inventory storage unavailable; keeping disabled")
-        return
+-- v1.1.0: without save data. The capacity is decided before anything is written; false when the fish record may not be created either (see fish_capacity.luau).
+input_test.load_capacity=function(fish_record)
+    local ok,cap=pcall(require,"fish_capacity")
+    if not (ok and type(cap)=="table" and type(cap.load)=="function") then
+        log("CAPACITY module unavailable: 50 fish, no upgrades"..(fish_record=="none" and "; no fish record is created" or ""))
+        return fish_record~="none"
     end
-    local ok, saved=pcall(vise.storage.get, STOCK_KEY)
-    if not ok then log("Inventory read failed; keeping disabled"); return end
-    if saved==nil then storage_ok=true; persist({},false); return end
-    if type(saved)~="table" or saved.version~=1 or type(saved.stock)~="table" or type(saved.pending)~="boolean" then
-        log("Inventory data invalid; no overwrite attempted"); return
-    end
+    input_test.capacity=cap
+    local n,go=cap.load(vise.storage,fish_record,log)
+    MAX_FISH=n
+    return go
+end
+-- Is a fish record usable? "none" | "valid" | "bad", and the number of fish or why not. Nothing is changed.
+input_test.check_record=function(saved)
+    if saved==nil then return "none",0 end
+    if type(saved)~="table" or saved.version~=1 or type(saved.stock)~="table" or type(saved.pending)~="boolean" then return "bad","Inventory data invalid; no overwrite attempted" end
     local total=0
     for k,v in pairs(saved.stock) do
-        if type(k)~="string" or not k:match("^%x%x%x%x%x%x%x%x$") or type(v)~="number" or v<1 or v%1~=0 or v>MAX_FISH then
-            log("Inventory entry invalid; no overwrite attempted"); return
-        end
+        if type(k)~="string" or not k:match("^%x%x%x%x%x%x%x%x$") or type(v)~="number" or v<1 or v%1~=0 or v>input_test.hard_max then return "bad","Inventory entry invalid; no overwrite attempted" end
         total=total+v
     end
-    if total>MAX_FISH then log("Inventory exceeds capacity; no overwrite attempted"); return end
-    stock=saved.stock; fish=total; storage_ok=true; locked=saved.pending
-    if saved.txn~=nil then
+    if total>input_test.hard_max then return "bad","Inventory exceeds capacity; no overwrite attempted" end
+    return "valid",total
+end
+-- Takes over a valid fish record.
+input_test.use_record=function(saved,total)
+    if total>MAX_FISH then log(string.format("Inventory holds %d fish with room for %d: all can be sold, none can be added until there is room",total,MAX_FISH)) end
+    stock={}
+    for k,v in pairs(saved.stock) do stock[k]=v end
+    fish=total; storage_ok=true; locked=saved.pending
+    input_test.pending_txn=nil
+    if saved.txn~=nil and not input_test.save then
         input_test.pending_txn=saved.txn
         if type(saved.txn)=="table" and saved.txn.late==true then
             -- an unpaid sale still watched for a late credit: nothing to lock, the selling module only makes the next sale wait for it
@@ -389,6 +426,88 @@ local function load_stock()
     end
     log(string.format("Inventory loaded: %d fish | $%d | payment_pending=%s",fish,stock_value(stock),tostring(locked)))
 end
+-- v1.1.0, with save data: the fish as the story save holds them now.
+input_test.take_inventory=function()
+    local inv=input_test.save.state().inv
+    stock={}; weights={}; fish=0
+    for k,v in pairs(inv.stock) do stock[k]=v; fish=fish+v end
+    for k,list in pairs(inv.weights or {}) do local c={}; for i,v in ipairs(list) do c[i]=v end; weights[k]=c end
+end
+-- Is there a place for one more fish? Those of a sale that is not settled may come back.
+input_test.room=function() return fish+(input_test.save and input_test.save.reserved() or 0)<MAX_FISH end
+-- A fish sale as a payment (kenton_money.luau). The fish leave the inventory with the record of the sale and come back if it was not paid.
+input_test.sale_owner=(function()
+    local function back(n,t)
+        local inv,over=input_test.save.put_back(n.inv,t.sold)
+        if not inv then return false,string.format("DROP %d FISH: A SALE WAS NOT PAID",over) end
+        n.inv=inv
+        return true
+    end
+    -- The amount must be what these fish are worth, under the pricing the record was made with (no version: version 1, v1.0.1 and older v1.1.0 builds).
+    -- A sale taken over from v1.0.1 may be a rounded dollar a fish off.
+    local function fits(t)
+        if t.what~="sale" or type(t.sold)~="table" then return false end
+        local worth=0
+        for _,f in ipairs(t.sold) do worth=worth+input_test.worth(f.k,f.w or nil,t.pv or 1) end
+        return math.abs(worth-t.delta)<=(t.old and #t.sold or 0)
+    end
+    return {
+        valid=fits, result=fits,
+        journal=function(n,t,pl) -- pl: what the sale leaves; checked against the saved fish, not only against what was on the screen
+            local left={version=1, stock=pl.stock, pending=false, weights=next(pl.weights)~=nil and pl.weights or nil}
+            local all=input_test.save.put_back(left,t.sold)
+            if not all or pl.removed~=#t.sold then return false end
+            for k,v in pairs(all.stock) do if n.inv.stock[k]~=v then return false end end
+            for k in pairs(n.inv.stock) do if not all.stock[k] then return false end end
+            n.inv=left
+        end,
+        paid=function() return true end,
+        unpaid=back, undo=back,
+        applied=function() input_test.take_inventory() end,
+        settled=function(t,paid,live) if Selling and Selling.settled then Selling.settled(t,paid,live) end end,
+        waiting=function(t,seconds) if Selling and Selling.waiting then Selling.waiting(t,seconds) end end,
+    }
+end)()
+local function load_stock()
+    if type(vise.storage)~="table" or type(vise.storage.get)~="function" or type(vise.storage.set)~="function" then
+        log("Inventory storage unavailable; keeping disabled")
+        return
+    end
+    if type(vise.gameui)=="table" and (type(vise.gameui.save_get)=="function" or type(vise.gameui.save_set)=="function") then
+        -- VISE 0.5.2: the records are in the story save. They are read on the first tick (input_test.sync); until then nothing can be kept or sold.
+        local ok,save=pcall(require,"fish_save")
+        local okc,cap=pcall(require,"fish_capacity")
+        local okw,wallet=pcall(require,"fish_wallet")
+        if not (ok and type(save)=="table" and type(save.poll)=="function" and okc and type(cap)=="table" and type(cap.attach)=="function") then
+            log("INSTALLATION INCOMPLETE: lib/fish_save.luau or lib/fish_capacity.luau is missing; keeping disabled, nothing is written"); return
+        end
+        if save.configure({log=log, gameui=vise.gameui, storage=vise.storage, check=input_test.check_record, take=SETTINGS.v101_fish}) then
+            input_test.save=save; input_test.capacity=cap
+            cap.on_change(function(n) MAX_FISH=n end)
+            -- one module for every payment: sales, upgrades and contract rewards. Without it fish can be kept and dropped, but no money moves.
+            local okp,pay=pcall(require,"kenton_money")
+            if okp and type(pay)=="table" and type(pay.configure)=="function" and pay.configure({wallet=okw and wallet or nil, save=save, log=log, settle=SETTINGS.settle_payment, who=function() return input_test.who() end}) then
+                input_test.payments=pay
+                pay.owner("sale",input_test.sale_owner); pay.owner("upgrade",cap.owner)
+            else log("INSTALLATION INCOMPLETE: lib/kenton_money.luau or lib/fish_wallet.luau is missing; nothing can be sold or bought") end
+        end
+        if not input_test.save then log("Save data incomplete in this VISE; keeping disabled") end
+        return
+    end
+    local okb,base=pcall(vise.storage.get,"fishing_save_base_v1")
+    if not okb or base~=nil then log("These fish are kept in your story saves, which needs VISE 0.5.2 or newer; keeping disabled"); return end
+    local ok, saved=pcall(vise.storage.get, STOCK_KEY)
+    if not ok then log("Inventory read failed; keeping disabled"); return end
+    local kind,total=input_test.check_record(saved)
+    if kind=="none" then
+        if not input_test.load_capacity("none") then log("Inventory storage write failed; keeping disabled"); return end
+        storage_ok=true; persist({},false); return
+    end
+    if kind=="bad" then log(total); input_test.load_capacity("bad"); return end
+    input_test.load_capacity("valid")
+    input_test.use_record(saved,total)
+end
+input_test.worth=function(key,lb,pv) return input_test.price_of(fish_info(tonumber(key,16)),lb,pv or input_test.PRICING) end
 local inventory_open, inventory_selection = false, 1
 local fish_cursor = 1 -- which individual fish of the selected stack is shown
 local INVENTORY_BOTTOM_MARGIN = 24 -- UI units from the screen bottom (the original bottom-right position)
@@ -444,6 +563,13 @@ local function stock_total()
     stock_rows() -- refreshes the cache and clears total_cache if anything changed
     if not total_cache then total_cache=stock_value(stock) end
     return total_cache
+end
+-- The played character's model, to tell one character's wallet from another's. nil when it cannot be read.
+input_test.who=function()
+    local ok,ped=pcall(vise.native.call,"PLAYER::PLAYER_PED_ID","->h")
+    if not ok or type(ped)~="string" then return nil end
+    local okm,m=pcall(vise.native.call,"ENTITY::GET_ENTITY_MODEL","h->u32",ped)
+    return okm and type(m)=="number" and m~=0 and m or nil
 end
 load_stock()
 local out = type(buffer) == "table" and buffer.create(64) or nil
@@ -505,7 +631,7 @@ end
 -- Observed order in the v0.30.3 log (4 of 4 catches): the call comes BEFORE this script's AUTO CATCH for that fish.
 -- So a weight waits as "pending" and is claimed once, by the next AUTO CATCH. Late, stale or duplicate weights are dropped.
 local WT_MAX_AGE_TICKS = 1000 -- script ticks (about 20-30 s) a pending weight may wait for its catch; os.clock is not available in the game's Luau, so ticks are the clock
-local wt = {ready=false, hook=nil, pending=nil, last_seq=0, seen={}, seen_order={}, pings=0, last_ping=-1000,
+local wt = {notified=false, ready=false, hook=nil, pending=nil, epoch=nil, last_seq=0, seen={}, seen_order={}, pings=0, last_ping=-1000,
     stats={received=0, claimed=0, stale=0, late=0, dup=0, invalid=0, none=0}}
 local active_weight, active_weight_seq = nil, nil
 local wt_buf = buffer.create(8)
@@ -516,12 +642,29 @@ local function wt_remember(sig)
     wt.seen[sig]=true; wt.seen_order[#wt.seen_order+1]=sig
     if #wt.seen_order>32 then wt.seen[table.remove(wt.seen_order,1)]=nil end
 end
+-- v1.0.1 (plugin 0.3.5+): every weight_tap event carries "epoch", which changes each time the plugin is initialised again. A new load restarts the plugin's sequence numbers at 1, so the
+-- sequence memory below is cleared when the epoch changes (before, every catch after a plugin restart was dropped as a "repeated sequence" until its number passed the old one). An event from an
+-- OLDER epoch than the newest seen is ignored. A weight still waiting from the OLDER start is discarded (rev13). No epoch (an older plugin) or an invalid one changes nothing. Returns false when the event must be ignored.
+local function wt_epoch(p)
+    local e=type(p)=="table" and p.epoch or nil
+    if type(e)~="number" or e%1~=0 or e<1 or e>=9007199254740992 then return true end
+    if wt.epoch==nil then wt.epoch=e; return true end
+    if e<wt.epoch then return false end
+    if e>wt.epoch then
+        log(string.format("WEIGHT BRIDGE: plugin was initialised again (epoch %d -> %d); sequence tracking restarted",wt.epoch,e))
+        wt.epoch=e; wt.last_seq=0; wt.seen={}; wt.seen_order={}
+        -- rev13: a weight that was still waiting belongs to the OLD plugin start. It must not be handed to a catch that comes after the restart (it could be a different fish).
+        if wt.pending then wt_bump("stale"); log(string.format("WEIGHT: pending weight seq %d from the earlier plugin start discarded",wt.pending.seq)); wt.pending=nil end
+    end
+    return true
+end
 local function wt_on_caught(p)
     wt_bump("received")
     if type(p)~="table" or p.argc~=4 or type(p.a)~="table" or #p.a~=4 or type(p.seq)~="number" or p.seq%1~=0 or p.seq<1
         or not (wt_cell(p.a[1]) and wt_cell(p.a[2]) and wt_cell(p.a[3]) and wt_cell(p.a[4])) then
         wt_bump("invalid"); log("WEIGHT: malformed event ignored"); return
     end
+    if not wt_epoch(p) then wt_bump("dup"); log("WEIGHT: event from an older plugin start ignored"); return end
     if p.seq<=wt.last_seq then wt_bump("dup"); log("WEIGHT: repeated sequence "..p.seq.." ignored"); return end
     wt.last_seq=p.seq
     local sig=string.format("%d:%d:%d",p.a[2][1],p.a[2][2],p.a[4][1])
@@ -557,9 +700,17 @@ local function wt_summary(why)
 end
 local function wt_on_status(p)
     if type(p)~="table" then return end
+    if not wt_epoch(p) then return end
     wt.ready=(p.ready==true); wt.hook=p.hook
     log(string.format("WEIGHT BRIDGE STATUS | hook=%s enabled=%s calls=%s pushed=%s dropped=%s bad_shape=%s read_fail=%s",tostring(p.hook),tostring(p.enabled),tostring(p.calls),tostring(p.pushed),tostring(p.dropped),tostring(p.bad_shape),tostring(p.read_fail)))
     if p.hook~=true then log("WEIGHT BRIDGE: game hook not installed; weights stay N/A") end
+    -- RC6: one clear notice per session when the weight hook is off. Pricing never uses an invented weight: unweighed fish sell at the base price.
+    if p.hook~=true and not wt.notified then
+        wt.notified=true
+        local why=(type(p.msg)=="string" and p.msg~="") and p.msg or "Fish weights are off."
+        local code=(type(p.code)=="string" and p.code~="") and (" ["..p.code.."]") or ""
+        notice(why.." Fish are kept and sold at the base price."..code, 10)
+    end
 end
 local wt_token_caught=vise.events.on("weight_tap:caught",wt_on_caught)
 local wt_token_status=vise.events.on("weight_tap:status",wt_on_status)
@@ -575,8 +726,9 @@ local function keep()
         return
     end
     if input_test.keep_scene and input_test.keep_scene.blocks(h) then notice("This fish was already kept"); return end
-    if fish >= MAX_FISH then notice("Inventory full; throw back the fish"); return end
+    if not input_test.room() then notice("Inventory full; throw back the fish"); return end
     if not storage_ok or locked then notice("Inventory unavailable; throw back the fish"); return end
+    if input_test.save and input_test.save.loading() then notice("Your save is still loading: hold on to the fish for a moment"); return end
     local next_stock=copy_stock()
     local key=string.format("%08X",m)
     next_stock[key]=(next_stock[key] or 0)+1
@@ -590,11 +742,21 @@ local function keep()
     stock=next_stock; weights=next_weights
     decided=true; outcome="kept"
     fish=fish+1
+    if input_test.shop then input_test.shop.caught(species(m),kept_weight) end
     local kept_price=price_for(fish_info(m).price,kept_weight)
     -- v0.34.8: no "kept" text notice any more; the FISH CAUGHT card (fish_ui_art.luau) disappears the moment the keep completes. The details stay in vise.log:
     log(string.format("KEPT | %s | %s | %d in stock | stock value %s",species(m),kept_weight and format_weight(kept_weight) or "N/A",fish,money(stock_value(stock))))
     log(string.format("KEPT SPECIES: %s | model=0x%08X | value=%d | weight=%s",species(m),m,kept_price,kept_weight and string.format("%.6f lb (%s) seq=%s",kept_weight,format_weight(kept_weight),tostring(active_weight_seq)) or "N/A (base price)"))
-    if input_test.keep_scene then input_test.keep_scene.start(h,observe) else log("Virtual keep only; scene unavailable") end
+    if input_test.keep_scene then
+        -- v1.0.1: the scene can only press Release itself when the optional fr_keep_input plugin has answered. Without it the fish is already saved above; say so once per KEEP,
+        -- and the scene waits for the player's own Release (the game's prompt stays on screen).
+        local ks=input_test.keep_scene
+        if type(ks.input_ready)=="function" and not ks.input_ready() then
+            log("KEEP | automatic release input is not available (" .. (type(ks.input_state)=="function" and ks.input_state() or "fr_keep_input did not answer") .. "): the fish is saved; use the game's own Release button")
+            notice("Fish kept. Press Release to put it back in the water.", 6)
+        end
+        ks.start(h,observe)
+    else log("Virtual keep only; scene unavailable") end
 end
 local function reset_catch()
     cancel_hold(); cancel_flash()
@@ -609,7 +771,10 @@ local function poll()
     local h,m,good,status=observe()
     if not wt.ready and ticks-wt.last_ping>=600 and wt.pings<5 then
         wt.last_ping=ticks; wt.pings=wt.pings+1; vise.events.emit("weight_tap:ping",{})
-        if wt.pings==5 then log("WEIGHT BRIDGE: plugin did not answer; weights stay N/A (script otherwise unchanged)") end
+        if wt.pings==5 then
+            log("WEIGHT BRIDGE: plugin did not answer; weights stay N/A (script otherwise unchanged)")
+            if not wt.notified then wt.notified=true; notice("Fish weights are off: the weight plugin did not start. VISE may be older than 0.5.2, or plugins\\weight-tap.asi is missing. See vise.log. Fish are kept and sold at the base price.", 10) end
+        end
     end
     if status=="rod not equipped" and wt.pending then wt_bump("stale"); log("WEIGHT: pending weight cleared (rod put away)"); wt.pending=nil end
     if status~=last then
@@ -692,7 +857,8 @@ local function prompt_text()
         return nil,false,false
     end
     if not storage_ok or locked then return "ИНВЕНТАРЬ НЕДОСТУПЕН",false,false end
-    if fish>=MAX_FISH then return "ИНВЕНТАРЬ ПОЛОН",false,false end
+    if input_test.save and input_test.save.loading() then return "СОХРАНЕНИЕ ЕЩЁ ЗАГРУЖАЕТСЯ",false,false end
+    if not input_test.room() then return "ИНВЕНТАРЬ ПОЛОН",false,false end
     if not hold_api and not pad_api then return "СОХРАНЕНИЕ НЕДОСТУПНО",false,false end
     return "СОХРАНИТЬ",true,false
 end
@@ -754,7 +920,17 @@ end
 local function draw_inventory_panel()
     -- v0.33: the same renderer draws the SELL FISH panel (Selling.view()): same layout, fonts, colours, artwork and footer.
     local sv=Selling and Selling.view()
-    if not (inventory_open or sv) or not kit then return end
+    if not (inventory_open or sv) or not kit then
+        if kit and Selling and Selling.page_open() then -- v1.1.0: Kenton's contracts / upgrades
+            if not input_test.keycaps and Selling.card and IG.set_keycap_art then -- the same button pictures as the SELL FISH footer (a shape-drawn button costs up to 22 sprites)
+                input_test.keycaps=true
+                local p5=Selling.card.picture()
+                if p5 then IG.set_keycap_art(p5,Selling.card.uv) end
+            end
+            input_test.shop.draw()
+        end
+        return
+    end
     if not menu_attempted then
         menu_attempted=true
         if type(Draw.picture)=="function" and type(Draw.image)=="function" then
@@ -952,7 +1128,7 @@ local function draw_inventory_panel()
                 text(selected.rarity_up,1277,470,20,rc,"center",490)
             end
             line(1032,494,490,muted)
-            text(sd.qty_label or "КОЛИЧЕСТВО",1041,505,23,muted); text(sd.qty_text,1510,505,23,white,"right",160)
+            text(sd.qty_label or "QUANTITY",1041,505,23,muted); text(sd.qty_text,1510,505,23,white,"right",160)
             text("ВЕС",1041,533,23,muted); text(sd.weight_text,1510,533,23,sd.weight_known and white or muted,"right",300)
             text("БАЗОВАЯ ЦЕНА",1041,561,23,muted); text(sd.base_text,1510,561,23,white,"right",230)
             text("БОНУС ЗА ВЕС",1041,589,23,muted); text(sd.bonus_text,1510,589,23,sd.bonus_known and green or muted,"right",230)
@@ -1141,7 +1317,7 @@ do
     for _,h in ipairs(LURE_BLOCK_ACTIONS) do
         if type(h)=="number" and h>=0 and h<=0xFFFFFFFF and h==math.floor(h) then
             if not seen[h] then seen[h]=true; EXT_BLOCK[#EXT_BLOCK+1]=h; LURE_CONFIGURED[#LURE_CONFIGURED+1]=h end
-        else vise.log("[Fishing Reimagined v1.0.0] LURE_BLOCK_ACTIONS: ignored invalid entry "..tostring(h)) end
+        else vise.log("[Fishing Reimagined v1.1.0] LURE_BLOCK_ACTIONS: ignored invalid entry "..tostring(h)) end
     end
 end
 local ext_active, ext_failed, ext_logged = false, false, false
@@ -1253,6 +1429,37 @@ end
             end
             return {stock=next_stock,weights=next_weights,removed=removed}
         end
+        -- v1.1.0: Kenton's contracts and inventory upgrades (lib/kenton_shop.luau). Missing or refusing: their rows are greyed, everything else works.
+        do
+            local ok_shop,shop=pcall(require,"kenton_shop")
+            if not (ok_shop and type(shop)=="table" and type(shop.init)=="function") then log("KENTON SHOP module unavailable: "..tostring(shop))
+            else
+                local okr,why=pcall(shop.init,{
+                    log=log, notice=notice, money=money, format_weight=format_weight, draw=kit and Draw or nil, glyphs=IG, on_pad=function() return input_device=="pad" end,
+                    save=input_test.save, capacity=input_test.capacity, payments=input_test.payments, economy=economy, price=function(name,lb,pv) return input_test.price_of(economy[name],lb,pv or input_test.PRICING) end, pricing=input_test.PRICING,
+                    rows=stock_rows, fish_count=function() return fish end, plan=plan,
+                    -- also: the contract's part of a delivery, saved in the same write as the fish
+                    apply=function(pl,also)
+                        if not persist(pl.stock,false,pl.weights,{also=also}) then return false end
+                        stock=pl.stock; weights=pl.weights; fish=fish-pl.removed
+                        return true
+                    end,
+                    weights_ok=function() return wt.ready==true end, near=function() return Selling.here() end,
+                    bucket=PAY_BUCKET,
+                    species_info=function(name) local st=rarity_style(economy[name].rarity); return {art=species_art_index(name), rarity=economy[name].rarity, color=st[2]} end,
+                    -- the inventory's own atlas (the kit loads a picture once and hands out the same one) and the same cells
+                    species_art=function(i,x,y,w,h)
+                        if not fish_atlas then fish_atlas=Draw.picture("fishing_ui/fish_species_atlas.png","fishing_fish_species_v028") end
+                        local cell=detail_cell(i)
+                        if fish_atlas then Draw.image(fish_atlas,x,y,w,h,nil,{(cell[1]+0.5)/2048,(cell[2]+0.5)/1024,(cell[1]+cell[3]-0.5)/2048,(cell[2]+cell[4]-0.5)/1024}) end
+                    end,
+                })
+                if okr and why==true then
+                    input_test.shop=shop
+                    if type(vise.on_unload)=="function" then vise.on_unload(function() shop.unload() end) end
+                else log("KENTON SHOP not available"..(okr and "" or ": "..tostring(why))) end
+            end
+        end
         Selling.configure({
             kenton_model=KENTON_MODEL, radius=KENTON_RADIUS, prompt_height=KENTON_PROMPT_HEIGHT, prompt_text=SELL_PROMPT_TEXT,
             kenton_pos=KENTON_POS or false, prompt_anchor=SETTINGS.prompt_anchor,
@@ -1275,22 +1482,84 @@ end
                 lock=function(why) locked=true; log("SELLING LOCKED: "..tostring(why)) end,
                 unlock=function() locked=false; log("SELLING UNLOCKED: the unfinished sale is settled") end,
                 save_now=function() return persist(stock,false,weights) end,
+                -- v1.1.0, with save data: why a sale has to wait, and the sale itself (kenton_money.luau)
+                hold=function()
+                    if not input_test.save then return nil end
+                    if not input_test.payments then return "INSTALLATION INCOMPLETE: NO PAYMENTS" end
+                    return input_test.payments.hold()
+                end,
+                pay=input_test.save and function(bucket,amount,data,pl,before)
+                    if not input_test.payments then return "failed","INSTALLATION INCOMPLETE: NO PAYMENTS" end
+                    data.pv=input_test.PRICING -- the pricing this sale was valued with: it is checked with the same pricing later
+                    return input_test.payments.run("sale",bucket,amount,data,before,pl)
+                end or nil,
                 is_fish_model=function(lo) return known[lo]~=nil end,
                 available=function(busy)
                     if locked then return false,(Selling and Selling.recovery_text and Selling.recovery_text()) or "SELLING LOCKED: RESTART THE SCRIPT" end
                     if not storage_ok then return false,"INVENTORY STORAGE UNAVAILABLE" end
                     if active and confirmed then return false,"FINISH FISHING FIRST" end
                     if inventory_open and not busy then return false,"CLOSE THE INVENTORY FIRST" end
+                    if not busy and input_test.payments and input_test.payments.paying() then return false,"CHECKING YOUR EARLIER PAYMENT" end
                     return true
                 end,
-                before_open=function() cancel_hold(); log("SELL FISH panel opened ("..input_device..")") end,
+                before_open=function() cancel_hold(); log("KENTON'S SHOP panel opened ("..input_device..")") end,
+                pages=input_test.shop,
                 after_close=function() close_guard=10; cancel_hold() end,
+                after_menu=function() close_guard=10; cancel_hold() end,
+                -- v1.1.0: Kenton's list (SELL FISH / KENTON'S CONTRACTS / UPGRADES). Missing or refusing: the SELL FISH panel opens directly, as in v1.0.1.
+                menu=(function()
+                    local okk,km=pcall(require,"kenton_menu")
+                    if not (okk and type(km)=="table") then log("KENTON MENU module missing: the SELL FISH panel opens directly"); return nil end
+                    for _,n in ipairs({"configure","open","update","close","settle"}) do
+                        if type(km[n])~="function" then log("KENTON MENU module incomplete (no "..n.."): the SELL FISH panel opens directly"); return nil end
+                    end
+                    local okc,why=pcall(km.configure,{log=log,notice=notice,can=function(row)
+                        if row=="sell" then return fish>0 end
+                        return input_test.shop~=nil and input_test.shop.ready()
+                    end})
+                    if not okc then log("KENTON MENU module failed ("..tostring(why).."): the SELL FISH panel opens directly"); return nil end
+                    return km
+                end)(),
             },
         })
         if input_test.pending_txn~=nil then Selling.restore(input_test.pending_txn); input_test.pending_txn=nil end
     end
 end)()
-log("Loaded | H or A/X hold 1.5s keep | R or B/Circle native release | F11 or RB+D-pad Left inventory | arrows/D-pad select | Del or Y/Triangle twice drop | SELL FISH prompt when you walk up to Kenton ("..SETTINGS.kenton_radius.." m)")
+-- v1.1.0: follows the story save. Another save was loaded: its fish, capacity, contracts and unsettled payments replace everything from before.
+input_test.sync=function(dt)
+    local ok,event=pcall(input_test.save.poll,dt)
+    if not ok then
+        if not input_test.save_failed then input_test.save_failed=true; log("SAVE | stopped working: "..tostring(event)) end
+        event="lost"
+    end
+    if event==nil then return end
+    if event=="lost" and not storage_ok and fish==0 then return end
+    if Selling and Selling.forget then Selling.forget() end
+    if input_test.shop then input_test.shop.detach() end
+    confirm_drop=nil; cancel_hold()
+    storage_ok=false; stock={}; weights={}; fish=0; locked=false; input_test.pending_txn=nil
+    if event~="loaded" then
+        if input_test.payments then input_test.payments.attach() end
+        log("SAVE | not available: "..tostring(input_test.save.why())); return
+    end
+    -- All or nothing: a record that cannot be used, or an error on the way, leaves fish, sales, contracts and upgrades off and the save data untouched.
+    local done,why=pcall(function()
+        local s=input_test.save.state()
+        MAX_FISH=input_test.capacity.attach(input_test.save,log)
+        local kind,total=input_test.check_record(s.inv)
+        if kind~="valid" then error(tostring(total),0) end
+        input_test.use_record(s.inv,total)
+        if input_test.shop then input_test.shop.attach() end
+        if input_test.payments then input_test.payments.attach() end
+    end)
+    if not done then
+        storage_ok=false; stock={}; weights={}; fish=0
+        if input_test.shop then input_test.shop.detach() end
+        input_test.payments=nil
+        log("SAVE | the records of this save could not be taken over: "..tostring(why).." | nothing is written until the game is restarted")
+    end
+end
+log("Loaded | H or A/X hold 1.5s keep | R or B/Circle native release | F11 or RB+D-pad Left inventory | arrows/D-pad select | Del or Y/Triangle twice drop | KENTON'S SHOP prompt when you walk up to Kenton ("..SETTINGS.kenton_radius.." m)")
 ;(function() for _,n in ipairs(SETTINGS.notes) do log("SETTINGS: "..n) end end)()
 log("Controller polling: direct="..tostring(direct_pad_api).." game-action fallback="..tostring(game_pad_api))
 log("Input module: "..tostring(IG.VERSION or "fallback"))
@@ -1299,7 +1568,7 @@ if not hold_api and not pad_api then log("Held input API unavailable; keeping di
 input_test.why=function()
     if not active then return "no active catch" elseif not confirmed then return "catch not confirmed yet"
     elseif not keep_ready() then return "KEEP not ready (prompt delay)" elseif decided then return "already decided ("..tostring(outcome)..")"
-    elseif fish>=MAX_FISH then return "inventory full" elseif not storage_ok then return "storage unavailable" elseif locked then return "selling locked"
+    elseif not input_test.room() then return "inventory full" elseif not storage_ok then return "storage unavailable" elseif locked then return "selling locked" elseif input_test.save and input_test.save.loading() then return "save still loading"
     elseif inventory_open then return "inventory open" end
     return nil
 end
@@ -1322,6 +1591,7 @@ end
 vise.on_tick(function(_dt)
     ticks=ticks+1
     local dt=type(_dt)=="number" and _dt or 0
+    if input_test.save then input_test.sync(dt) end
     local h_now=down("H",0x48)
     local h_edge=h_now and not h_previous
     h_previous=h_now
@@ -1359,16 +1629,26 @@ vise.on_tick(function(_dt)
         if chord_edge or f11 then input_test.inv_swallow("the KEEP cinematic is running") end
         input_test.keep_scene.tick(); cancel_hold(); draw_game_prompt(dt); return
     end
+    if input_test.shop then input_test.shop.tick(dt) end
+    if input_test.payments and storage_ok then
+        local okp,why=pcall(input_test.payments.tick,(dt<0 or dt>0.25) and 1/60 or dt)
+        if not okp and not input_test.pay_failed then input_test.pay_failed=true; log("PAYMENT | the check stopped working: "..tostring(why)) end
+    end
     if Selling then
         local sbusy=Selling.busy()
         local sin=nil
         if sbusy then
             sin={up=up or pad_edge.DPAD_UP, dn=dn or pad_edge.DPAD_DOWN, accept=press("RETURN") or pad_edge.A, back=back or f11 or pad_edge.B,
-                left=press("LEFT") or pad_edge.DPAD_LEFT, right=press("RIGHT") or pad_edge.DPAD_RIGHT, mark=press("TAB") or pad_edge.Y}
+                left=press("LEFT") or pad_edge.DPAD_LEFT, right=press("RIGHT") or pad_edge.DPAD_RIGHT, mark=press("TAB") or pad_edge.Y,
+                lb=pad_edge.LB, rb=pad_edge.RB}
             -- v0.34.6: the device is never decided from the confirm press here (a mirrored RETURN beside a pad A flashed keyboard hints); input_glyphs decides it
         end
         if Selling.tick(dt,sin) then
-            if chord_edge or f11 then input_test.inv_swallow("the SELL FISH panel is open") end
+            if Selling.menu_open and Selling.menu_open() then
+                -- v1.1.0: Kenton's list is the game's own and reads its own buttons; nothing else is disabled or handled while it is open
+                close_guard=0; cancel_hold(); draw_game_prompt(dt); return
+            end
+            if chord_edge or f11 then input_test.inv_swallow("Kenton's shop is open") end
             block_menu_controls(true); cancel_hold(); draw_game_prompt(dt); return
         end
     end
@@ -1419,7 +1699,7 @@ vise.on_tick(function(_dt)
             if close_guard==0 then ext_active=true end
         end
     else close_guard=0 end
-    local eligible=active and confirmed and keep_ready() and not decided and fish<MAX_FISH and storage_ok and not locked and not inventory_open and not was_open
+    local eligible=active and confirmed and keep_ready() and not decided and input_test.room() and storage_ok and not (input_test.save and input_test.save.loading()) and not locked and not inventory_open and not was_open
     IG.watch("A",not not eligible); IG.watch("B",not not (active and confirmed))
     local a_now=pad_now.A
     local a_edge=a_now and pad_edge.A

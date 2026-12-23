@@ -1,3 +1,4 @@
+-- Copyright (c) 2026 LikesMod. All rights reserved. Part of Fishing Reimagined, licensed only under the LikesMod Licence in LICENSE.txt: no redistribution, modification, rebranding, commercial use or reuse of this code without written permission from LikesMod.
 -- fish_selling.luau 3.3 | Kenton's fish selling for Fishing Reimagined (GTA VI build 1.0.2.1)
 --
 -- The world interaction is the game's own: a standalone "SELL FISH" interaction prompt attached to Kenton's ped (fishing_prompt.luau = VISE prompt_helpers,
@@ -29,7 +30,7 @@
 -- Written in the Lua subset Luau shares, so it runs unchanged in both. Call M.configure once, M.tick(dt, input) every tick (inside vise.on_tick).
 
 local M = {}
-M.VERSION = "3.8"
+M.VERSION = "4.0-v110"
 
 
 local cfg = {
@@ -37,7 +38,7 @@ local cfg = {
     radius = 2.5,                -- metres on the ground: how near the player must be for the near-prompt to show (2.5 m is the distance verified in game)
     max_dz = 3.0,                -- metres up or down: Kenton on another level, or a fish under the pier, does not count
     kenton_pos = false,          -- { x =, y =, z =, r = 3.0 }: a ped that is not a fish standing there counts as Kenton whatever its model (F8 prints the line to paste)
-    pending_notice_after = 3.0,  -- a payment still not visible after this many seconds shows "CONFIRMING YOUR PAYMENT" (it is silent before)
+    pending_notice_after = 3.0,  -- a payment still not visible after this many seconds is noted in vise.log (v1.1.0: routine checks are never shown)
     late_watch_seconds = 30.0,   -- after the settle window gave up, a credit of exactly the sale's amount in this time still completes that sale
     scan_seconds = 0.5,          -- how often the nearest ped is looked up
     lost_scans = 3,              -- scans without Kenton before the prompt goes / the panel closes
@@ -89,9 +90,16 @@ local shop = { h = nil, seen_t = nil, seen_ever = false, how = nil, combo = nil,
 local target_ok = true -- false once GET_PLAYER_INTERACTION_TARGET_ENTITY has raised an error (Kenton is then found by position only)
 local HUD_PAD_Y = { 0xD596CFB0, 0x771D6E13, 0x7C0162C0 } -- the game actions behind Y / Triangle (VISE's ui_kit_game.luau "extra", the same hashes input_glyphs.luau reads)
 local diag_done = false
+local menu_on = false -- v1.1.0: Kenton's list (api.menu = kenton_menu.luau) is open; the SELL FISH panel is not
+local menu_wait = nil -- the list is closed for the script but may still be on screen: { sell = reason or nil, since = clock, told = bool }
+local menu_fail_logged = false
+local page_on = false -- v1.1.0: Kenton's contracts or upgrades screen is open (api.pages); the SELL FISH panel is not
+local shown = nil -- v1.1.0: { id, line, items, told }: the FISH SOLD card of a sale that is still being checked
+local menu_broken = false -- the list stopped working after it had opened: for the rest of the session the prompt opens the SELL FISH panel directly
 local view_cache, view_rows = nil, nil
 local view_obj = nil
 local learned = nil
+local problem_n = 0
 local logged = {}
 
 local function say(s)
@@ -103,14 +111,31 @@ end
 local function tell(s, seconds)
     if api.notice then pcall(api.notice, s, seconds) else say(s) end
 end
--- What the player sees after a paid sale: the FISH SOLD card (fish_ui_art.luau), or one plain notice when the card cannot be drawn.
-local function announce_sale(amount, line, items, test)
-    local plain = string.format("РЫБА ПРОДАНА +%s | %s%s", api.money(amount), tostring(line), test and " | TEST" or "")
+-- What the player sees after a paid sale: the merchant FISH SOLD card (merchant_cards.luau, v1.1.0 Stage 3): cash 07, BuckMe 08, both 09, chosen from the confirmed receipt.
+-- The game shows its own money (icons, amounts, animation, sound). No plain text repeats the amounts: when the card cannot be drawn the sale is in vise.log only.
+-- receipt (Revision 5 Part B): the confirmed amounts { cash, buckme }. id: the payment, so one sale is never shown twice.
+local function announce_sale(amount, line, items, test, receipt, id)
+    local split = type(receipt) == "table" and (receipt.buckme or 0) > 0
+    if split then say(string.format("RECEIPT | %s | cash %d | BuckMe %d", tostring(line), receipt.cash or 0, receipt.buckme)) end
+    local ok, shown_ok = false, false
     if M.card then
-        local ok = pcall(M.card.show, { amount_text = "+" .. api.money(amount), line = line, items = items, plain = plain, test = test == true })
-        if ok then return end
+        ok, shown_ok = pcall(M.card.show, { amount = amount, amount_text = "+" .. api.money(amount), line = line, items = items, test = test == true, receipt = receipt,
+            bucket = cfg.pay_bucket, id = id })
     end
-    tell(plain, 5)
+    if not (ok and shown_ok) then say(string.format("FISH SOLD +%s | %s (no card: %s)", api.money(amount), tostring(line), ok and "not shown" or tostring(shown_ok))) end
+end
+-- A sale that definitely did not happen, or did not fit anywhere: its card (10B, 11); anything else stays the plain words it always was.
+local function sale_problem(text, seconds)
+    local kind = nil
+    if text == "WALLET AND BUCKME FULL: SELL FEWER FISH" then kind = "11"
+    elseif type(text) == "string" and string.sub(text, 1, 14) == "PAYMENT FAILED" then kind = "10B" end
+    if kind and M.card and M.card.emit then
+        problem_n = problem_n + 1
+        local ok, done = pcall(M.card.emit, { kind = kind, key = "sale problem " .. problem_n, subject = "FISH SALE", value = "NOT PAID", helper = kind == "10B" and "Your fish were kept." or nil,
+            log = text })
+        if ok and done then say("SALE | " .. text); return end
+    end
+    tell(text, seconds)
 end
 
 -- ---------------------------------------------------------------------------------------------------------------------------
@@ -585,6 +610,8 @@ local function perform(sale)
     if late then -- an earlier unpaid sale may still be credited: another payment on top of it could not be told apart from it
         return false, string.format("CHECKING YOUR EARLIER PAYMENT: TRY AGAIN IN %d S", math.max(1, math.ceil(late.until_t - clock))), { keep = true }
     end
+    local wait = api.hold and api.hold() -- v1.1.0: the save is still loading, or an earlier payment is not settled
+    if wait then return false, wait, { keep = true } end
     if not entries or #entries == 0 or api.rows() ~= sale.rows_ref then return false, "ИНВЕНТАРЬ ИЗМЕНЁН: НИЧЕГО НЕ ПРОДАНО" end
     local amount = 0
     for _, e in ipairs(entries) do amount = amount + e.price end
@@ -596,6 +623,34 @@ local function perform(sale)
     if not ok_ready then wallet_report(); return false, "ОПЛАТА НЕДОСТУПНА: " .. tostring(reason) end
     local bucket = cfg.pay_bucket
     if before + amount > Wallet.MAX then return false, "КОШЕЛЁК ПОЛОН: ПРОДАЙТЕ МЕНЬШЕ РЫБЫ" end
+    -- Revision 5: never more than the room the game reports for the bucket now (money above its limit is cut when the story is saved and loaded, G15).
+    -- Checked here for both ways of paying; kenton_money.luau checks again for every payment. Nothing is journalled or paid when it does not fit.
+    -- Part B: with save data a sale into the wallet may be split, cash up to the wallet's room and the rest through BuckMe; it is refused only when both together are short.
+    if api.pay and bucket == "WALLET" and type(Wallet.plan) == "function" then
+        local cash, rest, why_p = Wallet.plan(before, amount)
+        if not cash then
+            say(string.format("SALE REFUSED | WALLET | before=%s amount=%d | %s", tostring(before), amount, tostring(why_p)))
+            if rest == "full" then return false, "WALLET AND BUCKME FULL: SELL FEWER FISH", { keep = true } end
+            if rest == "nobuckme" then return false, "КОШЕЛЁК ПОЛОН: ПРОДАЙТЕ МЕНЬШЕ РЫБЫ", { keep = true } end
+            if rest == "down" then return false, "WALLET FULL, BUCKME UNAVAILABLE: SELL FEWER FISH", { keep = true } end
+            return false, "YOUR WALLET LIMIT CANNOT BE READ: NOTHING SOLD"
+        end
+    end
+    local fits, room, why_fit, why_lim = false, nil, "unknown", "wallet module too old"
+    if api.pay and bucket == "WALLET" and type(Wallet.plan) == "function" then fits = true
+    elseif type(Wallet.fits) == "function" then fits, room, why_fit, why_lim = Wallet.fits(bucket, before, amount) end
+    if not fits then
+        say(string.format("SALE REFUSED | %s | before=%s amount=%d | %s", bucket, tostring(before), amount,
+            why_fit == "full" and ("room " .. tostring(room)) or ("limit unknown: " .. tostring(why_lim))))
+        if why_fit == "full" then return false, (bucket == "WALLET" and "WALLET FULL" or ("YOUR " .. bucket .. " IS FULL")) .. ": SELL FEWER FISH", { keep = true } end
+        return false, "YOUR " .. bucket .. " LIMIT CANNOT BE READ: NOTHING SOLD"
+    end
+    if api.pay then -- v1.1.0: with save data every payment goes through kenton_money.luau. Everything below this block is for a VISE without it and works as in v1.0.1
+        local outcome, text, t = api.pay(bucket, amount, { sold = sold_list(entries), desc = string.sub(desc, 1, 200) }, plan, before)
+        if outcome == "done" then return true, string.format("SOLD %s | %s", desc, api.money(amount)), { sold = true, amount = amount, line = sale.line or desc, items = sale.items, receipt = t and t.receipt, id = t and t.id } end
+        if outcome == "pending" then shown = t and { id = t.id, line = sale.line or desc, items = sale.items } or nil; return false, text, { quiet = true } end
+        return false, text
+    end
     -- 1. journal first: the inventory file now says "a sale of these fish for this amount, from this balance, may be in flight".
     sale_seq = sale_seq + 1
     local txn = { v = 1, id = string.format("%d-%d-%d", before, amount, sale_seq), bucket = bucket, before = before, amount = amount, sold = sold_list(entries), desc = desc, line = sale.line, items = sale.items }
@@ -606,11 +661,11 @@ local function perform(sale)
     end
     -- 2. pay, then read the balance back. Balance before = what Wallet.balance said (0 for an empty wallet).
     local want = before + amount
-    local returned, why_add = Wallet.add(bucket, amount)
+    local returned, why_add, refused = Wallet.add(bucket, amount)
     local now = Wallet.balance(bucket)
     say(string.format("PAY | %s | before=%s (%s) | credit=%d | add_returned=%s | readback=%s | expected=%d%s", bucket, tostring(before), tostring(kind), amount, tostring(returned), tostring(now), want, why_add and (" | " .. why_add) or ""))
     if not (returned == want and now == want) then
-        if (returned == nil or returned == before) and (now == before or (now == nil and kind == "empty")) then
+        if ((returned == nil and refused == true) or returned == before) and (now == before or (now == nil and kind == "empty")) then
             -- the game refused the booking and the balance did not move: nothing was paid, nothing sold
             journal = nil
             if api.save_now then api.save_now() end -- if this write fails the journal stays; recovery sees the unchanged balance and drops it
@@ -704,7 +759,7 @@ local function recovery_done(text)
     journal = nil; recovering = false; recover_text = nil; recover_wait_until = 0; recover_fast = 0
     live_id = nil; pending_told = false
     if api.unlock then api.unlock() end
-    if text then tell(text, 7) end
+    if text then sale_problem(text, 7) end
 end
 
 -- One recovery attempt: decide from the wallet balance whether the journalled payment happened.
@@ -807,7 +862,7 @@ local function late_step()
         txn.late = nil
         if api.apply(plan) then
             say(string.format("LATE CREDIT: payment arrived %s (balance %d); the sold fish were removed", w.restored and "for the earlier sale" or "after the settle window", bal))
-            if w.restored then tell("ПРОДАЖА ВОССТАНОВЛЕНА: " .. tostring(txn.desc) .. " было оплачено; рыба удалена", 7)
+            if w.restored then tell("ПРОДАЖА ВОССТАНОВЛЕНА: " .. tostring(txn.desc) .. " was paid; fish removed", 7)
             else announce_sale(txn.amount, txn.line or txn.desc, txn.items) end
         else
             late, txn.late = w, true
@@ -899,11 +954,12 @@ local function do_confirm(inp)
         local sale = confirm
         confirm = nil; state = "browse"; view_obj = nil; arm()
         local ok, text, extra = perform(sale)
-        if ok and extra and extra.sold then announce_sale(extra.amount, extra.line, extra.items, extra.test)
+        if ok and extra and extra.sold then announce_sale(extra.amount, extra.line, extra.items, extra.test, extra.receipt, extra.id)
         elseif extra and extra.quiet then say("SALE | " .. tostring(text)) -- the credit is booked a moment late: nothing to tell the player yet
-        else tell(text, 5) end
+        else sale_problem(text, 5) end
         selmap = {}
-        if not ok and not (extra and extra.keep) then finish("sale did not complete") end
+        -- A payment the game books a moment later is pending, not failed: the log says so, and the FISH SOLD card follows when it is settled
+        if not ok and not (extra and extra.keep) then finish((extra and extra.quiet) and "payment pending: the game books it a moment later" or "sale did not complete") end
     end
 end
 
@@ -1034,11 +1090,13 @@ function M.configure(opts)
         local okw, w = pcall(require, "fish_wallet")
         if okw and type(w) == "table" then Wallet = w end
     end
+    -- v1.1.0: the merchant cards (they keep FISH CAUGHT on fish_ui_art.luau); the v1.0.1 card only if they are missing
     if not M.card then
-        local okc, c = pcall(require, "fish_ui_art")
+        local okc, c = pcall(require, "merchant_cards")
+        if not (okc and type(c) == "table") then okc, c = pcall(require, "fish_ui_art") end
         if okc and type(c) == "table" then
             M.card = c
-            c.configure({ draw = api.draw, log = say, notice = api.notice, species = api.species_info, cfg = api.card_cfg })
+            c.configure({ draw = api.draw, log = say, notice = api.notice, species = api.species_info, cfg = api.card_cfg, money = api.money })
         end
     end
     local need = { "rows", "money", "format_weight", "available", "plan", "apply" }
@@ -1056,7 +1114,22 @@ end
 function M.enabled() return disabled == nil end
 function M.disabled_reason() return disabled end
 function M.state() return state end
-function M.busy() return state ~= "idle" end
+function M.busy() return state ~= "idle" or page_on end
+function M.page_open() return page_on end
+-- v1.1.0, with save data: what came of a sale that was not settled at once (kenton_money.luau). live: made in this session, otherwise found in a loaded save.
+function M.settled(t, paid, live)
+    local card = shown and shown.id == t.id and shown or { line = t.desc or (#t.sold .. " FISH") }
+    if card == shown then shown = nil end
+    say(string.format("SALE %s | %s | %s", paid and "PAID" or "NOT PAID", t.id, tostring(t.desc)))
+    if paid and live then announce_sale(t.delta, card.line, card.items, nil, t.receipt, t.id)
+    elseif paid then tell("EARLIER SALE COMPLETED", 7)
+    else sale_problem("PAYMENT FAILED: YOUR FISH ARE BACK", 7) end
+end
+function M.waiting(t, seconds)
+    if seconds < cfg.pending_notice_after or not shown or shown.id ~= t.id or shown.told then return end
+    shown.told = true
+    say("SALE | still confirming payment " .. tostring(t.id) .. " (routine: not shown, v1.1.0)")
+end
 function M.prompt_id() return prompt_id end
 function M.kenton() return kenton end
 function M.journal() return journal or (late and late.txn) or nil end
@@ -1103,11 +1176,82 @@ function M.view()
     return view_obj
 end
 
+-- False while Kenton's list may still be on screen; every call lets the menu module try again.
+local function menu_settled()
+    if not (api.menu and api.menu.settle) then return true end
+    local ok, done = pcall(api.menu.settle)
+    return ok and done == true
+end
+
+-- Contracts and upgrades: the screens are api.pages; here they only get the player's buttons, and go when the player walks away or Kenton's shop becomes unavailable.
+local function shop_pages() return not menu_broken and api.menu ~= nil and api.pages ~= nil and api.pages.ready() == true end
+local function open_page(name)
+    local ok, why = api.available()
+    if not ok then tell(tostring(why), 4); return false end
+    if api.before_open then pcall(api.before_open) end
+    keep_prompt(false)
+    local okp, opened = pcall(api.pages.open, name)
+    if not (okp and opened == true) then
+        pcall(api.pages.close)
+        say("KENTON MENU | " .. name .. " could not open" .. (okp and "" or ": " .. tostring(opened))); tell("NOT AVAILABLE RIGHT NOW", 4)
+        return false
+    end
+    page_on = true; misses = 0; scan_clock = 0
+    say("KENTON MENU | " .. name .. " opened")
+    return true
+end
+local function page_close(why)
+    if not page_on then return end
+    page_on = false
+    pcall(api.pages.close)
+    if api.after_close then pcall(api.after_close) end
+    if why then say("KENTON MENU | screen closed: " .. why) end
+end
+
+-- The script is done with the list. `sell` = why the SELL FISH panel opens next; nil = only the prompt comes back.
+-- Without the panel the script guards the controls for a moment, so the B that closed the list is not also a gameplay press.
+local function menu_leave(sell)
+    menu_on = false
+    if not menu_settled() then menu_wait = { sell = sell, since = clock }; return end
+    menu_wait = nil
+    if type(sell) == "table" then
+        if open_page(sell.page) then return end
+    elseif sell and start(sell) then return end
+    if api.after_menu then pcall(api.after_menu) end
+end
+local function menu_close(why, sell)
+    if not menu_on then return end
+    if api.menu and api.menu.close then pcall(api.menu.close, why) end
+    menu_leave(sell)
+end
+
+-- While the list may still be on screen there is no prompt and no panel. The panel opens by itself only if the list goes within 2 s.
+-- After 5 s the player is told, and the rest of the mod works again; the list is still retried. Returns true while nothing else may run.
+local function menu_waiting()
+    local done = menu_settled()
+    if not menu_wait then
+        if done then return false end
+        menu_wait = { since = clock } -- left by an earlier version of this script (a reload)
+    end
+    if done then
+        menu_leave(clock - menu_wait.since <= 2 and menu_wait.sell or nil)
+        return false
+    end
+    keep_prompt(false)
+    if not natives_ready() then menu_wait.sell = nil; menu_wait.since = clock; return false end
+    if clock - menu_wait.since < 5 then return true end
+    if not menu_wait.told then
+        menu_wait.told = true
+        say("KENTON MENU could not be closed; still trying")
+        tell("KENTON'S MENU IS STUCK. RESTART THE GAME IF IT STAYS.", 6)
+    end
+    return false
+end
+
 -- Call once per tick with the player's inputs { up, dn, accept, back } (booleans, already edge-detected).
 -- Returns true while the SELL FISH panel is open (the script then draws it and leaves the other controls alone).
 function M.tick(dt, inp)
     if disabled then return false end
-    inp = inp or {}
     local step = tonumber(dt) or 0
     if step < 0 or step > 0.25 then step = 1 / 60 end
     clock = clock + step
@@ -1117,13 +1261,14 @@ function M.tick(dt, inp)
         if recover_clock >= ((clock < recover_fast) and 0.25 or 1.0) then recover_clock = 0; recover_step() end
         if recovering and live_id and not pending_told and clock - pending_since >= cfg.pending_notice_after then
             pending_told = true
-            tell("ПОДТВЕРЖДАЮ ВАШ ПЛАТЁЖ...", 4)
+            say("SALE | still confirming the payment (routine: not shown, v1.1.0)")
         end
     end
     if late then
         late_clock = late_clock + step
         if late_clock >= 0.5 then late_clock = 0; late_step() end
     end
+    if not menu_on and menu_waiting() then return true end
     if state ~= "idle" then
         local ok, why = api.available(true)
         if not ok then
@@ -1137,9 +1282,58 @@ function M.tick(dt, inp)
             if h then misses = 0; kenton = h else misses = misses + 1 end
             if misses >= cfg.lost_scans then finish("Kenton is out of range"); tell("СЛИШКОМ ДАЛЕКО ОТ КЕНТОНА", 3); return false end
         end
-        if state == "browse" then browse(inp) elseif state == "confirm" then do_confirm(inp) end
+        if state == "browse" then browse(inp or {}) elseif state == "confirm" then do_confirm(inp or {}) end
         return state ~= "idle"
     end
+    if page_on then
+        local ok, why = api.available(true)
+        if not ok then page_close("not available: " .. tostring(why)); tell(tostring(why), 4); return false end
+        scan_clock = scan_clock + step
+        if scan_clock >= cfg.scan_seconds then
+            scan_clock = 0
+            local h = find_kenton()
+            if h then misses = 0; kenton = h else misses = misses + 1 end
+            if misses >= cfg.lost_scans then page_close("Kenton is out of range"); tell("СЛИШКОМ ДАЛЕКО ОТ КЕНТОНА", 3); return false end
+        end
+        local okp, still = pcall(api.pages.page_tick, step, inp or {})
+        if not okp then page_close("it stopped working: " .. tostring(still)); tell("NOT AVAILABLE RIGHT NOW", 4)
+        elseif not still then page_close("closed by the player") end
+        return true -- also on the closing tick: the button that closed the screen does nothing else
+    end
+    -- v1.1.0: Kenton's list is open (the game draws it): follow the player's distance, close it on anything that makes selling unavailable
+    if menu_on then
+        keep_prompt(false)
+        local okm, why = api.available()
+        if not okm then menu_close("not available: " .. tostring(why)); tell(tostring(why), 4); return false end
+        scan_clock = scan_clock + step
+        if scan_clock >= cfg.scan_seconds then
+            scan_clock = 0
+            local h = find_kenton()
+            if h then misses = 0; kenton = h else misses = misses + 1 end
+            if misses >= cfg.lost_scans then menu_close("Kenton is out of range"); tell("СЛИШКОМ ДАЛЕКО ОТ КЕНТОНА", 3); return false end
+        end
+        local oku, ev = pcall(api.menu.update, step)
+        if not oku or ev == "failed" then
+            menu_broken = true
+            say("KENTON MENU stopped working" .. (oku and "" or " (" .. tostring(ev) .. ")") .. ": SELL FISH opens directly from now on")
+            menu_close("it stopped working", "kenton menu failed")
+            return state ~= "idle" or menu_wait ~= nil
+        elseif ev == "sell" then
+            say("KENTON MENU | SELL FISH picked")
+            menu_leave("kenton menu")
+            return state ~= "idle" or menu_wait ~= nil
+        elseif ev == "contracts" or ev == "upgrades" then
+            say("KENTON MENU | " .. ev .. " picked")
+            menu_leave({ page = ev })
+            return page_on or menu_wait ~= nil
+        elseif ev == "closed" then
+            say("KENTON MENU | closed")
+            menu_leave(nil)
+            return menu_wait ~= nil
+        end
+        return true
+    end
+    if menu_wait then return false end
     -- idle: keep the prompt, wait for a press
     if prompt_id and not api.available() then keep_prompt(false) end -- gone the moment selling becomes unavailable (inventory panel, fishing, lock)
     -- Proximity is the only interaction (v0.34.6): the game's own SELL FISH prompt shows whenever Kenton is within cfg.radius and there is
@@ -1158,18 +1352,52 @@ function M.tick(dt, inp)
             end
         end
         local ok = api.available()
-        keep_prompt(kenton ~= nil and ok and #api.rows() > 0)
+        keep_prompt(kenton ~= nil and ok and (#api.rows() > 0 or shop_pages()))
     end
     if prompt_id and P.pressed(prompt_id) then
         misses = 0
         say(string.format("SELL FISH | activation | prompt id=%s | %.2f m from the counter | Kenton: %s", tostring(prompt_id), shop.player_d or -1, tostring(shop.status)))
+        -- v1.1.0: the press opens Kenton's list; if the list cannot open, the SELL FISH panel opens directly (v1.0.1 behaviour)
+        if not menu_broken and api.menu and api.menu.open and api.available() and (#api.rows() > 0 or shop_pages()) then
+            keep_prompt(false)
+            local okp, opened, why = pcall(api.menu.open)
+            if okp and opened == true then
+                menu_on = true; scan_clock = 0
+                return true
+            end
+            if not menu_fail_logged then menu_fail_logged = true; say("KENTON MENU unavailable (" .. tostring(okp and why or opened) .. "): SELL FISH opens directly") end
+            if not menu_settled() then menu_wait = { sell = "prompt pressed", since = clock }; return true end
+        end
         start("prompt pressed")
         return state ~= "idle"
     end
     return false
 end
 
+-- Another save was loaded, or there is none: whatever was open or unsettled belongs to the save before. The new save's own sale record comes with M.restore.
+function M.forget()
+    if menu_on then menu_close("a save was loaded") end
+    if menu_wait then menu_wait.sell = nil end
+    page_close("a save was loaded")
+    if state ~= "idle" then finish("a save was loaded") end
+    journal, late, recovering, recover_text, live_id = nil, nil, false, nil, nil
+    recover_wait_until, recover_fast, recover_logged, pending_told = 0, 0, false, false
+    selmap = {}; view_obj = nil; shown = nil
+end
+-- Is the player at Kenton's right now? Looked up again, not remembered. For the moment something is bought or handed over.
+function M.here()
+    if not natives_ready() then return false end
+    local ok, h = pcall(find_kenton)
+    return ok and h ~= nil and h ~= false
+end
+
+-- True while the list is open or may still be on screen.
+function M.menu_open() return menu_on or menu_wait ~= nil end
+
 function M.shutdown()
+    menu_close("shutdown")
+    if menu_wait then menu_wait.sell = nil end -- still taken away, but nothing opens afterwards
+    page_close("shutdown")
     drop_prompt()
     finish(nil)
 end

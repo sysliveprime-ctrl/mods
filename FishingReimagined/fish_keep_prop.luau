@@ -1,4 +1,5 @@
--- LikesMod Fishing Reimagined v1.0.0: temporary props for the KEEP cinematic.
+-- Copyright (c) 2026 LikesMod. All rights reserved. Part of Fishing Reimagined, licensed only under the LikesMod Licence in LICENSE.txt: no redistribution, modification, rebranding, commercial use or reuse of this code without written permission from LikesMod.
+-- LikesMod Fishing Reimagined v1.0.1: temporary props for the KEEP cinematic.
 --   CONTAINER (default on; keep_scene.prop = false turns it off; the internal kind is still called "bag"): an existing Rockstar fishing cooler on the deck to Jason's right, clear of his feet. v0.36.6 walks a list
 --        of original Rockstar models and uses the first one this game build reports as present (STREAMING::IS_MODEL_IN_CDIMAGE) and valid (STREAMING::IS_MODEL_VALID) AND that finishes loading; the last entry is
 --        the duffel of v0.36.5, so the scene never runs worse than before. keep_scene.container_model = "<model name>" puts one model of your choice first. It fades in, stays through the whole close-up AND the
@@ -8,7 +9,7 @@
 -- Cosmetic only: no inventory, no animation, no task call, no attachment. One bag and one fish at most; a spawn is refused while a previous one still exists; everything is deleted on abort and on unload.
 -- Pattern from fish_animprobe's bag test: VISE::_CREATE_OBJECT is asynchronous (the handle is found afterwards with GET_CLOSEST_OBJECT_OF_TYPE); deletion is OBJECT::DELETE_OBJECT with a handle buffer, verified by DOES_ENTITY_EXIST.
 -- Confirmed in game (v0.36.4 video): the bag appears and the scene runs. NOT verified: the new bag position, the fade (SET_ENTITY_ALPHA), any fish model, the fish arc.
-local M = { version = "1.0.0" }
+local M = { version = "1.0.1" }
 -- Container candidates in order. All names come from the SixNG model export of this game build; the key (MurmurHash3-64 of the lowercase name) is computed in game by vise.mm3_64 and checked offline by tests/mm3_ref.py.
 -- 'solid' = a hard cooler: it gets its heading set and is frozen. The duffel keeps the v0.36.5 behaviour exactly.
 -- NOT verified: which of these the original fishing mission uses (its script holds no model name). Only the duffel and the fish cooler BAG have been confirmed present in game so far (v0.35.1 probe).
@@ -27,7 +28,7 @@ local models = { bag = { state = "idle", idx = 1 }, fish = { state = "idle" } } 
 local ents = { bag = nil, fish = nil }                                    -- live records: { kind, state, obj, pos, t0, rm_at, fade, del }
 local override = nil
 
-local function log(m) vise.log("[Fishing KEEP Prop v1.0.0] " .. m) end
+local function log(m) vise.log("[Fishing KEEP Prop v1.0.1] " .. m) end
 local function call(name, sig, ...)
     local ok, a = pcall(vise.native.call, name, sig, ...)
     if not ok then log(name .. " failed: " .. tostring(a)); return false, nil end

@@ -1,31 +1,38 @@
-# Fishing Reimagined v1.0.0 — Русский перевод
+# Fishing Reimagined v1.1.0 "The Merchant Update" — Русский перевод
 
-**Оригинал:** https://github.com/Likesmod/Fishing-Reimagined (MIT)
+**Оригинал:** LikesMod (лицензия LikesMod Licence, для личного использования)
 **Перевод:** Лара, 24.12.2026
 
 ## Что переведено
-- Заголовки панелей: ИНВЕНТАРЬ РЫБАЛКИ, ПРОДАТЬ РЫБУ, МЕНЮ ВЗАИМОДЕЙСТВИЯ
-- Кнопки и метки: ВЫБРАТЬ, ОТМЕНА, ПОДТВЕРДИТЬ, ПРОДАТЬ, НАЗАД, КОЛИЧЕСТВО, ВЕС, БОНУС ЗА ВЕС
-- Уведомления: НЕТ РЫБЫ НА СКЛАДЕ, ИНВЕНТАРЬ ПОЛОН, СЛИШКОМ ДАЛЕКО ОТ КЕНТОНА и др.
-- Статусы продажи: РЫБА ПРОДАНА, ПРОДАЖА ОТМЕНЕНА, ОПЛАТА НЕ ПРОШЛА и др.
-- Промпт у Кентона: ПРОДАТЬ РЫБУ
+- **Основной скрипт:** заголовки, кнопки, промпты, уведомления (~30 строк)
+- **fish_selling:** footer-панель, метки продажи, статусы (~50 строк)
+- **fish_ui_art:** карточка продажи, смешанный улов (~7 строк)
+- **kenton_panels:** контракты, улучшения, статусы, заголовки (~60 строк)
+- **kenton_money:** платёжные сообщения (~20 строк)
+- **kenton_menu / kenton_shop:** меню Кентона (~6 строк)
+- **merchant_cards:** карточки продавца (~10 строк)
+- **fish_capacity / fish_contracts / fish_save:** сообщения системы (~30 строк)
 
 ## Что НЕ переведено (намеренно)
 - Имена рыб (38 видов) — ключи для поиска арта и экономики
-- Редкость (Common, Uncommon, Rare, Very rare, Legendary) — ключи таблицы стилей
-- Логические ключи: PAID, UNPAID, WALLET, BANK, STASH, SHOP
+- Редкость (Common, Uncommon, Rare, Very rare, Legendary, Exclusive) — ключи таблицы стилей
+- Логические ключи: PAID, UNPAID, WALLET, BANK, STASH, SHOP, BUCKME
 - Отладочные логи (log(), say()) — не для игрока
 - Иконки контроллеров (PLAYSTATION, XBOX) — технические метки
+- 'Unclassified' — ключ в K.rarity (хотя и используется как UI-редкость по умолчанию)
 
 ## Бэкапы оригинала
-- `fishing_business_v020_inventory.luau.en-backup`
-- `lib/fish_selling.luau.en-backup`
-- `lib/fish_ui_art.luau.en-backup`
+- Все переведённые файлы: `.en-backup`
 
 ## Установка
 1. `fishing_business_v020_inventory.luau` → `scripts\`
-2. Все `fish_*.luau`, `fishing_*.luau`, `input_glyphs.luau` → `scripts\lib\`
+2. Все `fish_*.luau`, `fishing_*.luau`, `kenton_*.luau`, `merchant_*.luau`, `input_glyphs.luau` → `scripts\lib\`
+3. Медиа: `scripts/fishing_ui/`, `scripts/fishing_business_sounds/` → `scripts\`
+4. Плагины: `weight-tap.asi`, `fr-keep-input.asi` → `plugins\`
 
-## Известные ограничения
-- Мод требует `.asi` плагин для взвешивания рыбы (вес/бонус к цене) — в исходниках есть папка `native/`, но готовый плагин не поставлен (антивирус заблокировал zip с LibreCity)
-- Без плагина мод работает, но вес и ценовой бонус будут «N/A»
+## Особенности v1.1.0
+- Контракты на рыбу (кентон_панели)
+- Улучшения хранилища (fish_capacity)
+- Магазин Кентона (kenton_shop, kenton_menu)
+- Карточки продавца (merchant_cards)
+- Система платежей (kenton_money, fish_save)

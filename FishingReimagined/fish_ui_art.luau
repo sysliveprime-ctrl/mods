@@ -1,3 +1,4 @@
+-- Copyright (c) 2026 LikesMod. All rights reserved. Part of Fishing Reimagined, licensed only under the LikesMod Licence in LICENSE.txt: no redistribution, modification, rebranding, commercial use or reuse of this code without written permission from LikesMod.
 -- fish_ui_art.luau 2.4 | the small artwork picture, the FISH SOLD card and (2.2) the FISH CAUGHT card for Fishing Reimagined (GTA VI build 1.0.2.1)
 --
 -- ui_art.png (1024x512) holds artwork drawn as ONE sprite a piece instead of 4-22 (the game shows at most 360 script sprites a frame):

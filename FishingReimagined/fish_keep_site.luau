@@ -1,4 +1,5 @@
--- LikesMod Fishing Reimagined v1.0.0: KEEP site planner. Chooses where the cooler stands and where the camera goes, from what is around Jason, BEFORE the camera is made.
+-- Copyright (c) 2026 LikesMod. All rights reserved. Part of Fishing Reimagined, licensed only under the LikesMod Licence in LICENSE.txt: no redistribution, modification, rebranding, commercial use or reuse of this code without written permission from LikesMod.
+-- LikesMod Fishing Reimagined v1.0.1: KEEP site planner. Chooses where the cooler stands and where the camera goes, from what is around Jason, BEFORE the camera is made.
 -- v0.36.9: the v0.36.8 survey ran as ONE callback and hit VISE's execution limit (120000 steps: the camera search alone made tens of thousands of projections), which stopped the whole script.
 --   Now the survey is a bounded state machine: Site.step(planner, units) does at most about `units` of work and returns; the caller steps it once per game tick (a work meter, a hard probe cap and a time guard bound every step).
 --   The camera search is also much cheaper: no per-point tables, cheap rejection tests first (the camera must be on the far side of the cooler from Jason; a camera is rejected at the first exposed point), a cheaper tier first, and at most 6 cameras per target are fully evaluated.
@@ -11,7 +12,7 @@
 -- Nothing here moves Jason, creates an entity or changes the game: it only asks questions. It produces a plan; fish_keep_scene.luau acts on it.
 -- Boats: the plan is made in the boat's frame (the boat at the start of the survey); every probe is mapped to where the boat is NOW, every result mapped back. Pitch and roll are ignored.
 -- NOT verified in game: that these probes see every kind of dock, boat, beach or rock; that the probe flags -1 hit water (either way water is treated as "not a surface"); moving-boat behaviour; the real cost of one probe.
-local Site = { version = "1.0.0" }
+local Site = { version = "1.0.1" }
 local COOLER_L, COOLER_W, COOLER_H = 1.30, 0.70, 1.05   -- ASSUMED upper bound of the cooler with its lid open (the real size is not known to this script)
 local STEP_TOL, NORMAL_MIN = 0.12, 0.85                 -- support: every footprint point within 12 cm of the deck height, surface normal at least 0.85 up
 local FEET_CLEAR = 0.55                                 -- metres from Jason's origin to the nearest point of the footprint
@@ -35,7 +36,7 @@ Site.POSE_TOL_M, Site.POSE_TOL_DEG = POSE_TOL_M, POSE_TOL_DEG
 Site.TOTAL_PROBE_CAP, Site.PROBE_BUDGET = TOTAL_PROBE_CAP, TOTAL_PROBE_CAP
 Site.UNITS_BG, Site.UNITS_FG = 6000, 12000              -- work per tick: while the catch is held (background) and after KEEP (foreground)
 
-local function log(m) vise.log("[Fishing KEEP Site v1.0.0] " .. m) end
+local function log(m) vise.log("[Fishing KEEP Site v1.0.1] " .. m) end
 local function call(name, sig, ...) local ok, a = pcall(vise.native.call, name, sig, ...); if ok then return a end end
 local function read3(name, sig, ...) local ok, a, b, c = pcall(vise.native.call, name, sig, ...); if ok then return a, b, c end end
 local function valid(h) return type(h) == "string" and #h == 16 and vise.native.handle_valid(h) end

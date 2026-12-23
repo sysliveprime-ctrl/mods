@@ -1,3 +1,4 @@
+-- Copyright (c) 2026 LikesMod. All rights reserved. Part of Fishing Reimagined, licensed only under the LikesMod Licence in LICENSE.txt: no redistribution, modification, rebranding, commercial use or reuse of this code without written permission from LikesMod.
 -- input_glyphs.luau 2.4 | shared input detection + button glyph drawing for VODKA / VISE scripts (GTA VI build 1.0.2.1)
 --
 -- One place for: which device the player is using (keyboard/mouse, PlayStation pad, Xbox pad), the pad button reads that
@@ -340,24 +341,29 @@ local function start_mode()
 end
 
 -- New key presses this tick (edges only). No natives: one is_down per listed key, in one protected call.
-local function scan_keys()
-    kb_edge_tick = false; key_edges = {}
-    if not scan_ok then return false end
+-- Reuse the protected scanner. Keep edge names only for diagnostic messages.
+local function read_keys()
     local any = false
-    local ok = pcall(function()
-        local is_down = vise.input.is_down
-        for _, k in ipairs(M.KEYBOARD_KEYS) do
-            local v = is_down(k) == true
-            if v and not key_prev[k] then
-                key_edges[#key_edges+1] = k
-                if not AMBIGUOUS_KEYS[k] then
-                    any = true
-                    if not MOUSE[k] then kb_edge_tick = true end
-                end
+    local is_down = vise.input.is_down
+    for _, k in ipairs(M.KEYBOARD_KEYS) do
+        local v = is_down(k) == true
+        if v and not key_prev[k] then
+            if cfg.diagnostics then key_edges[#key_edges+1] = k end
+            if not AMBIGUOUS_KEYS[k] then
+                any = true
+                if not MOUSE[k] then kb_edge_tick = true end
             end
-            key_prev[k] = v
         end
-    end)
+        key_prev[k] = v
+    end
+    return any
+end
+
+local function scan_keys()
+    kb_edge_tick = false
+    for i = #key_edges, 1, -1 do key_edges[i] = nil end
+    if not scan_ok then return false end
+    local ok, any = pcall(read_keys)
     return ok and any
 end
 

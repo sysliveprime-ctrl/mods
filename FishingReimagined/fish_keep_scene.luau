@@ -1,4 +1,5 @@
--- LikesMod Fishing Reimagined v1.0.0 KEEP scene. Mode A is the default and the foundation (confirmed in game in v0.36.3: the native fishing task is untouched and Jason keeps the rod).
+-- Copyright (c) 2026 LikesMod. All rights reserved. Part of Fishing Reimagined, licensed only under the LikesMod Licence in LICENSE.txt: no redistribution, modification, rebranding, commercial use or reuse of this code without written permission from LikesMod.
+-- LikesMod Fishing Reimagined v1.0.1 KEEP scene. Mode A is the default and the foundation (confirmed in game in v0.36.3: the native fishing task is untouched and Jason keeps the rod).
 --   Mode A "concealed release": a low deck camera is made and CONFIRMED -> R is sent (native release) -> the camera drifts slowly in while the release plays out of frame -> the release movement settles ->
 --                               the camera blends back to the gameplay camera. No scenario, no task call, no rod request. v0.36.4 adds the slow camera move, the blended return and an optional deck prop.
 --   Mode B "experimental kneel": developer option only. v0.36.3 showed that the kneel scenario makes Jason drop the rod and ends fishing; it is kept for research, not for play.
@@ -12,10 +13,46 @@
 -- v0.36.7: cooler and camera redesigned together (see the shot comment below); no zoom; the camera returns only after the release has settled, however long it takes.
 -- v0.36.6: the container is an existing Rockstar fishing cooler (fish_keep_prop.luau, duffel fallback) and the camera is lower and closer: the top of the frame is at about knee height at Jason, so only his lower legs
 -- and the container are shown; the hand, the fish and the throw stay above the frame, and the water is not framed. The camera returns only after the release movement has settled (never before SETTLE_MIN after the release).
-local M = { version = "1.0.0" }
+local M = { version = "1.0.1" }
 local s, last_kept, serial, watch, mode_override, tail = nil, nil, 0, nil, nil, nil
 local prep, next_prep, prep_logs = nil, 0, 0     -- the pre-survey (see prepare_tick)
 local do_release_effects
+-- v1.0.1 (RC6 rev11): the automatic THROW BACK input goes to the OPTIONAL fr-keep-input plugin (protocol 2) through VISE events. Without that plugin, or without the player's consent file, nothing presses R
+-- and the scene waits for the player's own Release (REL_TIMEOUT_MANUAL).
+--   arm:     vise.events.emit("fr_keep_input:arm", {scene = S})      when a KEEP scene starts (the plugin presses R only for an armed scene, once per scene)
+--   disarm:  vise.events.emit("fr_keep_input:disarm", {scene = S})   when that scene ends for ANY reason (a request that has not been handled yet is cancelled)
+--   request: vise.events.emit("fr_keep_input:request", {id = N, scene = S})   answers: "fr_keep_input:ack" {id, result = tapped | skipped | refused | failed, why}
+--   status:  "fr_keep_input:status" {ready, version, proto, epoch, consent, armed, taps, last_id}   the script trusts a plugin only when proto == 2 and consent ~= false
+--   N must be higher than every id the plugin has seen (it refuses replays), also after this script is reloaded, so N = (highest id the plugin reported) + 1; the plugin is asked for it at load and at every KEEP.
+--   "tapped" only means Windows accepted the R key events. The release itself is still confirmed only by the fish observation below (RELEASE CONFIRMED), never by the acknowledgement.
+local KI_PROTO = 2
+local KI = { last = 0, alive = false, proto = nil, consent = nil }   -- alive: set ONLY by an answer from the plugin (status or ack). That the event was emitted proves nothing: with no listener the emit still succeeds.
+local function ki_emit(name, payload)
+    local ev = vise.events
+    if type(ev) ~= "table" or type(ev.emit) ~= "function" then return false end
+    return (pcall(ev.emit, name, payload))
+end
+local function ki_status(p)
+    if type(p) == "table" then
+        KI.alive = true
+        KI.proto = type(p.proto) == "number" and p.proto or nil             -- a plugin that does not report protocol 2 (the old 0.1.x one) is never sent a request it would refuse
+        KI.consent = p.consent             -- false: the plugin is there but the player has not agreed (no consent file): it would refuse, so the scene waits for the player's own Release
+    end
+    if type(p) == "table" and type(p.last_id) == "number" and p.last_id % 1 == 0 and p.last_id >= 0 and p.last_id <= 999999999 and p.last_id > KI.last then KI.last = p.last_id end
+end
+local function ki_ack(p)
+    if type(p) == "table" then KI.alive = true end
+    if s and s.req_id and type(p) == "table" and p.id == s.req_id and type(p.result) == "string" and not s.ack then
+        s.ack = { result = p.result, why = type(p.why) == "string" and p.why or "" }
+    end
+end
+do
+    local ev = vise.events
+    if type(ev) == "table" and type(ev.on) == "function" then
+        pcall(ev.on, "fr_keep_input:ack", ki_ack); pcall(ev.on, "fr_keep_input:status", ki_status)
+        ki_emit("fr_keep_input:ping", {})
+    end
+end
 local SCENARIO = 0x173F7AA1       -- kneel_browse_box (VISE scenario catalogue; confirmed on the player in game)
 local ROD_WEAPON = 0xCCCA787D     -- the selected-weapon hash the main script's observe() requires for "rod equipped"
 
@@ -23,6 +60,7 @@ local ROD_WEAPON = 0xCCCA787D     -- the selected-weapon hash the main script's 
 local CAM_CONFIRM_POLLS, CAM_CONFIRM_LIMIT = 2, 1.0   -- R is only sent after the camera is confirmed active and the gameplay camera is not rendering
 local REL_POLL, REL_ABSENT, REL_DETACH = 0.05, 0.20, 0.15
 local REL_TIMEOUT = 4.5           -- measured from the R request
+local REL_TIMEOUT_MANUAL = 6.0    -- v1.0.1: no input plugin answered, so nothing presses R: this long for the PLAYER to press Release (the scene is otherwise unchanged)
 local SETTLE_MIN, SETTLE_STABLE, SETTLE_SPEED, SETTLE_LIMIT, SETTLE_NO_HAND = 0.9, 0.5, 0.30, 5.0, 1.5   -- Mode A: right-hand speed (m/s) under SETTLE_SPEED for SETTLE_STABLE
 local ENTRY_TIMEOUT = 8.0         -- Mode B: from the scenario request to measured kneeling (v0.36.2 saw the scenario flag at 2.4 s and the body at about 4 s)
 local KNEEL_DOWN_STABLE = 0.25    -- the head must stay this low this long to count as kneeling
@@ -52,7 +90,7 @@ local SWAY_M = 0.006                -- hand-held sway, metres
 local BLEND_CHECK = 0.15            -- s after the blend ends before the scripted camera is destroyed and the return is verified
 local REEQUIP_AFTER, REEQUIP_RETRY, REEQUIP_MAX = 0.5, 1.5, 2
 
-local function log(msg) vise.log("[Fishing KEEP Scene v1.0.0] " .. msg) end
+local function log(msg) vise.log("[Fishing KEEP Scene v1.0.1] " .. msg) end
 local function call(name, sig, ...)
     local ok, a, b, c = pcall(vise.native.call, name, sig, ...)
     if not ok then log(name .. " failed: " .. tostring(a)); return false, nil end
@@ -140,6 +178,14 @@ local function make_cam_world(cx, cy, cz, tx, ty, tz, fov)
 end
 
 function M.busy() return s ~= nil end
+-- true only when the plugin answered, speaks protocol 2 and has the player's consent. Anything else = the player presses Release himself (this is also what the main script's notice relies on).
+function M.input_ready() return KI.alive == true and KI.proto == KI_PROTO and KI.consent ~= false end
+function M.input_state()    -- for the log and the tests: why automatic input is or is not used
+    if not KI.alive then return "no plugin answered" end
+    if KI.proto ~= KI_PROTO then return "plugin protocol " .. tostring(KI.proto) .. " (this script needs " .. KI_PROTO .. ")" end
+    if KI.consent == false then return "plugin present, no consent file (keep_input.enabled)" end
+    return "ready"
+end
 -- diagnostics (also used by the tests): the mode of the plan prepared before KEEP, whether a pre-survey is running, and the stage of the running scene
 function M.prepared() return prep and prep.plan and prep.plan.mode or nil end
 function M.preparing() return prep ~= nil and prep.pl ~= nil end
@@ -205,6 +251,7 @@ function M.finish(reason, nowatch)
     local a = s
     if not a then return end
     s = nil
+    ki_emit("fr_keep_input:disarm", { scene = a.id })     -- first thing: from here on no request of this scene may press R
     -- Only clear our exact scenario, and never force-clear a fishing task.
     pcall(function()
         if a.requested and exists(a.ped) and using(a.ped) == true then
@@ -276,6 +323,7 @@ function M.prepare_tick(want)
         local pose = read_pose(ped)
         if not pose then next_prep = now + 0.5; return end
         prep = { pl = S.new(pose, cfg), t0 = now, pose = pose, next_chk = now + PREP_POLL }
+        ki_emit("fr_keep_input:ping", {})      -- refresh "plugin present / consent given" while the catch waits for its decision, so the KEEP notice below is right
         log(string.format("PREP | a catch is held: surveying the surroundings in the background (at most %d work units per tick; nothing is created, nothing moves)", S.UNITS_BG))
     end
     local p = prep
@@ -415,6 +463,7 @@ local function start_inner(h, observe)
     if not pose then log("SKIP | " .. why); return end
     serial = serial + 1
     s = { ped = ped, fish = h, observe = observe, t0 = clock(), t_start = clock(), heading = pose.heading, px = pose.px, py = pose.py, pz = pose.pz, fx = pose.fx, fy = pose.fy, id = serial, stage = "plan", cfg = cfg, cache = {}, hist = {}, mode = M.get_mode(), restarts = 0 }
+    ki_emit("fr_keep_input:arm", { scene = serial })      -- the plugin may press R only while this scene is armed (after the scene exists, so M.finish always follows with the disarm)
     s.base = head_rel(ped, s.cache)
     s.rod_start = read("WEAPON::GET_SELECTED_PED_WEAPON", "h->u32", ped) == ROD_WEAPON
     s.rod_now = s.rod_start
@@ -453,6 +502,7 @@ local function start_inner(h, observe)
     end
 end
 function M.start(h, observe)
+    ki_emit("fr_keep_input:ping", {})      -- refreshes the highest id the plugin has seen, seconds before the release stage
     local ok, err = pcall(start_inner, h, observe)
     if not ok then log("start error: " .. tostring(err)); M.finish("start error", true) end
 end
@@ -602,7 +652,27 @@ local function tick_inner()
     -- 3. stages
     if a.stage == "release" then
         if not a.sent then
-            a.sent = true; a.req_t = now; log("RELEASE_R_REQUEST | id=" .. a.id)
+            -- v1.0.1 Phase 2: input is sent only if, RIGHT NOW, the observation is valid and the exact fish this scene was made for is still held. Otherwise no request is made and no id is used.
+            local h0, _, good0 = a.observe()
+            if not good0 then M.finish("catch observation unavailable before the release request: R was NOT sent; use normal THROW BACK", true); return end
+            if h0 == nil or h0 ~= a.fish or not exists(a.fish) then
+                M.finish((h0 == a.fish or h0 == nil) and "the held fish is gone before the release request: R was NOT sent" or "a different fish before the release request: R was NOT sent", true); return
+            end
+            a.sent = true; a.req_t = now
+            if M.input_ready() then
+                KI.last = KI.last + 1; a.req_id = KI.last
+                log("RELEASE_INPUT_REQUEST | id=" .. a.id .. " | fr_keep_input id=" .. a.req_id)
+                if not ki_emit("fr_keep_input:request", { id = a.req_id, scene = a.id }) then
+                    M.finish("automatic input unavailable (VISE events); use normal THROW BACK", true); return
+                end
+            else
+                -- v1.0.1: nobody has answered the plugin ping, so a request would go to no listener (v1.0.0 logged the request line anyway and waited 4.5 s for a release that nothing could cause).
+                -- If the event bus itself does not work, nothing can be asked of any plugin: end at once, as before. Otherwise no id is used.
+                if not ki_emit("fr_keep_input:ping", {}) then M.finish("automatic input unavailable (VISE events); use normal THROW BACK", true); return end
+                -- The scene keeps its camera and props and accepts the player's own Release (R / B): the fish observation below confirms it exactly as for an automatic one.
+                a.manual = true
+                log("RELEASE_INPUT_UNAVAILABLE | id=" .. a.id .. " | " .. M.input_state() .. ": no input was requested; waiting up to " .. REL_TIMEOUT_MANUAL .. " s for the player's own Release")
+            end
             -- v0.36.8: the hand that holds the fish is the one whose stillness ends the scene: the one nearest the fish
             local fx0, fy0, fz0 = read("ENTITY::GET_ENTITY_COORDS", "h,b->v3", a.fish, true)
             local best, bd = nil, nil
@@ -615,6 +685,15 @@ local function tick_inner()
             end
             a.fish_hand = best or "SKEL_R_Hand"; a.hist = {}
             log(string.format("FISH HAND | %s (%.2f m from the fish): its stillness decides when the release has finished", a.fish_hand, bd or -1))
+        end
+        if a.ack and not a.ack_logged then
+            a.ack_logged = true
+            if a.ack.result == "tapped" then log(string.format("AUTO INPUT | tapped %.2f s after the request: Windows accepted the R key events (this does not confirm the animation; the release is confirmed only by the fish observation)", now - a.req_t))
+            elseif a.ack.result == "failed" then log("AUTO INPUT | failed: " .. a.ack.why .. " (waiting for the normal release check; use THROW BACK if nothing happens)")
+            else log("AUTO INPUT | " .. a.ack.result .. ": " .. a.ack.why) end
+            if a.ack.result == "refused" or a.ack.result == "skipped" then
+                M.finish("automatic input " .. a.ack.result .. " (" .. a.ack.why .. "); use normal THROW BACK", true); return
+            end
         end
         local h, _, good = a.observe()
         if not good then M.finish("catch observation unavailable; no scenario"); return end
@@ -638,7 +717,9 @@ local function tick_inner()
                 return
             end
         else a.gone_by, a.gone_t = nil, nil end
-        if now - a.req_t >= REL_TIMEOUT then M.finish("release not confirmed; use normal THROW BACK if needed", true); return end
+        if now - a.req_t >= (a.manual and REL_TIMEOUT_MANUAL or REL_TIMEOUT) then
+            M.finish(a.manual and "no Release from the player and no automatic input (" .. M.input_state() .. "): the fish stays in hand; use the game's Release (THROW BACK) whenever you like" or "release not confirmed; use normal THROW BACK if needed", true); return
+        end
     elseif a.stage == "settle" then
         -- v0.36.7: the camera stays until the release movement has settled, however long the release takes (a slow release is not cut short by a clock). TARGET_S is a minimum scene length, SETTLE_LIMIT the safety net.
         local since = now - a.release_t
