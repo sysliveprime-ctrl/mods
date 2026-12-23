@@ -1990,3 +1990,28 @@ Twerking on the street! Wait for a guy to pull up. = Твёрк на улице!
 VISF - MISSING PACKS = VISF — НЕТ ПАКОВ
 You called it off. Client is heading back to his car. = Ты отменил. Клиент возвращается к своей машине.
 [Y/E] Next Move  |  [X/G] VIP Happy Ending (+$250)  |  [B] Finish  |  RB+Sticks: Move = [Y/E] Следующее движение  |  [X/G] VIP Финал (+$250)  |  [B] Завершить  |  RB+Сттики: Движение
+
+# Динамические тосты с именованными плейсхолдерами
+
+# Динамические тосты с именованными плейсхолдерами
+{name} is waiting outside {place} — go pick {pron} up. = {name} ждёт снаружи {place} — иди забери {pron}.
+{name} couldn't make it right now — try again. = {name} не смог прийти — попробуй ещё раз.
+{name} paid you +${amount} (Cash: ${balance}) = {name} заплатил тебе +${amount} (наличные: ${balance})
+Dismissed {count} followers. = Убрано подписчиков: {count}.
+{name} just got to your place — {subj} heading in. = {name} только что приехал к тебе — {subj} заходит.
+{name} just pulled up outside your place — {subj} heading over. = {name} только что подъехал к твоему месту — {subj} идёт.
+{name} is coming with you — take {obj_pron} back to your place. = {name} едет с тобой — отведи {obj_pron} к себе домой.
+You left {name} behind. = Ты бросил {name} позади.
+Paid {name} ${amount} — {subj} heading home. Hit {obj_pron} up again anytime. = Заплатил {name} ${amount} — {subj} едет домой. Напиши {obj_pron} ещё раз в любое время.
+{name} is heading home. Hit {obj_pron} up again anytime. = {name} едет домой. Напиши {obj_pron} ещё раз в любое время.
+Deal agreed (${rate}, {outfit}). Follow him back to his car! = Сделка состоялась (${rate}, {outfit}). Иди за ним к машине!
+
+# Дубликаты с {} для совместимости с кодом
+{} just got to your place — {subj_pron} heading in. = {} только что приехал к тебе — {subj_pron} заходит.
+{} just pulled up outside your place — {subj_pron} heading over. = {} только что подъехал к твоему месту — {subj_pron} идёт.
+{} is coming with you — take {obj_pron} back to your place. = {} едет с тобой — отведи {obj_pron} к себе домой.
+Paid {} ${amount} — {subj_pron} heading home. Hit {obj_pron} up again anytime. = Заплатил {} ${amount} — {subj_pron} едет домой. Напиши {obj_pron} ещё раз в любое время.
+{} is heading home. Hit {obj_pron} up again anytime. = {} едет домой. Напиши {obj_pron} ещё раз в любое время.
+{} couldn't make it right now — try again. = {} не смог прийти — попробуй ещё раз.
+{} couldn't make it right now — try another listing. = {} не смог прийти — попробуй другое объявление.
+You left {} behind. = Ты бросил {} позади.
