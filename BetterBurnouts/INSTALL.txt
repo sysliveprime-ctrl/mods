@@ -1,0 +1,50 @@
+BURNOUT SMOKE V8
+Installation for GTA VI single-player on PC
+
+BEFORE YOU START
+Use a working VODKA installation with VISE and its Luau plugin enabled.
+The release was tested with VISE 0.5.2 and game build 1.0.2.1.
+Check for both files in the folder containing vodka.exe
+
+    plugins/vise-luau.asi
+    scripts/lib/vehicle_helpers.luau
+
+These files come with VISE and are not included in this ZIP.
+
+DRAG AND DROP
+1. Close the game and extract the ZIP.
+2. If upgrading, move older BurnoutSmoke*.luau files out of the active
+   scripts folder, or disable them in VISE. Keep only one version active.
+   Earlier test builds may be named BurnoutSmokeV2.luau.
+3. Drag the extracted scripts folder into the folder containing vodka.exe.
+   Merge it with the existing scripts folder. Keep all other files.
+   Do not drop the scripts folder inside another scripts folder.
+4. Check that your installation looks like this
+
+    VODKA/
+        vodka.exe
+        plugins/
+            vise-luau.asi
+        scripts/
+            BurnoutSmokeV8.luau
+            lib/
+                vehicle_helpers.luau
+
+5. Launch the game. No extra key bindings or setup are required.
+
+TRY IT
+Drive a car and perform a normal burnout. A short spin creates a small
+puff. Hold the burnout for 10 to 12 seconds to see the full cloud, then
+drive away to see the smoke drift. The mod does not force wheelspin.
+
+TROUBLESHOOTING
+Open vise.log beside vodka.exe and look for "BurnoutSmokeV8 loaded".
+If it is missing, check the folder layout and enable vise-luau.asi and
+the script in VISE. If smoke looks doubled, check for an older copy.
+During a sustained burnout, "BurnoutSmokeV8: pale ground smoke active"
+confirms the extra layer started. Skid marks can be hard to see on some
+surfaces. Dense smoke may reduce frame rate.
+
+UNINSTALL
+Close the game and remove only scripts/BurnoutSmokeV8.luau.
+Leave the scripts folder, VISE libraries and other mods in place.

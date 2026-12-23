@@ -1,0 +1,17 @@
+Burnout Smoke V8 | GTA VI | VISE
+
+Hold a burnout and watch a thin wisp of tire smoke turn into a rolling
+cloud. Smoke starts low at the rear wheels, spreads across the pavement,
+then curls up around the car. Drive out of it and the haze hangs over the
+road as it slowly clears.
+
+A quick spin leaves a light puff. Stay on the throttle for about five
+seconds and a second, paler layer starts spreading along the ground.
+After roughly 10 to 12 seconds at full throttle, the cloud reaches peak
+density. The longest-lasting smoke can linger for about 15 seconds.
+
+The script also adds paired skid marks under the rear tires. It works
+automatically when the game detects a burnout. No hotkeys or menus needed.
+
+For offline single-player on PC with VODKA and VISE Luau support. Smoke
+color and skid-mark visibility vary with lighting, vehicle and surface.
