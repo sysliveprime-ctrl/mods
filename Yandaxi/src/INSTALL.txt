@@ -1,0 +1,177 @@
+YANDAXI TAXI 0.5.0   |   Windows x64   |   GTA VI 1.0.2.1
+
+РУССКИЙ
+
+Для одиночной игры нужны VODKA и VISE 0.9.0 с Luau.
+Перед первой поездкой сделайте отдельное сохранение. Персонаж
+получит игровые деньги.
+
+1. Закройте игру. Распакуйте весь ZIP в отдельную папку.
+2. Запустите Install.cmd, выберите «Русский» или «English» и укажите
+   vodka.exe. Установщик включит оверлей VISE и сохранит копию
+   vise.ini, если изменит настройки.
+3. В свободной игре сядьте за руль машины или мотоцикла.
+   Нужно свободное пассажирское место. На мотоцикл клиент
+   может сесть с любой стороны после остановки.
+   Откройте Yandaxi Taxi в телефоне и нажмите «На линию».
+
+Приложение рисуется на экране модели телефона. Если дисплей
+недоступен, откроется компактный экран. Backspace или B во время
+заказа убирает телефон. Маршрут и заказ сохранятся. Пока телефон
+убран, Enter / A принимает новый заказ, Delete / X пропускает.
+Справа вверху на четыре секунды появляется уведомление об отмене
+заказа, автоматическом снятии с линии, проблеме с посадкой или
+истечении времени срочного заказа. Чек имеет приоритет. Пока телефон
+убран, надпись «Ищем заказ» показывает, что поиск продолжается.
+
+Примите заказ (Enter / A / ×) и следуйте по GPS. Мод заранее готовит
+пассажира у места подачи. Если при близкой подаче вся площадка в кадре, поверните камеру,
+чтобы освободить место для его появления. С первой остановки в зоне
+подачи на посадку даётся 30 секунд. Оставьте проход к передней
+пассажирской двери. Если посадка не удалась, клиент попробует
+другое свободное место. После начала подхода можно выехать из зоны
+и остановиться в пределах 12 м от пассажира. Таймер не начнётся заново.
+При отмене по таймеру оплаты нет.
+
+Если вы вышли из машины во время поездки, вернитесь за руль той же
+машины до конца отсчёта в 30 секунд. Пересадка в другую машину отменяет
+заказ. Срок срочного заказа продолжает идти. Пауза останавливает оба таймера.
+После двух сильных ударов пассажир может попросить завершить поездку.
+Остановитесь у безопасной обочины. После высадки вы получите частичную
+оплату и одну звезду без чаевых и бонуса за срочность.
+
+После оплаты поиск продолжится сам. Чтобы уйти с линии,
+откройте Yandaxi Taxi и нажмите Enter / A на чеке или Delete / X во время поиска.
+
+Тариф зависит от класса машины и допуска водителя. Сумма появится
+после высадки. В разделе «Доход» можно проверить расчёт и чаевые ($1–10
+до бонуса за срочность). Первый пограничный поворот вызовет просьбу
+ехать мягче. За повтор или занос можно потерять звезду.
+
+В «Городе» видны модель, класс машины и тариф следующего заказа.
+При повышенном спросе кнопка «Принять» становится фиолетовой.
+Грязь и повреждения не снижают тариф. Если машина не на ходу,
+взять новый заказ нельзя.
+
+За 20 полных оплаченных рейсов за 24 игровых часа даётся $1 000.
+Отсчёт начинается с принятия первого заказа. Смена и отмены не
+сбрасывают счётчик. Если игра не подтверждает выплату, проверьте
+баланс. Повторно премия за этот период не начисляется.
+
+Для Комфорта+ нужны 50 полных оплаченных рейсов и рейтинг выше 3,00,
+для Бизнеса — 100 рейсов и выше 3,50. Доступ закрывается при снижении
+до 2,80 и 3,20 соответственно. Старые оценки дают начальный стаж до 100.
+В «Городе» видны премия и итоги смены. В профиле — стаж, рейтинг
+и условия допуска. Enter / A / × включает и выключает звук нового заказа.
+Чтобы начать карьеру заново, вне линии откройте профиль и нажмите ↓.
+Выберите сброс кнопкой E / →,
+отпустите кнопки и удерживайте Enter / A / × три секунды. Отпускание
+прервёт сброс. Сбросятся рейтинг, стаж, допуски, история и статистика
+смены всех персонажей. Деньги и настройки сохранятся.
+Сброс не открывает повторную премию за те же сутки.
+
+Все эксперименты уже включены. Чтобы изменить их, в профиле
+нажмите Q и E вместе или ↑ на крестовине. Выбирайте строку
+клавишами Q / E или ← / →, меняйте Enter / A, сбрасывайте Delete / X.
+Backspace / B возвращает в профиль. Настройки действуют в этой сессии.
+Сброс включает дальние поездки, цену по пути и рейтингу,
+автоматический тариф и срочные заказы. Они влияют на
+игровые деньги. Расстояния пока приблизительные. Если путь неизвестен,
+действует ставка $46,80 × тариф × спрос без таймера. Срочность задана
+условиями заказа. Если успеете остановиться у цели
+до конца отсчёта, получите 5 звёзд, а выпавшие чаевые умножатся на 3–10.
+В срочной поездке манёвры и скорость не снижают оценку. При опоздании
+учитывается урон машине, цена заказа сохраняется.
+
+Для смены языка снова запустите Install.cmd и завершите установку.
+При обновлении установщик сохранит ваш order.wav
+и рейтинг. Для установки вручную включите enable_overlay = true в
+разделе [vise] файла vise.ini и скопируйте папки scripts и plugins
+к vodka.exe. Если меняли звук, пропустите замену order.wav.
+
+ENGLISH
+
+You need single-player GTA VI, VODKA and VISE 0.9.0 with Luau.
+Make a separate save before your first trip. Fares pay in-game money.
+
+1. Close the game and extract this ZIP into a separate folder.
+2. Run Install.cmd, choose Русский or English, then select vodka.exe.
+   The installer enables the VISE overlay and backs up vise.ini if it
+   changes the settings.
+3. In free roam, use a car or motorcycle with a free passenger seat.
+   Open Yandaxi Taxi on your phone and select Go online.
+   At pickup, stop and let the passenger approach from either side
+   of the motorcycle.
+
+The app renders on the phone model with a compact fallback. During
+a trip press Backspace or B to stow the phone. GPS stays active.
+With the phone away press Enter / A to accept, Delete / X to skip.
+Four-second notices at the top right explain cancellations, automatic
+offline status, blocked pickups and missed rush deadlines.
+The receipt takes priority. A small search indicator appears while
+the phone is away and Yandaxi is looking for the next order.
+
+Accept an order (Enter / A / ×) and follow the GPS. The passenger is prepared
+as you approach. For nearby pickups with the entire area in view, turn the camera
+to leave room for the passenger to appear off screen. Boarding has a single
+30-second limit from the first stop in the pickup zone. Leave room at the
+front passenger door. If entry fails, the passenger tries another available
+seat. Once the passenger starts walking, you can leave the pickup zone
+and stop within 12 m of them. The deadline stays the same. A timeout
+cancels the order without payment.
+
+If you step out mid-trip, return to the same driver's seat before the
+30-second countdown ends. Switching vehicles cancels the ride. Rush time
+keeps running while you are away. Pausing the game freezes both timers.
+After two serious impacts the passenger may ask to end the trip early.
+Pull over somewhere safe. After the passenger exits, you receive a partial
+fare and one star with no tip or rush bonus.
+
+Orders resume after payment. To go offline, open Yandaxi Taxi and
+press Enter / A on the receipt or Delete / X while searching.
+
+Your vehicle class and driver level determine the tariff.
+See your payment after drop-off. Earnings shows the calculation and tips
+($1 to $10 before the rush bonus). The first borderline turn prompts a
+warning. A repeat or a slide can cost a star.
+
+City shows the car, its class and the next fare class. High demand
+turns the Accept button purple. Dirt and damage do not lower your
+fare class. A disabled vehicle cannot take new orders.
+
+Complete 20 fully paid trips within 24 in-game hours for $1,000.
+The first accepted order starts the clock. Leaving a shift and
+cancellations keep your progress. If payment is unconfirmed,
+check your balance. The bonus will not be issued twice.
+
+Comfort+ needs 50 fully paid trips and a rating above 3.00. Business
+needs 100 and above 3.50. Access ends at 2.80 and 3.20 respectively.
+Previous ratings count as up to 100 initial trips. City shows the daily
+bonus and shift totals. Profile shows progress, rating and tier criteria.
+Enter / A / × toggles the new order sound. To restart your career, open
+Profile while offline and press Down. Select reset with E / Right, release all buttons,
+then hold Enter / A / × for three seconds. Release to cancel. This clears
+ratings, experience, access, history and shift totals for all characters.
+Money and settings stay intact. Reset cannot unlock a second bonus
+in the same window.
+
+All experiments are on by default. In Profile press Q and E
+together or D-pad Up. Use Q / E or Left / Right to select, Enter / A to
+change, Delete / X to reset and Backspace / B to return. Settings last
+for this session. Reset re-enables long trips, distance and rating
+pricing, automatic tariffs and rush trips. They affect
+in-game money. Distances are approximate. If no path is available, the
+fare is $46.80 × tariff × demand without a timer. Rush orders keep their
+deadline. Stopping at the destination on time earns
+five stars and multiplies any tips by 3 to 10. Speed and sharp turns do
+not lower rush ratings. If late, damage counts and the fare stays intact.
+
+Run Install.cmd again to update or change the language. The installer
+keeps your order.wav and rating.
+To install manually, set enable_overlay = true under [vise] in vise.ini
+and copy scripts and plugins next to vodka.exe. Skip order.wav to keep
+your custom alert.
+
+VISE        https://github.com/letilav0/VISE/releases/tag/v0.9.0
+Демо / Demo https://benzobak83.github.io/Yandaxi/
+Help        https://github.com/benzobak83/Yandaxi

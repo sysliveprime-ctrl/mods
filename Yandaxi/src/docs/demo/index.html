@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6ef">
+  <title>GTA 6 Taxi Mod Browser Demo | Yandaxi Taxi</title>
+  <meta name="description" content="Try an earlier version of Yandaxi Taxi for GTA 6 in your browser. Accept an order, pick up a passenger and check your earnings on the phone.">
+  <link rel="canonical" href="https://benzobak83.github.io/Yandaxi/demo/">
+  <link rel="icon" href="../img/icon.png?v=4">
+  <link rel="stylesheet" href="../demo.css?v=5">
+  <script src="../demo-copy.js?v=6" defer></script>
+  <script src="../demo.js?v=6" defer></script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Yandaxi Taxi">
+  <meta property="og:title" content="GTA 6 Taxi Mod Browser Demo | Yandaxi Taxi">
+  <meta property="og:description" content="Try an earlier version of Yandaxi Taxi for GTA 6 in your browser. Accept an order, pick up a passenger and check your earnings on the phone.">
+  <meta property="og:url" content="https://benzobak83.github.io/Yandaxi/demo/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://benzobak83.github.io/Yandaxi/img/site/gps.jpg">
+  <meta property="og:image:alt" content="Following a taxi route in GTA VI story mode">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../"><img src="../img/icon.png?v=4" width="38" height="38" alt="">Yandaxi <span>Taxi</span></a>
+    <nav data-copy-label="mod" aria-label="Mod">
+      <a href="https://github.com/benzobak83/Yandaxi#readme" data-copy-text="install">Installation</a>
+      <a class="download" href="https://github.com/benzobak83/Yandaxi/releases" data-copy-text="download">Download mod</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow" data-copy-text="eyebrow">GTA 6 · Demo of an earlier version</p>
+      <div aria-live="polite" aria-atomic="true">
+        <h1 id="title">Your first fare</h1>
+        <p id="copy">Go online, pick up a passenger, and take them to the bar. You’ll get paid and earn a rating.</p>
+      </div>
+    </section>
+
+    <section class="controls" id="controls" data-copy-label="controls" aria-label="Demo controls" hidden>
+      <div class="actions">
+        <button id="next" class="primary" type="button"><span id="action">Go online</span><span aria-hidden="true">→</span></button>
+        <button id="audio" class="icon" type="button" data-copy-label="orderAlerts" aria-label="Order alerts" title="Order alerts" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+            <path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/>
+            <path id="mute" d="m16 9 6 6m-6 0 6-6"/>
+          </svg>
+        </button>
+      </div>
+      <div id="options" class="options" hidden></div>
+      <p id="notice" class="notice" role="status" hidden></p>
+
+      <div class="navigation">
+        <div class="step-picker">
+          <label for="step" data-copy-text="stepPicker">Demo screen</label>
+          <select id="step"></select>
+        </div>
+        <button id="prev" class="icon" type="button" data-copy-label="back" aria-label="Back" title="Back" disabled>←</button>
+        <button id="restart" class="icon" type="button" data-copy-label="restart" aria-label="Restart the demo" title="Restart the demo">↻</button>
+      </div>
+    </section>
+
+    <section class="stage" data-copy-label="phone" aria-label="Yandaxi Taxi phone">
+      <div class="stage-header"><span data-copy-text="city">Vice City</span><span id="tariff" hidden></span></div>
+      <div class="phone" id="phone">
+        <img id="screen" src="../img/en/home.png?v=5" alt="Yandaxi Taxi home screen" width="615" height="1257">
+        <p class="screen-message screen-loading" aria-hidden="true" data-copy-text="loading">Loading screen…</p>
+        <p id="screen-message" class="screen-message" hidden></p>
+        <div id="zones"></div>
+      </div>
+      <noscript><p class="stage-note">Enable JavaScript to try the interactive ride.</p></noscript>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span data-copy-text="footer">Take a test ride in your browser</span>
+    <a href="https://github.com/benzobak83/Yandaxi">GitHub ↗</a>
+  </footer>
+  <audio id="bell" preload="none" src="../order.wav?v=2"></audio>
+</body>
+</html>

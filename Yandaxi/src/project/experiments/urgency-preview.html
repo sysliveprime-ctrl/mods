@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <title>Срочная поездка · Yandaxi I-06</title>
+  <style>
+    :root {
+      --ink: #202124;
+      --muted: #61636a;
+      --line: #e4e4e2;
+      --yellow: #ffce25;
+      --pad: clamp(18px, 2.4vw, 30px);
+      font: 16px/1.4 "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: #f4f4f1;
+      font-variant-numeric: tabular-nums;
+    }
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+    body { max-width: 1152px; margin: auto; padding: 0 clamp(14px, 4vw, 42px) 28px }
+    h1, h2, p, dl, dd, fieldset, legend { margin: 0; padding: 0 }
+    h1, h2, dd, .brand { line-height: 1.15; letter-spacing: -.035em }
+    h1 { font-size: clamp(30px, 4vw, 46px); margin-block: 26px 22px }
+    h2 { font-size: 22px }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+    header { padding-block: 18px; border-bottom: 1px solid #dcdcd7 }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800 }
+    .brand svg { width: 34px; background: var(--yellow); border-radius: 10px }
+    .meta { font-size: 13px; font-weight: 600; color: var(--muted) }
+    .panel {
+      padding: var(--pad);
+      border-radius: 22px;
+      background: white;
+      box-shadow: 0 2px 6px #25251006, 0 0 0 1px #25251008;
+    }
+    #empty { width: fit-content }
+    #empty p { margin: 8px 0 16px }
+    code { display: block; padding: 14px; background: var(--ink); color: var(--yellow); border-radius: 10px; overflow-wrap: anywhere }
+    #preview {
+      display: grid;
+      grid-template-columns: minmax(325px, 2fr) minmax(0, 3fr);
+      gap: 20px;
+      align-items: start;
+    }
+    form, #result { display: grid; gap: 18px; min-width: 0 }
+    #result { align-self: stretch; grid-template-rows: auto 1fr }
+    button {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font: 600 14px/1.3 "Segoe UI", system-ui, sans-serif;
+      padding: 10px 4px;
+      margin-block: -6px;
+      cursor: pointer;
+    }
+    button:hover { color: var(--ink); text-decoration: underline }
+    fieldset { border: 0; min-width: 0 }
+    legend { margin-bottom: 7px; font-weight: 600; font-size: 15px }
+    .options {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      padding: 4px;
+      gap: 3px;
+      border-radius: 13px;
+      background: #f1f1ef;
+    }
+    label { position: relative; display: grid; cursor: pointer }
+    input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer }
+    label span {
+      display: grid;
+      place-items: center;
+      min-height: 38px;
+      padding: 6px 2px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    label:hover span { background: #e5e5e1 }
+    input:checked + span { background: var(--yellow); font-weight: 700; box-shadow: 0 1px 3px #24180014 }
+    input:focus-visible + span, button:focus-visible { outline: 3px solid #215bc5; outline-offset: 2px }
+    @media (forced-colors: active) {
+      input:checked + span { border: 2px solid Highlight }
+    }
+    .trip {
+      position: relative;
+      isolation: isolate;
+      background: #212225;
+      color: white;
+      overflow: hidden;
+      --route: var(--yellow);
+    }
+    .trip[data-outcome="late"] { --route: #ff9879 }
+    .trip:is([data-outcome="declined"], [data-outcome="ordinary"]) { --route: #e3e5e8 }
+    .map {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 56%;
+      height: 184px;
+      z-index: -1;
+      mask-image: linear-gradient(90deg, transparent, black 28%);
+    }
+    .verdict { width: 54%; min-height: calc(184px - var(--pad)); padding-bottom: 14px }
+    .distance { color: var(--route); font-size: 15px; font-weight: 700 }
+    #outcome { margin: 10px 0 6px; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.04 }
+    #detail { font-size: 15px; color: #d3d4d7 }
+    dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    dt { font-weight: 600; font-size: 15px }
+    .times { border-top: 1px solid #ffffff25; padding-top: 18px }
+    .times dt { color: #c1c3c9; font-size: 14px }
+    .times dd { font-size: clamp(22px, 2.6vw, 32px); margin-top: 4px; font-weight: 600 }
+    .times dd span { color: #bebfc5; font-size: .75em; letter-spacing: 0 }
+    #comparison { display: grid; align-content: space-between }
+    .tips { margin-block: 20px; gap: 12px }
+    .tips div { padding-left: 16px; border-left: 3px solid var(--yellow) }
+    .tips dd { font-size: clamp(36px, 4.5vw, 50px); margin-top: 4px; font-weight: 700 }
+    .tips small { display: block; margin-top: 5px; font-size: 14px; color: var(--muted); font-weight: 400; letter-spacing: 0; line-height: 1.35 }
+    #note { padding: 14px 16px; background: #f3f3f1; font-size: 15px; border-radius: 12px }
+    #note.accent { background: #fff3c8 }
+    .foot { color: var(--muted); font-size: 13px; margin-top: 16px }
+    @media (max-width: 830px) {
+      body { max-width: 650px }
+      #preview { grid-template-columns: minmax(0, 1fr) }
+      form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
+      form .row, .wide { grid-column: 1 / -1 }
+      #outcome { font-size: 32px }
+    }
+    @media (max-width: 520px) {
+      header { padding-block: 12px }
+      h1 { margin-block: 18px }
+      .brand { font-size: 19px }
+      .meta { font-size: 12px }
+      .panel { border-radius: 17px }
+      form { gap: 12px }
+      #preview, #result { gap: 14px }
+      .map { top: 0; height: 136px; width: 54% }
+      .verdict { min-height: 118px; width: 56% }
+      #outcome { font-size: 24px }
+      #detail, .distance, legend, dt { font-size: 14px }
+      .tips div { padding-left: 9px }
+      .tips small { font-size: 13px }
+      label span { font-size: 13px; min-height: 40px }
+    }
+    @media (max-width: 460px) {
+      form { grid-template-columns: minmax(0, 1fr) }
+    }
+  </style>
+</head>
+<body>
+  <header class="row">
+    <div class="brand">
+      <svg viewBox="0 0 34 34" aria-hidden="true">
+        <path fill="currentColor" d="M5 9h8v8H5zm8 8h8v8h-8zm8-8h8v8h-8z"/>
+      </svg>
+      Yandaxi
+    </div>
+    <span class="meta">Офлайн-стенд · I-06</span>
+  </header>
+  <main>
+    <h1>Срочная поездка</h1>
+    <section class="panel" id="empty">
+      <h2>Нет данных поездок</h2>
+      <p>Запустите команду из корня проекта и откройте созданный HTML-файл.</p>
+      <code>python project/experiments/preview.py</code>
+    </section>
+    <div id="preview" hidden>
+      <form class="panel" id="scenario" autocomplete="off">
+        <div class="row">
+          <h2>Сценарий</h2>
+          <button type="reset">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 2v4h4M2 6a6 6 0 1 1 .6 5"/>
+            </svg>
+            Сбросить
+          </button>
+        </div>
+        <fieldset class="wide">
+          <legend>Просьба поторопиться</legend>
+          <div class="options">
+            <label><input type="radio" name="mode" value="accept" checked><span>Принять</span></label>
+            <label><input type="radio" name="mode" value="decline"><span>Отказать</span></label>
+            <label><input type="radio" name="mode" value="ordinary"><span>Без просьбы</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="wide">
+          <legend>Остановка у цели</legend>
+          <div class="options">
+            <label><input type="radio" name="offset" value="-1000"><span>За 1 с</span></label>
+            <label><input type="radio" name="offset" value="0" checked><span>В срок</span></label>
+            <label><input type="radio" name="offset" value="1"><span>На 1 мс позже</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Путь с пассажиром</legend>
+          <div class="options">
+            <label><input type="radio" name="meters" value="600" checked><span>600 м</span></label>
+            <label><input type="radio" name="meters" value="4000"><span>4 км</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Телеметрия</legend>
+          <div class="options">
+            <label><input type="radio" name="telemetry" value="true" checked><span>Включена</span></label>
+            <label><input type="radio" name="telemetry" value="false"><span>Выключена</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Обычные чаевые</legend>
+          <div class="options">
+            <label><input type="radio" name="tip" value="0" checked><span>$0</span></label>
+            <label><input type="radio" name="tip" value="2"><span>$2</span></label>
+            <label><input type="radio" name="tip" value="10"><span>$10</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Множитель</legend>
+          <div class="options">
+            <label><input type="radio" name="multiplier" value="3"><span>×3</span></label>
+            <label><input type="radio" name="multiplier" value="6" checked><span>×6</span></label>
+            <label><input type="radio" name="multiplier" value="10"><span>×10</span></label>
+          </div>
+        </fieldset>
+      </form>
+
+      <div id="result" aria-live="polite" aria-atomic="true">
+        <p id="missing" class="panel" hidden>Такого сочетания нет в данных. Измените параметры или сбросьте сценарий.</p>
+        <section class="panel trip" id="trip">
+          <svg class="map" viewBox="0 0 340 184" aria-hidden="true">
+            <defs>
+              <pattern id="blocks" width="104" height="80" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+                <rect width="104" height="80" fill="#37383c"/>
+                <path d="M4 4h50v72H4zm55 0h41v40H59zm0 45h41v27H59z" fill="#292a2e"/>
+              </pattern>
+            </defs>
+            <rect width="340" height="184" fill="url(#blocks)"/>
+            <path d="M-20 174 360 51M55-8l65 200M198 192l69-135L298-8" stroke="#424348" stroke-width="13" fill="none"/>
+            <path d="M80 142l52-17q9-3 6-12l-12-37q-3-9 6-12l58-19q9-3 12 6l12 37q3 9 12 6l65-21" fill="none" stroke="var(--route)" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="80" cy="142" r="9" stroke="white" stroke-width="4" fill="#202124"/>
+            <circle cx="291" cy="73" r="23" fill="var(--route)" opacity=".2"/>
+            <circle cx="291" cy="73" r="7" stroke="var(--route)" stroke-width="4" fill="#202124"/>
+            <path d="M291 65V31h24v18h-24" fill="white" stroke="white" stroke-width="3"/>
+            <path d="M291 31h8v9h-8zm8 9h8v9h-8zm8-9h8v9h-8z" fill="#202124"/>
+            <g transform="translate(251 86) rotate(-18)">
+              <rect x="-22" y="-12" width="44" height="24" rx="7" fill="#ffce25" stroke="#18191a" stroke-width="3"/>
+              <path d="M-15-8l6 2V6l-6 2zm21 2 7-2V8L6 6zm-12-2H4v2H-6zm0 14H4v2H-6z" fill="#28292b"/>
+              <path d="M18-7v4m0 6v4" stroke="white" stroke-width="3"/>
+            </g>
+          </svg>
+          <div class="verdict">
+            <div class="distance" id="distance"></div>
+            <h2 id="outcome"></h2>
+            <p id="detail"></p>
+          </div>
+          <dl class="times">
+            <div><dt>До остановки</dt><dd id="elapsed"></dd></div>
+            <div><dt id="limitLabel">Лимит</dt><dd id="limit"></dd></div>
+          </dl>
+        </section>
+        <section class="panel" id="comparison">
+          <h2>Чаевые по двум правилам</h2>
+          <dl class="tips">
+            <div>
+              <dt>Умножение</dt>
+              <dd><span id="multiply"></span><small id="base"></small></dd>
+            </div>
+            <div>
+              <dt>Гарантия</dt>
+              <dd><span id="guarantee"></span><small id="roll"></small></dd>
+            </div>
+          </dl>
+          <p id="note"></p>
+          <p class="foot">Симуляция Luau. Варианты не складываются. Стенд не меняет игровой баланс.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script>
+    const data=/*YANDAXI_DATA*/null;
+    const byId = id => document.getElementById(id);
+    const form = byId("scenario");
+    const outcomes = {
+      success: "Успели",
+      late: "Опоздали",
+      declined: "Отказ",
+      ordinary: "Обычная поездка"
+    };
+    const stops = {
+      "-1000": "За 1 с до срока",
+      "0": "Ровно в срок",
+      "1": "На 1 мс позже срока"
+    };
+
+    function showTime(id, ms) {
+      const target = byId(id);
+      if (!Number.isFinite(ms)) {
+        target.textContent = "—";
+        return;
+      }
+      const minutes = String(Math.floor(ms / 60000)).padStart(2, "0");
+      const seconds = String(Math.floor(ms / 1000) % 60).padStart(2, "0");
+      const fraction = document.createElement("span");
+      fraction.textContent = "," + String(ms % 1000).padStart(3, "0");
+      target.replaceChildren(minutes + ":" + seconds, fraction);
+    }
+
+    function explain(row) {
+      if (!row.telemetry) return "Телеметрия выключена. Даже при остановке в срок бонуса нет.";
+      if (row.outcome === "late") return "Срок прошёл. Остаются только обычные чаевые.";
+      if (row.outcome !== "success") return "Без срочности действуют обычные чаевые. Множитель не применяется.";
+      if (row.tip === 0) return "При умножении $0 остаётся нулём. Гарантия берёт за основу отдельный бросок в $5.";
+      return "Первое правило умножает обычные чаевые, второе — отдельный бросок в $5.";
+    }
+
+    function render() {
+      const selected = [...new FormData(form)];
+      const row = data.rows.find(item => selected.every(([key, value]) => String(item[key]) === value));
+      byId("missing").hidden = !!row;
+      byId("trip").hidden = byId("comparison").hidden = !row;
+      if (!row) return;
+
+      byId("trip").dataset.outcome = row.outcome;
+      byId("distance").textContent = row.meters.toLocaleString("ru-RU") + " м";
+      byId("outcome").textContent = outcomes[row.outcome];
+      byId("detail").textContent = row.mode === "accept" ? stops[row.offset] :
+        row.mode === "decline" ? "Просьба отклонена. Таймер не запущен." : "Без просьбы и таймера";
+      showTime("elapsed", row.elapsedMs);
+      byId("limitLabel").textContent = row.mode === "accept" ? "Лимит" : "Лимит для сравнения";
+      showTime("limit", row.limitMs);
+
+      byId("multiply").textContent = "$" + row.multiply;
+      byId("guarantee").textContent = "$" + row.guarantee;
+      const bonus = row.outcome === "success" && row.telemetry;
+      byId("base").textContent = bonus ? "Обычные $" + row.tip + " × " + row.multiplier : "Без бонуса";
+      byId("roll").textContent = bonus ? "Бросок $5 × " + row.multiplier : "Без бонуса";
+      byId("note").textContent = explain(row);
+      byId("note").classList.toggle("accent", bonus && row.tip === 0);
+    }
+
+    if (Array.isArray(data?.rows) && data.rows.length) {
+      byId("empty").hidden = true;
+      byId("preview").hidden = false;
+      form.addEventListener("change", render);
+      form.addEventListener("reset", () => requestAnimationFrame(render));
+      render();
+    }
+  </script>
+</body>
+</html>

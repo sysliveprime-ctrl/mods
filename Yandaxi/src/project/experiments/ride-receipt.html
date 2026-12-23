@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yandaxi · После поездки</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#151618;color:#fafafa;font:16px "Segoe UI",sans-serif}
+main{margin:auto;max-width:1800px;padding:clamp(14px,2.2vw,44px)}
+header,footer,.bar,.line,.brand,.row{display:flex;align-items:center;gap:12px}
+header,footer,.bar,.line{justify-content:space-between}
+header,footer,.bar{flex-wrap:wrap}
+.brand img{width:38px}
+h1{font-size:22px;letter-spacing:-.8px;margin:0}
+small{font-weight:400;color:#afb1b6;font-size:15px}
+button,select{font:600 15px "Segoe UI",sans-serif;background:#2e3034;border:0;color:inherit;border-radius:10px;padding:11px 16px;cursor:pointer}
+button:hover,select:hover{box-shadow:inset 0 0 0 1px #aaa}
+button[aria-pressed=true]{color:#171819;background:#ffdb00}
+.bar{margin:20px 0 14px}
+.row{flex-wrap:wrap;gap:6px}
+#scene{position:relative;overflow:hidden;border-radius:18px;aspect-ratio:16/9;container-type:inline-size;background:linear-gradient(155deg,#c1c4ae,#b68d62 32%,#423930 59%,#15181c)}
+#road{position:absolute;width:134%;bottom:0;left:0}
+#hud{position:absolute;right:4.5833%;font-size:1.041667cqw}
+#scene[data-mode="0"] #hud{top:8%}
+#scene[data-mode="1"] #hud{top:8%}
+#hud.play{animation:trip 4s both}
+@keyframes trip{
+  0%,100%{opacity:0;transform:translateX(1.25em)}
+  5%,93%{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce){#hud.play{animation-name:fade}@keyframes fade{0%,93%{opacity:1}100%{opacity:0}}}
+footer{margin-top:14px}
+#play{display:flex;align-items:center;gap:10px}
+#play:before{content:"";border:6px solid transparent;border-left:9px solid #ffdb00;border-right:0}
+#play.playing:before{border:0;background:#ffdb00;width:10px;height:10px}
+.desc{flex:1;min-width:min(320px,100%);color:#c5c6cb;font-size:15px;line-height:1.55}
+.card{width:19.6em;line-height:1.14;box-shadow:0 .26em 1.1em #0003;letter-spacing:-.02em}
+.dark{background:rgba(14,16,19,.91);color:white;border-radius:.65em;padding:.85em 1em;box-shadow:inset 0 0 0 1px #ffffff21,0 .25em 1.2em #0004}
+.card .line{gap:.4em;white-space:nowrap}
+.dark .head{display:flex;align-items:center;gap:.55em;color:#d8dbdf;font-size:.91em;font-weight:600}
+.head img{width:1.42em}
+.dark .amount{font-size:2.08em;color:#75eda6;font-weight:750;letter-spacing:-.045em}
+.dark .summary{margin:.2em 0 .18em}
+.stars{display:flex;gap:.12em;color:#ffdb33}
+.stars svg{width:1.08em;height:1.08em;fill:currentColor}
+.stars .dim{color:#54565b}
+.dark .detail{font-weight:500;color:#dedfe2;font-size:.97em}
+.light{background:white;color:#161618;border-radius:1.3em;padding:.85em 1em .96em}
+.light .amount{font-size:1.83em;letter-spacing:-.055em;font-weight:750;color:#087149}
+.light .head{font-size:.94em;font-weight:600}
+.light .detail{border-bottom:1px solid #dedee0;color:#606167;padding:.36em 0 .72em;margin-bottom:.67em;font-size:.94em}
+.light .stars{color:#f7b700}
+.light .dim{color:#d7d7dc}
+.light .line+.line{margin-top:.36em}
+.label{font-size:.97em;font-weight:500}
+.warning{color:#ffd675;font-size:1.1em;font-weight:700;margin:.62em 0}
+.light .warning{color:#975409;margin:0 0 .6em}
+.unrated{font-size:.92em;font-weight:600}
+#compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#compare[hidden],[hidden]{display:none!important}
+.sample{padding:1.25em;border-radius:18px;background:#222428;container-type:inline-size}
+h2{font-size:18px;letter-spacing:-.5px;margin:0 0 1em}
+.sample .view{font-size:min(5cqw,23px);height:14em;display:grid;place-items:center;background:var(--scene,linear-gradient(145deg,#716456,#383632 55%,#141719)) no-repeat 50% 48%/410% auto;border-radius:.7em}
+.sample+.sample .view{background-position:47% 55%}
+.sample p{font-size:15px;line-height:1.5;color:#c2c4c8;margin:1.1em 0 0}
+@media(max-width:820px){#compare{grid-template-columns:1fr}.sample{padding:14px}button,select{padding:10px;font-size:14px}#scene{border-radius:12px}}
+</style>
+<main>
+<header><div class="brand"><img src="../../docs/img/icon.png" alt=""><h1>Yandaxi · После поездки</h1></div>
+<small>Макет HUD · 1920 × 1080</small></header>
+<div class="bar">
+<nav class="row" aria-label="Формат уведомления">
+<button>Уведомление</button><button>Мини-чек</button><button>Сравнить</button>
+</nav>
+<div class="row"><select id="example" aria-label="Исход поездки">
+<option>На карту с чаевыми</option><option>На карту без чаевых</option>
+<option>Наличные</option><option>Без оценки</option><option>Выплата не подтверждена</option>
+</select><button id="lang" aria-label="Язык уведомления">EN</button></div>
+</div>
+<div id="scene"><img id="road" alt="" src="../../local-only/ride-scene.jpg" onerror="this.hidden=true"><div id="hud"></div></div>
+<div id="compare" hidden>
+<section class="sample"><h2>01　Уведомление</h2><div class="view"></div><p>Вверху справа. Сумма и оценка за поездку читаются в одной строке. Внешний вид штатного уведомления VISE ещё нужно проверить в игре.</p></section>
+<section class="sample"><h2>02　Мини-чек</h2><div class="view"></div><p>Справа сверху. Видны стоимость поездки, чаевые и обновлённый рейтинг водителя. Справа внизу остаётся место для нового заказа.</p></section>
+</div>
+<footer><button id="play">Проиграть · 4 с</button><div class="desc" id="info"></div></footer>
+</main>
+<script>
+// Fixtures for visual comparison only. The real adapter reads receipt and ride.rating.
+const examples = [
+  {result:'bank',base:32,tip:2,stars:5},
+  {result:'bank',base:24,tip:0,stars:3},
+  {result:'wallet',base:24,tip:2,stars:4},
+  {result:'bank',base:32,tip:0,stars:null},
+  {result:'unknown',base:32,tip:2,stars:5}
+];
+const $ = id => document.getElementById(id);
+function backdrop(){
+  if ($('road').naturalWidth) $('compare').style.setProperty('--scene','url("'+$('road').src+'")');
+}
+$('road').onload=backdrop;
+backdrop();
+const modes = [...document.querySelectorAll('nav button')];
+let mode = matchMedia('(max-width:820px)').matches ? 2 : 1, en = false;
+function cards(r) {
+  const t = (ru,us) => en ? us : ru;
+  const paid = r.result === 'bank' || r.result === 'wallet';
+  const where = r.result === 'bank' ? t('На карту BuckMe','To BuckMe') : t('Наличными','Cash');
+  const title = t('Поездка завершена','Trip complete');
+  const amount = '<b class="amount">+$' + (r.base+r.tip) + '</b>';
+  const warning = '<div class="warning">' + t('Выплата не подтверждена','Payment unconfirmed') + '</div>';
+  const stars = r.stars ? '<span class="stars" aria-label="'+r.stars+'/5">' +
+      Array.from({length:5},(_,i)=>'<svg aria-hidden="true" class="'+(i<r.stars?'':'dim')+'" viewBox="0 0 24 24"><path d="M12 1 15.3 8.1 23 9.1 17.35 14.6 18.8 22.5 12 18.7 5.2 22.5 6.65 14.6 1 9.1 8.7 8.1Z"/></svg>').join('') + '</span>'
+      : '<span class="unrated">'+t('Без оценки','Not rated')+'</span>';
+  const tip = r.tip ? t(', включая $',', including $')+r.tip+t(' чаевых',' tip') : '';
+  const line = (a,b,cls='') => '<div class="line '+cls+'"><span>'+a+'</span>'+b+'</div>';
+  // Demo driver has 86 points across 18 previous rides.
+  const avg = ((86+(r.stars||0))/(18+(r.stars?1:0))).toFixed(2).replace('.',en?'.':',');
+  const rating = line(t('Рейтинг водителя','Driver rating'),'<b>'+avg+'</b>','label');
+  const grade = line(t('За поездку','Trip rating'),stars,'label');
+  return [
+    '<div class="card dark"><div class="head"><img src="../../docs/img/icon.png" alt="Yandaxi">'+title+'</div>'+
+    (paid ? line(amount,stars,'summary')+'<div class="detail">'+where+tip+'</div>' : warning+grade)+'</div>',
+    '<div class="card light">'+(paid ? line(amount,'<b class="head">'+where+'</b>')+
+    '<div class="detail">'+t('Поездка $','Fare $')+r.base+(r.tip?t('  +  чаевые $','  +  tip $')+r.tip:t(' · Без чаевых',' · No tip'))+'</div>' : warning)+grade+rating+'</div>'
+  ];
+}
+function render(){
+  $('hud').style.visibility='';
+  $('hud').classList.remove('play');
+  $('play').classList.remove('playing');
+  $('play').textContent='Проиграть · 4 с';
+  $('lang').textContent=en?'RU':'EN';
+  $('scene').dataset.mode=mode;
+  $('scene').hidden=mode===2;
+  $('compare').hidden=mode!==2;
+  $('play').hidden=mode===2;
+  modes.forEach((b,i)=>b.setAttribute('aria-pressed',i===mode));
+  const views=cards(examples[$('example').selectedIndex]);
+  $('hud').innerHTML=views[mode]||'';
+  document.querySelectorAll('.view').forEach((v,i)=>v.innerHTML=views[i]);
+  $('info').textContent=[
+    'Эскиз в стиле игрового уведомления. Звёзды показывают оценку пассажира за эту поездку.',
+    'Мини-чек остаётся справа сверху четыре секунды. Следующий заказ может появиться справа внизу одновременно с чеком.',
+    'В обоих вариантах чаевые уже входят в итог. Выберите исход поездки, чтобы сравнить данные.'
+  ][mode];
+}
+modes.forEach((b,i)=>b.onclick=()=>{mode=i;render()});
+$('example').onchange=render;
+$('lang').onclick=()=>{en=!en;render()};
+$('play').onclick=()=>{
+  if($('hud').classList.contains('play')) return render();
+  $('hud').style.visibility='';
+  $('hud').classList.add('play');
+  $('play').classList.add('playing');
+  $('play').textContent='Остановить';
+};
+$('hud').onanimationend=()=>{
+  $('play').classList.remove('playing');
+  $('play').textContent='Повторить · 4 с';
+  $('hud').classList.remove('play');
+  $('hud').style.visibility='hidden';
+};
+
+render();
+</script>
+</html>

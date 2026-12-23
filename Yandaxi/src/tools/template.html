@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yandaxi Taxi • Смена в Вайс-Сити</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:white;background:#161321;font:16px 'Segoe UI',Arial,sans-serif;overflow:hidden;--y:#ffd328;--sub:#aaaab1;--panel:#252529;--p:#d6a4ff;--green:#73e4a5}
+#scene,body:before{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:37% center;z-index:-2}
+body:before{content:'';background:linear-gradient(180deg,#100c1eaa,transparent 30%,transparent 73%,#090713ce),linear-gradient(90deg,transparent 49%,#08071270 100%);z-index:-1}
+button{color:inherit;background:none;border:0;padding:0;cursor:pointer;font:inherit;transition:filter .15s,background-color .2s,transform .15s}button:active{transform:scale(.97)}button:hover{filter:brightness(1.17)}button:focus-visible{outline:3px solid #91c9ff;outline-offset:2px}
+svg{display:block;flex-shrink:0}b,h1,h2,h3{margin:0;letter-spacing:-.03em}.row,.spread,.brand,.glass,.dock,.icon,.action,.bottom,.chip,.bar,.item,.label{display:flex;align-items:center;gap:12px}.spread{justify-content:space-between}.icon,.action,.chip,.bottom,.glass{justify-content:center}
+.brand{position:fixed;top:5.6vh;left:4.3vw;font:bold clamp(28px,2.4vw,48px) Arial;letter-spacing:-.065em}.logo{width:1.55em;height:1.55em;border-radius:29%;background:var(--y);display:grid;place-items:center;color:#111}.logo svg{width:100%;height:100%}
+.dock{position:fixed;bottom:5.6vh;left:4.3vw;z-index:5;gap:10px}.glass,#picker{background:#17161ecd;border:1px solid #ffffff36;box-shadow:0 6px 24px #0003;backdrop-filter:blur(20px);border-radius:28px}.glass{height:52px;padding:0 17px;font-size:15px;font-weight:600;gap:10px}.glass:hover,#picker button:hover{background-color:#37343d}.glass.sq{width:52px;padding:0}.counter{font-size:13px;font-weight:500;color:#cfccd1;letter-spacing:.03em}.sep{width:1px;height:20px;background:#ffffff3b}.glass.wide{gap:15px}.wide button{height:100%;display:flex;align-items:center;gap:10px}.wide button:hover{color:var(--y)}#which{width:154px;justify-content:center}
+#picker{position:absolute;bottom:66px;left:0;padding:8px;width:265px;border-radius:23px}#picker button{width:100%;border-radius:15px;padding:11px 16px;display:flex;gap:16px;font-weight:600}#picker .active{color:var(--y);background:#ffffff10}
+#device{position:absolute;top:50%;left:76%;width:410px;height:838px;padding:10px;background:linear-gradient(115deg,#c7bdbe,#464243 6%,#141414 23%,#888 53%,#231e21 68%,#777 94%,#242225);border-radius:65px;box-shadow:0 32px 75px #0009,inset 0 0 3px 1px #fff9,0 0 0 1px #000;transform:translate(-50%,-50%) scale(var(--s,.8))}
+#device:before{position:absolute;inset:4px;content:'';background:#060606;border-radius:61px}
+#phone{height:100%;position:relative;overflow:hidden;background:#151517;border-radius:55px;box-shadow:0 0 0 1px #333;isolation:isolate}
+#phone.wall:before{content:'';position:absolute;inset:-6px;background:linear-gradient(#2c15483b,#22122a90),linear-gradient(160deg,#432c68,#ed805a 55%,#22122a);filter:blur(3px);z-index:-1}
+.bar{height:52px;justify-content:space-between;padding:3px 29px 0 36px;font:bold 16px Arial;position:relative}.island{position:absolute;width:112px;height:32px;left:139px;top:12px;background:black;border-radius:32px}.island:after{content:'';position:absolute;right:11px;top:10px;width:10px;height:10px;border-radius:50%;background:radial-gradient(at 66% 33%,#344568,#070711 63%);border:1px solid #19191d}
+#home{position:absolute;bottom:0;left:105px;width:180px;height:25px;z-index:4}#home:before{content:'';display:block;margin:auto;background:#fff;border-radius:9px;height:5px;width:132px}
+#app{height:741px;display:flex;flex-direction:column;animation:appear .24s ease-out} @keyframes appear{from{opacity:.5;transform:translateY(6px)}}
+main{padding:10px 21px 0;flex:1;display:flex;flex-direction:column;min-height:0;overflow:auto;scrollbar-width:none}main::-webkit-scrollbar{display:none}
+.chip{padding:10px 14px;gap:8px;font-size:15px;background:#2c2c30;border-radius:25px;font-weight:600}.dot{width:9px;height:9px;border-radius:50%;background:#a2a3ae}.on .dot{background:var(--green);box-shadow:0 0 12px #63de8870}.on{color:var(--green);background:#1e3129}
+.icon{width:42px;height:42px;border-radius:50%;background:#29292e;position:relative}.icon:hover,.secondary:hover{background:#39393e}.unread:after{content:'';position:absolute;top:6px;right:9px;width:8px;height:8px;background:var(--y);border:2px solid #29292e;border-radius:50%}
+.portrait{border-radius:50%;background:#ecaa65;overflow:hidden}
+.money{font:700 49px/1.1 Arial;letter-spacing:-.065em;margin:5px 0 9px}.money span{color:#99999f;font-size:.73em;letter-spacing:-.05em}.sub,small{color:var(--sub);font-weight:400;font-size:15px;line-height:1.4;letter-spacing:0}small{font-size:14px;display:block;margin-top:3px}.label{gap:6px;font-weight:600;font-size:15px}.label svg{color:var(--y)}.stats{margin-top:24px}.chart{margin:12px -1px 0}.chart svg{width:100%}.axis{font-size:12px;color:#96969f;margin-top:6px}
+h2{font-size:22px;line-height:1.2}h3{font-size:18px}h1{font-size:29px;line-height:1.15}.demand{margin:23px 0 7px}.more{display:flex;color:#a6a6af;align-items:center;gap:2px;font-size:15px}
+.item{width:100%;min-height:65px;text-align:left;gap:13px}.item b{font-size:17px;font-weight:600;letter-spacing:-.02em}.item small{font-size:13px;margin-top:2px}.item+.item{border-top:1px solid #ffffff0f}.item>div:nth-child(2){flex:1}.x{font-weight:700;color:var(--p);background:#3a294c;padding:6px 11px;border-radius:13px;font-size:16px}.art{width:47px;height:45px;border-radius:13px;overflow:hidden;flex-shrink:0}
+.action{padding:0 15px;min-height:58px;background:var(--y);color:#141313;border-radius:19px;width:100%;font-size:19px;letter-spacing:-.02em;font-weight:650;position:relative;overflow:hidden}.action:hover{filter:brightness(1.05)}.secondary{background:#2c2c31;color:white}.push{margin-top:auto;padding-top:12px}.bottom{height:82px;justify-content:space-around;flex-shrink:0;gap:0;border-top:1px solid #ffffff12;margin-top:16px;padding:0 10px}.bottom button{display:grid;justify-items:center;gap:5px;font-weight:500;font-size:13px;color:#a1a1aa;width:33%;height:62px;align-content:center}.bottom .active,.yellow{color:var(--y)}
+.card{background:var(--panel);border-radius:23px;padding:18px;margin-top:15px}.info{padding:10px 0;line-height:1.3}.info+.info{border-top:1px solid #ffffff10}.info b{font-size:17px}.caption{font-size:16px;color:#babac1}.top{margin:2px 0 18px;font-size:20px;font-weight:650}.top:after{content:'';width:42px}.center{text-align:center}.stack{display:grid;gap:10px}.quiet{padding:15px 0;width:100%;font-weight:600;color:#b9b9c1}.quiet.danger{color:#ff9797}
+.route{position:relative;padding-left:34px}.route:before{position:absolute;left:8px;top:14px;bottom:34px;content:'';border-left:2px dotted #71717b}.stop{position:relative}.stop+.stop{margin-top:22px}.stop:before{content:'';position:absolute;width:11px;height:11px;left:-32px;top:5px;border:3px solid var(--y);background:#252529;border-radius:50%}.stop+.stop:before{border-radius:4px;border-color:#c292ff}.stop small{font-size:15px}
+.hero{margin:14px 0 7px}.hero .money{font-size:56px}.ring{width:90px;height:90px;border-radius:50%;display:grid;place-items:center;color:var(--y);background:#393323;margin:16px auto 22px}.green{color:var(--green)}.ring.green{background:#203830;color:var(--green)}.switch{padding:14px 0;width:100%;font-weight:600}.toggle{width:48px;height:28px;display:flex;align-items:center;padding:4px;border-radius:30px;background:#49494f}.toggle:before{content:'';background:white;border-radius:20px;width:20px;height:20px}.yes .toggle{justify-content:flex-end;background:var(--y)}.yes .toggle:before{background:#222}.tabs{display:flex;padding:4px;border-radius:16px;background:#25252a;margin-top:15px}.tabs button{flex:1;border-radius:13px;padding:11px 6px;font-weight:600}.tabs .selected{background:#48484e}
+#shade{position:absolute;inset:0;background:#0009;z-index:3;display:flex;align-items:flex-end}#shade[hidden],[hidden]{display:none!important}.sheet{width:100%;border-radius:33px 33px 0 0;background:#202023;padding:25px 22px 39px;animation:appear .2s}.sheet p{line-height:1.5}.sheet .card{background:#2e2e33}.sheet h2{margin-bottom:12px}.sheet .action{margin-top:14px}.sheet .secondary{background:#36363d}.sheet .item{min-height:59px}
+.launch{display:grid;justify-items:center;gap:7px;font-size:14px;font-weight:600;text-shadow:0 1px 4px #15111a}.launch .logo{width:72px;height:72px;box-shadow:0 4px 15px #0003}.tray{display:flex;gap:17px;background:#fff3;backdrop-filter:blur(16px);border-radius:30px;padding:16px;justify-content:center;margin:15px 0}.preview{display:flex;align-items:center;gap:10px;padding:15px;border-radius:22px;background:#18181ad9;text-align:left;width:100%}.preview b{display:block}.preview .logo{width:40px;height:40px}.preview small{color:white}
+@media(max-aspect-ratio: 10/10){#device{left:50%;top:calc(50% - 34px)}.dock{bottom:10px;left:50%;transform:translateX(-50%);gap:6px}.brand{display:none}.glass{height:46px;padding:0 10px;font-size:14px}.glass.sq{width:46px}.glass.wide{gap:9px}#which{width:125px}.wide .counter{display:none}#picker{bottom:54px}.dock .full{display:none}body:before{background:#06051160}}
+@media(max-width:370px){.wide #which{width:90px}.glass.wide{gap:5px}.wide .sep{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(min-aspect-ratio:1001/1000) and (max-aspect-ratio: 14/10){#device{left:77%}.dock{bottom:2.5vh}#scene{object-position:30% center}}
+</style><style>
+body{--y:#ffdb00;--sub:#737379;--panel:#f3f3f5;--green:#03865c;--p:#842eb9}
+#phone:not(.wall){background:white;color:#1c1c1e}
+#phone:not(.wall) .bar svg{filter:invert(1)}
+#phone:not(.wall) #home:before{background:#151515}
+#phone:not(.wall) .bar{z-index:2}
+#phone:not(.wall) main{padding-top:14px}
+#phone .icon,#phone .secondary,.tabs{background:#efeff1;color:#242428}
+.tabs .selected{background:white;box-shadow:0 2px 6px #0001}
+.caption,.more,.quiet{color:#626269}.quiet.danger{color:#b92a2a}
+.toggle{background:#d6d6d9}.yes .toggle{background:var(--y)}
+.item+.item,.info+.info,.bottom{border-color:#e9e9eb}
+.bottom button{color:#838388}.bottom .active{color:#161618}.bottom .active svg{fill:var(--y);stroke:#141414}.x{background:#eedbff;color:#7621a8}
+.sheet{background:white;color:#171719}.sheet .card{background:#f4f4f6}.sheet .secondary{background:#eeeef0}.ring.green{background:#d8f6e5}
+#phone .action{border-radius:17px;font-size:20px;font-weight:600}
+#phone .pro{padding:0;display:block;position:relative;overflow:hidden}
+body .city{position:absolute;top:0;left:0;z-index:-1;width:100%;height:100%;background:#f8f6ef;pointer-events:none}
+.city svg{transition:transform .35s ease}
+.proHead{display:flex;align-items:flex-start;justify-content:space-between;margin:9px 16px}
+.float,.pro .icon,.goLine,.pro .meter{background:white;box-shadow:0 3px 12px #2920382b,0 1px 2px #1515241a;border-radius:60px}
+.pro .priority{border-radius:50%;height:66px;width:66px;background:conic-gradient(#2b2b2d 0 42%,white 42%);padding:3px;box-shadow:0 3px 9px #20202030}
+.priority b{display:grid;place-items:center;height:60px;background:#d7d6d6;border-radius:50%;font:600 25px Arial;letter-spacing:-.08em}
+.priority.live b{background:var(--y)}.status{font-size:14px;letter-spacing:-.025em;font-weight:700;display:block;margin-top:3px;text-shadow:0 1px 3px white}
+.incomePill{display:flex;gap:12px;padding:4px 5px 4px 20px;align-items:center;text-align:left}.incomePill b{font-size:21px}.incomePill small{margin:0;font-size:14px}.pro .meter{position:absolute;top:95px;right:17px;display:flex;align-items:center;gap:15px;padding-left:17px;font:700 25px Arial;height:55px}.meter b{display:grid;place-items:center;width:60px;height:60px;background:white;border-radius:50%;border:5px solid #fb3923}
+.maptools{display:grid;gap:10px;position:absolute;right:16px;top:230px}.pro .maptools .icon{background:#fff;width:48px;height:48px;box-shadow:0 3px 12px #0002}
+.driver{position:absolute;left:166px;top:254px;filter:drop-shadow(0 6px 5px #31264655);pointer-events:none}
+.pro .goLine{position:absolute;bottom:150px;left:50%;transform:translateX(-50%);background:var(--y);border:2px solid #fff9;font-size:21px;font-weight:600;white-space:nowrap;letter-spacing:-.03em;padding:19px 36px}
+.pro .goLine:hover{background:#ffcf00;filter:none}
+#phone .proFoot{position:absolute;bottom:-1px;left:0;right:0;background:#fff;border-radius:25px 25px 0 0;box-shadow:0 -4px 20px #0001;padding:13px 15px 0}
+.proFoot .bottom{height:57px;margin:9px 0 0;padding-top:7px}.proFoot .bottom button{height:48px;font-size:12px;gap:2px}.handle{background:#d4d4d6;height:4px;width:39px;border-radius:9px;margin:0 auto 10px}
+.proFoot .spread{text-align:left;width:100%;padding:0 2px}.proFoot small{margin-top:0;font-size:14px}.proFoot b{font-size:18px}
+.pro .skip{padding:14px 24px;font-size:17px;font-weight:600;position:absolute;left:50%;top:12px;transform:translateX(-50%)}
+#phone.offerView .driver{top:47px;left:54px;width:45px}
+.ticket{position:absolute;bottom:0;left:0;right:0;border-radius:29px 29px 0 0;background:white;box-shadow:0 -3px 18px #241c381c;overflow:hidden}
+.ticketHead{text-align:center;background:#f2f1f0;padding:12px 0 18px}.ticketHead h1{font-size:36px;font-weight:700}.ticketHead b{display:block;color:#1c6bb1;font-size:18px;margin-top:4px}
+.ticketInner{padding:0 14px 7px}.ticketInner .info{padding:17px 6px;border-bottom:1px solid #e8e8ea}.ticketInner .caption{color:#252527;font-size:17px}
+.ticketInner .info b{font-size:19px}.ticketInner .gain{margin-top:14px;background:#f1e4ff;padding:16px;border-radius:16px;font-weight:600;font-size:18px;color:#7125a4}
+.addr{padding:12px 6px;border-bottom:1px solid #e8e8ea;font-weight:500;font-size:18px;line-height:1.35}.addr small{margin:0 0 2px;font-size:15px}
+.ticket .price{padding:15px 6px}.price b{font-size:26px}.price small{font-size:15px}
+#phone .accept{background:#202020;color:white;border-radius:19px;min-height:70px;isolation:isolate;line-height:1.05}.accept:before{position:absolute;content:'';inset:0 auto 0 0;width:var(--remain,100%);background:#008954;z-index:-1;transition:width .15s linear}.accept small{font-size:15px;color:#fff;opacity:.9}.accept #seconds{position:absolute;right:18px;font-size:16px}
+.tripSheet{padding:14px 17px 5px}.tripSheet .addr{padding:9px 0}.tripSheet .info{padding:12px 0}.tripSheet .switch{padding:12px 0}.tripSheet .quiet{padding:10px 0}.tripSheet .icon{width:50px;height:50px}
+.tripSheet .row h2{font-size:25px}.tripSheet .row small{font-size:15px}
+#phone.travel .driver{top:152px}.tripHead{background:#202021;color:white;display:inline-flex;flex-direction:column;align-items:flex-start;margin:11px 15px;padding:14px 18px;border-radius:19px;box-shadow:0 4px 9px #0002}.tripHead b{font-size:22px}.tripHead small{color:white}
+.pro .minimise{position:absolute;top:14px;right:15px}.tripSheet .action{position:relative}.tripSheet .action svg{position:absolute;left:18px}
+#phone .chart svg path:first-of-type{stroke:#0002}
+#phone .unread:after{border-color:white}
+.previewSound{margin-top:3px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;padding:10px 0}
+#phone .profilePage .card{padding:15px}
+#phone .profilePage .stats{margin-top:16px}
+#phone .profilePage .switch{padding-bottom:4px}
+#phone .profilePage .push{padding-top:4px}
+#phone .profilePage .action{min-height:48px}
+</style>
+<img id="scene" alt="" src="">
+<header class="brand"></header>
+<section id="device"><div id="phone"><div class="bar"><span>18:42</span><div class="island"></div><svg width="73" height="17" viewBox="0 0 73 17" fill="white"><path d="M1 14v-4h3v4zm5 0V8h3v6zm5 0V5h3v9zm5 0V2h3v12zM24 6Q33 -2 42 6l-2 2Q33 2 26 8zm3 3Q33 4 39 9l-2 2Q33 8 29 11zm3 3Q33 9 36 12l-3 3z"/><rect x="46" y="2" width="23" height="13" rx="4" fill="none" stroke="#fff9"/><rect x="48" y="4" width="18" height="9" rx="2"/><path d="M71 6q4 2.5 0 5"/></svg></div>
+<div id="app"></div><div id="shade" hidden></div><button id="home" aria-label="Свернуть телефон" title="Свернуть приложение"></button></div></section>
+<div class="dock" id="dock"></div>
+
+<script>
+window.onerror=(msg,url,line)=>{document.getElementById('app').textContent=msg+' '+line};
+(()=>{
+const $=id=>document.getElementById(id),app=$('app'),shade=$('shade'),phone=$('phone');
+
+function fit(){let narrow=innerWidth/innerHeight<=1;document.documentElement.style.setProperty('--s',Math.min((innerHeight-(narrow?83:Math.max(28,innerHeight*.082)))/838,innerWidth*(narrow?.96:.44)/410,1.45))}
+fit();onresize=fit
+const paths={
+left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+bell:'M18 10a6 6 0 0 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8M10 21q2 2 4 0M12 2v2',
+star:'M12 2l3 6.4 7 1-5.1 5 1.2 7L12 18l-6.1 3.4 1.2-7-5.1-5 7-1z',
+home:'M3 10l9-8 9 8v10q0 1-1 1h-5v-8H9v8H4q-1 0-1-1z',
+wallet:'M20 8V6H5a2 2 0 0 1 0-4h12v4M3 4v14q0 3 3 3h14V8M21 11h-5a2.5 2.5 0 0 0 0 5h5z',
+user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a8 6 0 0 1 16 0v2z',
+sound:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14',mute:'M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6',
+full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',check:'M4 12l5 5L20 6',
+nav:'M20 3L3 10l8 3 3 8z',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',
+car:'M3 16v-4l2-2 2-6h10l2 6 2 2v6H3zM5 10h14M6 14h2m8 0h2M5 18v2m14-2v2',
+rain:'M6 15a5 5 0 0 1 1-10 6 6 0 0 1 11 3 4 4 0 0 1 0 8M8 14l-2 5m7-5-3 8m7-6-2 5',
+close:'M6 6l12 12M6 18L18 6',pin:'M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+phone:'M5 3l4 4-2 4 6 6 4-2 4 4-2 3Q5 21 2 6z',message:'M3 4h18v13H9l-6 4z',camera:'M3 6h5l2-3h4l2 3h5v14H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',music:'M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0'}
+function ic(k,n=22){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="'+(['star','nav'].includes(k)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
+const logo='<span class="logo"><svg viewBox="0 0 64 64" fill="#141414"><rect width="64" height="64" rx="16" fill="#ffdb00"/><path transform="translate(9 2) scale(1.13)" d="M3 9h9l6 11L31 5h7L22 26l-2 10h-8l3-11zM28 17l6 11-11-3z"/><path d="M5 46h6v6H5zm12 0h6v6h-6zm12 0h6v6h-6zm12 0h6v6h-6zm12 0h6v6h-6zM11 52h6v6h-6zm12 0h6v6h-6zm12 0h6v6h-6zm12 0h6v6h-6z"/></svg></span>'
+document.querySelector('.brand').innerHTML=logo+'Yandaxi Taxi'
+const avatar=(n=42)=>`<svg class="portrait" width="${n}" height="${n}" viewBox="0 0 48 48"><path d="M1 51q2-12 16-14l2-9h12l1 9q13 3 15 14" fill="#22212b"/><path d="M18 37l5 8 8-8-2-9H19" fill="#c77749"/><path d="M12 19Q10 5 26 6q14 1 11 15l-2 9-6 7H19l-6-10" fill="#ffb57d"/><path d="M12 25Q6 16 13 10 13 4 25 4q13-1 14 8l-4 5-2-4q-12 5-18 2l-1 9m1 1 5 5 4-2h4l4 2 4-6q0 12-10 14-10-1-11-13" fill="#2a1c24"/><path fill="#191923" d="M13 18h25l-2 6q-8 4-9-3h-2q-3 7-10 2z"/><path d="M23 32h6" stroke="#f8a57b"/></svg>`
+const areas=[['Ocean Beach','Пляж и отели','1,8'],['Downtown','Деловой центр','1,5'],['Vice City Airport','Терминал B','1,3'],['Little Havana','Рестораны','1,2'],['Vice Port','Морской порт','1,1']]
+function art(i){let a=i%3,c=['#98469f','#4245a7','#187fa4'][a],d=['#ffaf61','#fd87a2','#f8c491'][a]
+return `<svg class="art" viewBox="0 0 48 46"><defs><linearGradient id="s${i}" x2="0" y2="1"><stop stop-color="${c}"/><stop offset=".76" stop-color="${d}"/></linearGradient></defs><rect width="48" height="46" fill="url(#s${i})"/><circle cx="32" cy="27" r="7" fill="#ffedaa"/><path fill="#302245" d="M0 35h48v11H0z"/><path stroke="${d}" d="M4 38h16m6 2h13m-11 3h7"/><g fill="#191633">${a===0?'<path d="M6 44Q9 28 17 15 12 32 11 44M17 16Q8 4 1 16q9-4 16 0Q7 17 6 26l11-10Q5 3 15 2l3 13Q21 3 31 9l-13 7q13-5 15 6l-15-6q8 6 3 12z"/>':a===1?'<path d="M0 35V22h6v-8h8v13h4V9h3V5h2v4h4v22h4V20h6v7h6V15h5v20z"/><path stroke="#f8cc81" stroke-dasharray="2 2" d="M21 13v17m3-14v9M9 17v12m25-6v8"/>':'<path d="M4 18l3-1 6 3 9-4-10-8 4-1 15 6 9-3q9 0 1 5l-10 4-7 12h-4l3-10-11 3zM0 31h9v-7h4v7h7v4H0z"/>'}</g></svg>`}
+let page='main',state='main',sound=true,tariff=1,rides=[],order=0,read=false,until=0,nowSheet='',audioCtx,loaded=false
+const pages=['main','offer','pickup','wait','ride','receipt','income','profile','wall'],titles=['Главная','Заказ','Подача','Посадка','Поездка','Чек','Доход','Профиль','Телефон']
+const btn=(a,t,c='')=>`<button data-a="${a}" class="${c}">${t}</button>`,icon=(a,k,title)=>`<button class="icon" data-a="${a}" title="${title}" aria-label="${title}">${ic(k)}</button>`,act=(a,t,c='')=>btn(a,t,'action '+c),info=(k,v)=>`<div class="info spread"><span class="caption">${k}</span><b>${v}</b></div>`,sw=(a,t,y)=>btn(a,t+'<span class="toggle"></span>','switch spread '+(y?'yes':''))
+function tools(){
+let idx=pages.indexOf(page)
+$('dock').innerHTML=`<div id="picker" hidden>${pages.map((p,i)=>btn('jump:'+p,`<span class="counter">0${i+1}</span> ${titles[i]}`,p===page?'active':'')).join('')}</div>
+<div class="glass wide"><button data-a="menu" title="Все экраны" aria-label="Все экраны">${ic('grid',19)}</button><i class="sep"></i><button data-a="prev" aria-label="Предыдущий экран">${ic('left',19)}</button><button id="which" data-a="menu">${titles[idx]} <span class="counter">0${idx+1} / 09</span></button><button data-a="next" aria-label="Следующий экран">${ic('right',19)}</button></div>
+<button class="glass sq" data-a="sound" aria-label="Звук" title="Звук ${sound?'включён':'выключен'}">${ic(sound?'sound':'mute')}</button><button class="glass sq full" data-a="full" title="Полный экран" aria-label="Полный экран">${ic('full',20)}</button>`}
+function tone(type=0){if(!sound)return;if(type===1)return playAlert();try{let c=audioCtx??=new AudioContext();c.resume();[[600,820],[],[660,830,990,1320]][type].forEach((hz,i)=>{let o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.12;o.frequency.value=hz;o.connect(g).connect(c.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.065,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.start(t);o.stop(t+.23)})}catch{}}
+const records=[['Downtown','18:27',26],['Ocean Beach','17:58',34],['Little Havana','17:30',21],['Vice Port','17:14',18],['Downtown','16:56',24],['Ocean Beach','16:31',23],['Vice City Airport','16:10',22],['Downtown','15:55',16]]
+const total=()=>184+rides.reduce((a,x)=>a+x[2],0),rating=()=>Math.min(5,4.96+rides.length*.01).toFixed(2).replace('.',','),money=v=>`<div class="money">$${v}<span>.00</span></div>`
+const jobs=[['Ocean Beach','Ocean Drive, 124','Downtown','Biscayne Blvd, 301','650 м','4 км',32],['Downtown','Bayfront Park','Vice City Airport','Терминал B','420 м','7 км',44],['Vice City Airport','Терминал A','Ocean Beach','Collins Ave, 73','300 м','6 км',38]]
+const job=()=>jobs[order%3],fare=()=>Math.round(job()[6]*(tariff?1:.74)),kind=()=>tariff?'Комфорт':'Эконом'
+function chart(){return `<div class="chart"><svg viewBox="0 0 346 77"><defs><linearGradient id="y" x2="0" y2="1"><stop stop-color="#ffce1d" stop-opacity=".38"/><stop offset="1" stop-color="#ffce1d" stop-opacity="0"/></linearGradient></defs><path d="M1 13H345M1 41H345M1 70H345" stroke="#ffffff1f" stroke-dasharray="3 5"/><path id="line" d="M1 67L25 61 39 62 57 47 76 48 95 39 115 44 131 42 150 28 162 25 182 34 202 33 220 21 239 14 257 21 273 27 289 23 304 25 325 14 339 8" stroke="#ffd328" stroke-width="3.1" stroke-linejoin="round" fill="none"/><path d="M1 67L25 61 39 62 57 47 76 48 95 39 115 44 131 42 150 28 162 25 182 34 202 33 220 21 239 14 257 21 273 27 289 23 304 25 325 14 339 8V77H1Z" fill="url(#y)"/><circle cx="339" cy="8" r="7" fill="#ffd32844"/><circle cx="339" cy="8" r="4" fill="#ffd328"/></svg><div class="axis spread"><span>15:00</span><span>16:00</span><span>17:00</span><span>18:00</span><span>Сейчас</span></div></div>`}
+function stats(){return `<div class="stats"><div class="spread"><span class="sub">Доход за сегодня</span>${btn('rating',ic('star',17)+rating(),'label')}</div>${money(total())}<div class="row sub">${8+rides.length} поездок <span>·</span> 3 ч 42 мин на линии</div></div>${chart()}`}
+function areaList(n){return areas.slice(0,n).map(([z,s,x],i)=>btn('area:'+i,art(i)+`<div><b>${z}</b><small>${s}</small></div><span class="x">×${x}</span>`,'item')).join('')}
+function nav(){return '<div class="bottom">'+[['main','home','Главная'],['income','wallet','Доход'],['profile','user','Профиль']].map(([p,k,t])=>btn('tab:'+p,ic(k,24)+t,page===p?'active':'')).join('')+'</div>'}
+function top(t){return `<div class="top spread">${icon('back','left','Назад')}${t}</div>`}
+let zoom=1
+const bell=new Audio('../scripts/media/yandaxi/order.wav')
+function stopAlert(){bell.pause();bell.currentTime=0}
+function playAlert(){stopAlert();bell.play().catch(()=>{sheet('Сигнал заказа','<p>Браузер заблокировал звук. Нажмите для воспроизведения.</p>',act('listen','Прослушать'))})}
+function mapSkin(active=false){
+let grid=''
+for(let i=0;i<7;i++)for(let j=0;j<12;j++){
+let x=i*83-112,y=j*54-105
+grid+=`<rect x="${x}" y="${y}" width="76" height="48" rx="4" fill="${(i*7+j)%12===2?'#c9e6d5':'#ece9e3'}" stroke="#dedbd6" stroke-width=".8"/><path d="M${x+8} ${y+8}h23v10h-13v10h-10z M${x+50} ${y+23}h17v18h-17z" fill="#e1dfdb"/>`}
+return `<div class="city"><svg viewBox="0 0 390 800" width="390" height="800" style="transform:scale(${zoom});transform-origin:49% 44%"><defs>
+<clipPath id="shore"><path d="M0 0H323Q274 112 312 211T380 477L390 555V800H0Z"/></clipPath>
+<radialGradient id="hot"><stop stop-color="#b64bff" stop-opacity=".49"/><stop offset="1" stop-color="#ce7bff" stop-opacity="0"/></radialGradient></defs>
+<rect width="390" height="800" fill="#a9d8f6"/><g clip-path="url(#shore)">
+<rect width="390" height="800" fill="#fcfcfa"/><g transform="rotate(-17 186 300)">${grid}</g>
+<path d="M-20 447Q70 420 43 327T75 214Q110 200 65 124L-3 50" fill="none" stroke="#a9d8f6" stroke-width="29"/>
+<path d="M315 -20Q269 109 304 217T374 485L390 566" stroke="#fae9bb" stroke-width="28" fill="none"/>
+<g fill="none" stroke-linecap="round">${['#fff','#ffcf75','#fff3bf'].map((col,i)=>`<path d="M-10 227L320 125M-15 460L360 343M80 -12Q96 95 161 267L281 646" stroke="${col}" stroke-width="${[17,12,2][i]}"/>`).join('')}</g>
+<path d="M0 0H390V800H0Z" fill="#c981ff" opacity="${active?'.05':'.18'}"/>
+${active?'':'<ellipse cx="70" cy="270" rx="264" ry="265" fill="url(#hot)"/><ellipse cx="337" cy="490" rx="230" ry="230" fill="url(#hot)"/>'}</g>
+<g font-family="Segoe UI,Arial" fill="#776d79" stroke="#fffc" stroke-width="2.7" paint-order="stroke" font-size="12" font-weight="600"><text transform="translate(124 128) rotate(71)">Collins Ave</text><text transform="translate(239 398) rotate(72)">Ocean Drive</text><text transform="translate(89 417) rotate(-17)">14th Street</text><text transform="translate(180 178) rotate(-17)">16th Street</text><text x="167" y="244" font-size="17">Ocean Beach</text><text x="82" y="536" font-size="16">South Pointe</text><text x="247" y="502">Marina</text></g>
+${active?'':[[83,275,'1,8'],[255,461,'1,5']].map(([x,y,r])=>`<g transform="translate(${x} ${y})"><rect rx="13" width="49" height="26" fill="#a44ee3" stroke="#fff" stroke-width="1.5"/><text x="24" y="18" font-family="Arial" font-weight="bold" text-anchor="middle" fill="white" font-size="14">×${r}</text></g>`).join('')}
+</svg></div><svg class="driver" width="57" height="64" viewBox="0 0 60 68"><g transform="rotate(-15 30 35)" stroke-linejoin="round"><path d="M30 4L54 59 30 48 6 59Z" fill="#f3a500" stroke="#5d4830" stroke-width="2.5"/><path d="M30 7V47L8 56Z" fill="#ffdb00"/><path d="M30 8L52 56 30 47Z" fill="#ffbf00"/></g></svg>`}
+function main(){return `<div class="proHead">${btn('priority','<div class="priority"><b>+6</b></div><span class="status">Занят</span>')}<div class="incomePill float">${btn('tab:income',`<b>$${total()},00</b><small>${8+rides.length} заказов</small>`)}${btn('tab:profile',avatar(55)).replace('<button','<button aria-label="Профиль водителя"')}</div></div>
+<div class="meter">0<b>30</b></div>
+<div class="maptools">${btn('alerts',ic('bell'),'icon '+(read?'':'unread')).replace('<button','<button aria-label="Уведомления"')}${btn('plus','<b style="font-size:30px">+</b>','icon')}${btn('minus','<b style="font-size:30px">−</b>','icon')}${icon('center','nav','Вернуть масштаб')}</div>
+${btn('online','На линию','goLine')}
+<div class="proFoot"><div class="handle"></div>${btn('areas',`<div class="row"><span class="x">×1,8</span><div><b>Повышенный спрос</b><small>Ocean Beach · ${kind()}</small></div></div>${ic('right')}`,'spread')}${nav()}</div>`}
+function addresses(j){return `<div class="addr"><small>Откуда</small>${j[0]}, ${j[1]}</div><div class="addr"><small>Куда</small>${j[2]}, ${j[3]}</div>`}
+function proTrip(){
+let j=job(),r=page==='ride',p=page==='pickup',x=areas.find(a=>a[0]===j[0])[2]
+if(page==='offer')return `${btn('skip','Пропустить','skip float')}<div class="ticket"><div class="ticketHead"><div class="handle"></div><h1>${j[4]} · 2 мин</h1><b>Ближняя подача</b></div><div class="ticketInner"><div class="spread gain">Повышенный спрос <b>×${x}</b></div>${info('Рейтинг пользователя','4,91 ★')}${addresses(j)}<div class="addr"><small>Поездка · ${j[5]}</small>Безналичная оплата</div><div class="price spread"><div><b>$${fare()},00</b><small>Стоимость поездки</small></div><span class="chip" style="color:#222;background:#f1f1f1">${kind()}</span></div>${act('accept',`<div>Принять<small>${kind()}</small></div><span id="seconds"></span>`,'accept')}</div></div>`
+return `<div class="tripHead">${ic('nav',25)}<b>${r?j[5]:p?j[4]:'На месте'}</b><small>Игровой GPS</small></div>${btn('wall',ic('close'),'icon minimise').replace('<button','<button aria-label="Свернуть"')}<div class="ticket tripSheet"><div class="handle"></div><div class="spread"><div class="row"><span class="icon">${ic(r?'nav':p?'car':'clock',27)}</span><div><h2>${r?'В пути':p?'02:00':'00:50'}</h2><small>${r?'До высадки':p?'До подачи':'Ожидание · +$1'}</small></div></div><span class="x">×${x}</span></div>${addresses(j)}${info('Карта · '+kind(),'$'+fare()+',00')}${act(p?'arrive':r?'finish':'board',ic('right')+(p?'На месте':r?'Завершить поездку':'Поехали'))}${btn('cancel','Отменить заказ','quiet danger')}</div>`}
+function profile(){return `<h1 style="margin-top:8px">Профиль</h1><div class="row stats">${avatar(70)}<div><h2>Алекс Морено</h2><small>Водитель · Vice City</small></div></div><div class="card">${info('Рейтинг','★ '+rating())}${info('Автомобиль','Yellow Sedan') }${info('Госномер','VC 0784')}</div><div class="card"><h3>Тариф</h3><div class="tabs">${['Эконом','Комфорт'].map((t,i)=>btn('tariff:'+i,t,i===tariff?'selected':'')).join('')}</div><small>${state==='main'?'Выбор влияет на цену следующего заказа.':'Сменить тариф можно после поездки.'}</small></div>${sw('sound','Звуки приложения',sound)}${btn('listen',ic('sound',18)+'Прослушать сигнал заказа','previewSound')}${btn('rating','Как работает рейтинг? '+ic('right',16),'more')}<div class="push">${act('reset','Сбросить демо','secondary')}</div>`}
+function income(){return `<h1>Доход</h1>${stats()}<h2 class="demand">История поездок</h2>${rides.concat(records).map(([z,t,v],i)=>btn('record:'+i,art(areas.findIndex(x=>x[0]===z))+`<div><b>${z}</b><small>${t} · Поездка</small></div><b>+$${v}</b>`,'item')).join('')}`}
+function trip(){if(page!=='receipt')return proTrip();let j=job(),offer=page==='offer',r=page==='ride',w=page==='wait',p=page==='pickup'
+if(page==='receipt'){let sum=fare()+3;return `<div class="center"><div class="ring green">${ic('check',48)}</div><h2>Поездка завершена</h2><div class="hero">${money(sum)}</div><div class="green">Зачислено на счёт</div></div><div class="card">${info('Поездка','$'+fare())}${info('Ожидание','$1')}${info('Чаевые','$2')}${info('Всего за сегодня','$'+(total()+(loaded?0:sum)))}</div><div class="card center"><div class="bottom yellow" style="height:28px;border:none;margin:0;justify-content:center;gap:6px">${ic('star').repeat(5)}</div><small>Оценка поездки · Рейтинг ${rating()}</small></div><div class="push">${act('again','Следующий заказ')}${btn('end','Уйти с линии','quiet')}</div>`}
+}
+function wall(){return `<div class="center" style="font:500 73px Arial;letter-spacing:-5px;margin:55px 0 34px">18:42</div>${btn('open',logo+'Yandaxi Taxi','launch')}<div class="push">${state==='main'?'':btn('open',logo+'<div><b>Yandaxi Taxi</b><small>'+titles[pages.indexOf(state)]+' · Вернуться в приложение</small></div>','preview')}<div class="tray">${['phone','message','camera','music'].map((k,i)=>`<span class="logo" style="background:${['#56cc72','#449dff','#e1e2e8','#ef5772'][i]};color:${i===2?'#222':'white'};width:61px;height:61px"><span>${ic(k,34)}</span></span>`).join('')}</div></div>`}
+function hide(){shade.hidden=true;nowSheet=''}
+function sheet(title,body,actions=act('dismiss','Понятно')){nowSheet=title;shade.innerHTML=`<div role="dialog" aria-label="${title}" class="sheet"><div class="spread"><h2>${title}</h2>${icon('dismiss','close','Закрыть')}</div>${body}${actions}</div>`;shade.hidden=false}
+function show(p){let geo=['main','offer','pickup','wait','ride'].includes(p);if(p!=='offer'&&p!=='wall')stopAlert();hide();page=p;tools();phone.className=p==='wall'?'wall':p==='offer'?'offerView':p==='main'?'':'travel';phone.querySelectorAll('.city,.driver').forEach(el=>el.remove());if(geo)phone.insertAdjacentHTML('afterbegin',mapSkin(p!=='main'));app.innerHTML='<main class="'+(geo?'pro':p==='profile'?'profilePage':'')+'">'+(p==='main'?main():p==='income'?income():p==='profile'?profile():p==='wall'?wall():trip())+'</main>'+(['profile','income'].includes(p)?nav():'');app.getAnimations().forEach(x=>{x.cancel();x.play()})}
+function go(p){if(p!=='main')zoom=1;until=0;state=p;show(p)}
+function jump(i){until=0;loaded=false;let p=pages[(i+9)%9];state=['profile','income','wall'].includes(p)?'main':p;show(p);if(p==='offer')tone(1)}
+function online(){go('offer');until=Date.now()+15000;tick();tone(1)}
+function tick(){if(!until)return;let accept=document.querySelector('.accept');if(accept)accept.style.setProperty('--remain',Math.max(0,(until-Date.now())/150)+'%');let s=Math.ceil((until-Date.now())/1000);if(s<=0){let minimized=page==='wall';order++;go('main');if(minimized)show('wall');else sheet('Время вышло','<p>Предложение истекло. Рейтинг не изменился.</p>',act('online','Найти другой заказ')+btn('dismiss','Остаться вне линии','quiet'))}else if($('seconds'))$('seconds').textContent=s+' с'}
+setInterval(tick,200)
+function doIt(a){let [key,v]=a.split(':');let i=Number(v)
+switch(key){
+case 'prev':return jump(pages.indexOf(page)-1)
+case 'next':return jump(pages.indexOf(page)+1)
+case 'jump':return jump(pages.indexOf(v))
+case 'menu':$('picker').hidden=!$('picker').hidden;return
+case 'full':if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{});return
+case 'priority':return sheet('Приоритет +6','<p>Вы заняты. Чтобы получать заказы, выйдите на линию.</p>',act('online','На линию'))
+case 'plus':case 'minus':case 'center':zoom=key==='center'?1:Math.min(1.75,Math.max(1,zoom+(key==='plus'?.25:-.25)));phone.querySelector('.city svg').style.transform='scale('+zoom+')';return
+case 'listen':hide();playAlert();return
+case 'sound':sound=!sound;if(!sound)stopAlert();else playAlert();tools();if(page==='profile')show(page);return
+case 'tab':return show(v==='main'?state:v)
+case 'wall':return show(page==='wall'?state:'wall')
+case 'open':return show(state)
+case 'back':if(!shade.hidden)return hide();if(['profile','income','wall'].includes(page))return show(state);return show('wall')
+case 'dismiss':return hide()
+case 'online':return online()
+case 'skip':order++;go('main');return sheet('Заказ пропущен','<p>Рейтинг не изменился.</p>',act('online','Другой заказ')+btn('dismiss','Уйти с линии','quiet'))
+case 'accept':tone();return go('pickup')
+case 'arrive':return go('wait')
+case 'board':tone();return go('ride')
+case 'cancel':return sheet('Отменить заказ?','<p>Маршрут будет снят. Оплаты за поездку не будет.</p>',act('abort','Да, отменить')+btn('dismiss','Продолжить заказ','quiet'))
+case 'abort':order++;return go('main')
+case 'finish':if(state!=='ride')return;rides.unshift([job()[2],'18:42',fare()+3]);loaded=true;tone(2);return go('receipt')
+case 'again':case 'end':loaded=false;order++;return key==='again'?online():go('main')
+case 'areas':return sheet('Спрос по районам',areaList(5),'')
+case 'area':return sheet(areas[i][0],info('Спрос','×'+areas[i][2])+info('Район',areas[i][1])+`<p class="row">${ic('rain')} Вечерний спрос и дождь</p><p class="sub">Коэффициент фиксируется при принятии заказа в этом районе.</p>`,act('dismiss','На главную'))
+case 'alerts':read=true;show(page);return sheet('Уведомления','<div class="card"><h3>Спрос вырос до ×1,8</h3><small>Ocean Beach · 18:40</small></div><div class="card"><h3>Поступили чаевые · $2</h3><small>Downtown · 18:27</small></div>')
+case 'rating':return sheet('Рейтинг · '+rating(),'<p>Учитываются оценки последних 100 поездок. Аккуратное вождение повышает шанс получить чаевые.</p><p class="sub">Пропущенные предложения на рейтинг не влияют.</p>')
+case 'tariff':if(state==='main')tariff=i;return show('profile')
+case 'record':{let [z,t,val]=rides.concat(records)[i];return sheet(z,info('Время',t)+info('Поездка и ожидание','$'+(val-2))+info('Чаевые','$2')+info('Зачислено','$'+val))}
+case 'reset':zoom=1;rides=[];loaded=read=false;order=0;tariff=1;return go('main')
+}}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!e.target.closest('#dock'))$('picker').hidden=true;if(e.target===shade)return hide();if(b?.dataset.a)doIt(b.dataset.a)})
+$('home').onclick=()=>doIt('back')
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('picker').hidden)$('picker').hidden=true;else doIt('back')}if(shade.hidden&&['ArrowRight','ArrowLeft'].includes(e.key))doIt(e.key==='ArrowRight'?'next':'prev')})
+show('main')
+})();</script></html>
