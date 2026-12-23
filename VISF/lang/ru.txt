@@ -2015,3 +2015,12 @@ Paid {} ${amount} — {subj_pron} heading home. Hit {obj_pron} up again anytime.
 {} couldn't make it right now — try again. = {} не смог прийти — попробуй ещё раз.
 {} couldn't make it right now — try another listing. = {} не смог прийти — попробуй другое объявление.
 You left {} behind. = Ты бросил {} позади.
+
+# Промпты CUiPrompt (нижний правый угол)
+Use {noun} with {name} = Использовать {noun} с {name}
+Spend Time With {name} = Провести время с {name}
+Send {name} Home = Отправить {name} домой
+Entertain {name} (Dance / VIP) = Развлечь {name} (Тани / VIP)
+Spend Time (Pair / Trio) = Провести время (Пара / Трио)
+No active followers found. = Активных подписчиков не найдено.
+Dismissed 1 follower. = Убран 1 подписчик.
