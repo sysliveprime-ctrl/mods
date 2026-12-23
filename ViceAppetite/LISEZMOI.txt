@@ -1,0 +1,55 @@
+﻿Faim et soif 1.0.0 - mod de survie pour GTA VI (mode histoire, hors ligne)
+=============================================================================
+
+Deux jauges, la faim et la soif, baissent avec le temps de jeu. Ce que tu manges et bois
+dans le jeu les remonte. Sous un tiers, tu t'essouffles plus vite ; à 0, tu perds de la vie.
+
+Ce qu'il faut
+-------------
+   GTA VI 1.0.2.1 sur PC avec VISE (VI Script Extender), par exemple par LMB
+   (Larp More Better). Essayé avec VISE 0.9.7.
+
+Installer
+---------
+1. Copie faim_soif.luau et faim_soif_config.luau, côte à côte, dans le dossier scripts
+   de VISE (LMB : ...\larp-more-better-...\bin\scripts\). Pas de sous-dossier.
+   Tu peux aussi les glisser dans la fenêtre du launcher LMB.
+2. Pour VOIR les jauges avec la génération d'images : ouvre vise.ini (dossier bin) avec
+   le Bloc-notes, ajoute cette ligne à la fin, enregistre, puis relance le jeu :
+      frame_gen_compat = off
+   Sans elle, VISE ne dessine rien quand la génération d'images est active. Le mod marche
+   quand même : il s'en aperçoit et t'écrit les pourcentages dans les messages du jeu.
+
+Mise à jour : remplace faim_soif.luau. Garde ton faim_soif_config.luau s'il est réglé à ton goût
+(un réglage absent reprend sa valeur de départ).
+Désinstaller : supprime les deux fichiers.
+
+Dans le jeu
+-----------
+   Mange et bois comme d'habitude. Chaque gorgée ou bouchée rend sa part :
+     une boisson finie : soif +35 ; un aliment fini : faim +35 et soif +5.
+   Un aliment que le mod ne connaît pas encore compte moitié faim, moitié soif.
+   La faim va de 100 % à 0 en 75 minutes de jeu, la soif en 45, plus vite quand tu cours,
+   sprintes ou nages. Rien ne baisse en pause, pendant les chargements et les missions.
+   À 0, tu perds 2 % de vie toutes les 5 secondes. Après une mort, les jauges remontent à 60 %.
+
+   Croix bas (flèche bas ou Z) : les jauges s'affichent avec la carte, puis se rangent.
+   Fin : les garder à l'écran, ou les ranger à nouveau.
+   Page Haut : manger. Page Bas : boire. Pour tricher ou essayer ; elles se coupent
+   dans les réglages. Manette : LB + RB + croix haut ou bas.
+
+Les réglages
+------------
+   Ouvre faim_soif_config.luau avec le Bloc-notes, change une valeur, enregistre : le mod la
+   prend en 2 secondes, même jeu ouvert. Vitesse, valeurs des repas, mort possible ou non,
+   place des jauges, touches, langue (« fr » ou « en »)... chaque ligne est expliquée.
+
+Un souci ?
+----------
+   Ouvre vise.log (à côté du jeu) et cherche « faim_soif ». Chaque chose consommée y laisse
+   une ligne « le jeu : objet 0x... ». Si un aliment compte mal, mets son code dans aliments
+   ou boissons des réglages, et envoie-moi la ligne pour la prochaine version.
+   - Tout baisse deux fois plus vite : le mod est installé deux fois.
+   - Pas de jauges : voir le point 2 de « Installer ».
+
+Pas essayé dans le vrai jeu : la manette. Mode histoire hors ligne seulement.
