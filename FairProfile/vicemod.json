@@ -1,0 +1,10 @@
+{
+  "id": "fair-profile",
+  "name": "Fair Profile",
+  "version": "0.5.1",
+  "author": "DarthPotato",
+  "game_build": "1.0.2.1",
+  "needs": {
+    "vicehook": "0.10.1"
+  }
+}
