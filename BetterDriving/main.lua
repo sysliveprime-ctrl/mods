@@ -4,23 +4,23 @@
 -- Not here: the Sport gearbox (it writes to the game's memory, which a Lua mod cannot) and the state file for HUDs.
 -- shortcut: Lua has no fault guard of its own, so a native that faults is ViceHook's to catch; a native that
 -- errors is given up for the session and said once in the log.
-local LEVELS = {"Off", "Light", "Strong"}
-local POWERS = {"Game's own", "x1.25", "x1.5", "x2"}
-local PACES = {"Calm", "Normal", "Fast"}
-local LIMITS = {"Off", "At the limit", "Limit +10 %", "Limit +20 %"}
+local LEVELS = {"Выкл", "Слабая", "Сильная"}
+local POWERS = {"Игровая", "x1.25", "x1.5", "x2"}
+local PACES = {"Спокойный", "Обычный", "Быстрый"}
+local LIMITS = {"Выкл", "По лимиту", "Лимит +10 %", "Лимит +20 %"}
 
 local cfg = vh.settings({
-  {key = "on", label = "Better Driving", default = true},
-  {key = "launch", label = "Steady launches", default = LEVELS[2], options = LEVELS},
-  {key = "corner", label = "Steady cornering", default = LEVELS[2], options = LEVELS},
-  {key = "bikes", label = "Steady motorcycles too", default = false},
-  {key = "wet", label = "More help in the rain", default = true},
-  {key = "power", label = "Engine power", default = POWERS[1], options = POWERS},
-  {key = "limit", label = "Follow the speed limit", default = LIMITS[2], options = LIMITS},
-  {key = "pace", label = "Autodrive pace", default = PACES[2], options = PACES},
-  {key = "sturdy", label = "Sturdy vehicle", default = true},
-  {key = "tyres", label = "Tyres never burst", default = false},
-  {key = "belt", label = "Seatbelt", default = true},
+  {key = "on", label = "Улучшенное вождение", default = true},
+  {key = "launch", label = "Стабильный старт", default = LEVELS[2], options = LEVELS},
+  {key = "corner", label = "Стабильные повороты", default = LEVELS[2], options = LEVELS},
+  {key = "bikes", label = "Стабилизировать мотоциклы", default = false},
+  {key = "wet", label = "Больше помощи в дождь", default = true},
+  {key = "power", label = "Мощность двигателя", default = POWERS[1], options = POWERS},
+  {key = "limit", label = "Соблюдать лимит скорости", default = LIMITS[2], options = LIMITS},
+  {key = "pace", label = "Темп автопилота", default = PACES[2], options = PACES},
+  {key = "sturdy", label = "Прочная машина", default = true},
+  {key = "tyres", label = "Шины не лопаются", default = false},
+  {key = "belt", label = "Ремень безопасности", default = true},
 })
 
 -- ---- the rules, apart from the game so they can be tested --------------------------------------------------------
@@ -70,15 +70,15 @@ end
 -- or, on the way to the waypoint, when the waypoint is gone (the game removes it on arrival).
 function B.autodrive(mode, ask, in_vehicle, brake, waypoint)
   if ask then
-    if ask == mode then return 0, "Autodrive off" end
-    if not in_vehicle then return mode, "Get in a vehicle first" end
-    if ask == 2 and not waypoint then return mode, "No waypoint set" end
-    if ask == 2 then return 2, "Autodrive: to the waypoint. Brake to take over" end
-    return 1, "Autodrive: cruising. Brake to take over"
+    if ask == mode then return 0, "Автопилот выключен" end
+    if not in_vehicle then return mode, "Сначала сядь в машину" end
+    if ask == 2 and not waypoint then return mode, "Метка не установлена" end
+    if ask == 2 then return 2, "Автопилот: к метке. Тормози, чтобы взять управление" end
+    return 1, "Автопилот: круиз. Тормози, чтобы взять управление"
   end
   if mode == 0 or not in_vehicle then return 0 end
-  if brake then return 0, "Autodrive off: you have the wheel" end
-  if mode == 2 and not waypoint then return 0, "Autodrive: arrived" end
+  if brake then return 0, "Автопилот выключен: руль у тебя" end
+  if mode == 2 and not waypoint then return 0, "Автопилот: приехали" end
   return mode
 end
 -- For a switch the game keeps once set: what to send now, or nil. Nothing while it was never turned on; once on,
@@ -106,7 +106,7 @@ local function try(default, name, ...)
   local ok, value = pcall(vh.native, name, ...)
   if ok then return value end
   missing[name] = true
-  vh.log("goes on without " .. (type(name) == "number" and string.format("native 0x%016X", name) or name) .. ": " .. tostring(value))
+  vh.log("работает без " .. (type(name) == "number" and string.format("натив 0x%016X", name) or name) .. ": " .. tostring(value))
   return default
 end
 -- Natives ViceHook has no name for, by id (PengVIn's catalogue for game build 1.0.2.1). Seen working in the PengVIn
@@ -144,10 +144,10 @@ local s = {auto = 0, kind = 0, helped = 0, peak = 0, summary_at = 0, slow_at = 0
   belt = {}, sturdy = {}, tyres = {}}
 local ask, paused, was_paused, last, said
 
-local page = vh.page("Better Driving")
-page:action("Steadying on or off", function() paused = not paused end)
-page:action("Autodrive: cruise", function() ask = 1 end)
-page:action("Autodrive: to the waypoint", function() ask = 2 end)
+local page = vh.page("Улучшенное вождение")
+page:action("Стабилизация вкл/выкл", function() paused = not paused end)
+page:action("Автопилот: круиз", function() ask = 1 end)
+page:action("Автопилот: к метке", function() ask = 2 end)
 
 local function drive(now, dt)
   local on = cfg.on ~= false
@@ -164,7 +164,7 @@ local function drive(now, dt)
   if fresh then
     if s.car and s.powered then try(nil, "VEHICLE::SET_VEHICLE_CHEAT_POWER_INCREASE", s.car, 1.0) end  -- its own engine back
     s.car, s.powered, s.at, s.kind = v, false, nil, v and kind_of(me, v) or 0
-    if v then vh.log(({[0] = "vehicle: not a car or motorbike; left to the game", "vehicle: a car", "vehicle: a motorbike"})[s.kind]) end
+    if v then vh.log(({[0] = "транспорт: не машина и не мотоцикл; оставлено игре", "транспорт: машина", "транспорт: мотоцикл"})[s.kind]) end
   end
   local slow = fresh or now >= s.slow_at
   if slow then
@@ -236,7 +236,7 @@ local function drive(now, dt)
   end
   if now >= s.summary_at then  -- once a minute of driving: what the steadying did, for the log
     s.summary_at = now + 60000
-    if s.helped > 0 then vh.log(string.format("steadied %d frames in the last minute, strongest push %.1f m/s2", s.helped, s.peak)) end
+    if s.helped > 0 then vh.log(string.format("стабилизировано %d кадров за последнюю минуту, сильнейший толчок %.1f м/с²", s.helped, s.peak)) end
     s.helped, s.peak = 0, 0
   end
   if slow then
@@ -255,10 +255,10 @@ vh.on_frame(function()
   local now = vh.ticks()
   local dt = last and (now - last) / 1000 or 0
   last = now
-  if not said then said = true vh.log("running 1.7.4 (Lua)") end
+  if not said then said = true vh.log("запущено 1.7.4 (Lua)") end
   if paused ~= was_paused then
     was_paused = paused
-    if paused ~= nil then vh.notify(paused and "Steadying off: the game's own handling" or "Steadying on") end
+    if paused ~= nil then vh.notify(paused and "Стабилизация выключена: штатное управление" or "Стабилизация включена") end
   end
   drive(now, dt)
 end)
