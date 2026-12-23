@@ -1,0 +1,9 @@
+{
+  "name": "reaListic Diving",
+  "author": "ThatDamn",
+  "version": "1.0.0",
+  "year": 2026,
+  "publication": "https://gta6-mods.fr/",
+  "entrypoint": "scripts/realistic_diving.luau",
+  "runtime_reference": "VISE 0.6.2"
+}
