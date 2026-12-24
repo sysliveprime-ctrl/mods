@@ -1,0 +1,76 @@
+-- Плитка The Contractor на домашнем экране телефона (мост игрового UI VISE 0.5.0): картинка цикады
+-- среди стандартных приложений телефона; выбор открывает приложение как RB. Без моста (старый VISE)
+-- плитки нет и RB всё равно работает. Перезагрузка находит картинку уже в игре. new() даёт свежую
+-- плитку при каждой загрузке основного скрипта.
+local M = {}
+
+local Tile = {}
+Tile.__index = Tile
+
+function M.new()
+	return setmetatable({ id = nil, key = nil, wait = 4, said = false }, Tile)
+end
+
+-- Несколько раз в секунду: ставит плитку, когда UI телефона готов; `open()` когда её выбрали.
+function Tile:step(dt, cfg, log, open)
+	local g = vise.gameui
+	if not cfg.tile or type(g) ~= "table" or type(g.phone) ~= "table" or type(g.phone.app_add) ~= "function" then
+		return
+	end
+	if self.id ~= nil then
+		if type(g.phone.app_poll) == "function" then
+			local ok, opened = pcall(g.phone.app_poll, self.id)
+			if ok and opened == self.id then
+				log("opened from its tile")
+				open()
+			end
+		end
+		return
+	end
+	self.wait -= dt
+	if self.wait > 0 then
+		return
+	end
+	self.wait = 20
+	local up, on = pcall(g.available)
+	if not (up and on == true) then
+		if not self.said then
+			self.said = true
+			local _, why = pcall(g.status)
+			log("no phone tile yet: " .. tostring(why))
+		end
+		return
+	end
+	if self.key == nil then
+		local ok, key, why = pcall(g.picture_load, cfg.tile_icon, "contractor_icon")
+		if ok and (type(key) == "string" or type(key) == "number") then
+			self.key = tostring(key)
+		elseif ok and type(why) == "string" and string.find(why, "already named", 1, true)
+			and type(vise.mm3_64) == "function" then
+			self.key = vise.mm3_64("contractor_icon")
+		else
+			log("phone tile: the picture did not load: " .. tostring(ok and why or key))
+			return
+		end
+	end
+	local ok, id, why = pcall(g.phone.app_add, "contractor", "Contractor", self.key)
+	if ok and type(id) == "number" then
+		self.id = id
+		local _, status = pcall(g.status)
+		log("phone tile " .. tostring(id) .. " added (" .. tostring(why or "live") .. "); taps reported: "
+			.. tostring(type(status) == "string" and string.find(status, "phone_app_events=ready", 1, true) ~= nil))
+	else
+		log("phone tile refused: " .. tostring(ok and why or id))
+	end
+end
+
+-- Скрипт выгружается: плитка уходит (при следующей загрузке поставит свою).
+function Tile:remove()
+	local g = vise.gameui
+	if self.id ~= nil and type(g) == "table" and type(g.phone) == "table" then
+		pcall(g.phone.app_remove, self.id)
+	end
+	self.id = nil
+end
+
+return M
