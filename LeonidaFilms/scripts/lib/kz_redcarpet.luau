@@ -21,8 +21,8 @@ for i = 0, 3 do for _, s in { -1, 1 } do local x, y = at(2.0 + i * 1.95, s * 1.5
 for _, s in { -1, 1 } do local x, y = at(1.4, s * 3.0) table.insert(THINGS, { m = SOFTBOX, x = x, y = y, z = 0, h = AWAY }) end
 local PRESS = { "0x07F4C803D9744B83", "0xE8F40118498AED8F", "0x6F3265BA09A9FF12", "0x07F4C803D9744B83", "0x7085FB0DE41CA88A", "0x083CF77D618D74F4" } -- photographers, and people from the papers
 local STAND, KNEEL = vise.joaat("stand_camera_takephoto"), vise.joaat("kneel_photograph")
-local SHOUT = { "Over here! Over here!", "Who are you wearing?", "Look left! Your other left!", "One smile! Just one!", "Are you two together?", "Is it true about the yacht?", "Say something about the rival!", "Turn around! Slowly!",
-    "Do you think you'll win?", "Beautiful! Don't move!", "My editor loves you!", "This way, superstar!" }
+local SHOUT = { "Здесь! Здесь!", "А кто у тебя на себе?", "Смотри налево! Не тот!", "Одна улыбка! Только одна!", "Вы вместе?", "Правда про яхту?", "Скажи что-нибудь про соперника!", "Обернись! Медленно!",
+    "Думаешь, выиграешь?", "Восхитительно! Не двигайся!", "Мой монтажёр тебя обожает!", "Сюда, суперзвезда!" }
 
 -- ctx: call, H, ND, log, hold, name (who arrives), guest (somebody who walks with you: model, outfit, name), closet
 function M.new(ctx: any, done: () -> ()): any
@@ -79,7 +79,7 @@ function M.new(ctx: any, done: () -> ()): any
     local function come(model: string, out: number, side: number, h: number, got: (string) -> ())
         local x, y = at(out, side)
         cast:spawn_async({ model = model, x = x, y = y, z = GROUND + 1, heading = h, snap_ground = false, mission_entity = true, block_non_temp_events = true, behavior = "none", tag = "carpet", timeout_ms = 9000 }, function(p: string?, err: string?)
-            if p == nil then ctx.log("red carpet: somebody couldn't come: " .. tostring(err)) return end
+            if p == nil then ctx.log("красная дорожка: кто-то не смог прийти: " .. tostring(err)) return end
             if over then pcall(cast.delete, cast, p) return end
             call("PED::SET_BLOCKING_OF_NON_TEMPORARY_EVENTS", "h,b->", p, true)
             call("ENTITY::SET_ENTITY_INVINCIBLE", "h,b->", p, true)
@@ -224,7 +224,7 @@ function M.new(ctx: any, done: () -> ()): any
             if (ready() and t > 4) or t > 16 then
                 local n = 0
                 for _, o in objs do if o.h_ ~= nil then n += 1 end end
-                ctx.log(string.format("red carpet: %d photographers, %d of %d things", #press, n, #objs))
+                ctx.log(string.format("красная дорожка: %d фотографов, %d из %d предметов", #press, n, #objs))
                 ctx.hold(me, false)
                 walk(me, 5.3, 0, 1)
                 if guest ~= nil then walk(guest, 5.3, 0.8, 1) end
@@ -291,7 +291,7 @@ function M.new(ctx: any, done: () -> ()): any
                 local q = Art.PICS["emblem.png"]
                 Draw.image(pic, S.ox + 516 * U, 130 * U, 424 * U, 232 * U, { 255, 255, 255, 1 }, { q[1] / 2048, q[2] / 1024, (q[1] + q[3]) / 2048, (q[2] + q[4]) / 1024 })
                 letters(pic, "THE RED CARPET", 728, 350, 150, { 247, 204, 112 }, 1)
-                letters(pic, "Your car is pulling up" .. string.rep(".", math.floor(t * 2) % 4), 728, 540, 34, { 204, 184, 214 }, 1)
+                letters(pic, "Твоя машина подъезжает" .. string.rep(".", math.floor(t * 2) % 4), 728, 540, 34, { 204, 184, 214 }, 1)
             end
             if step ~= "load" and dark < 0.5 then
                 Draw.rect(S.ox + 1306 * U, 84 * U, 126 * U, 36 * U, { 18, 8, 31, 0.85 })

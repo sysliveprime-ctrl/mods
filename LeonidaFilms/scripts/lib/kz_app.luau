@@ -274,13 +274,13 @@ local function render(dt: number)
     local e, now = handset(), clock()
     if e == nil then
         rt.gone = rt.gone or now
-        if now - rt.gone > 1.5 then close("no phone in hand") end
+        if now - rt.gone > 1.5 then close("телефона нет в руках") end
         return
     end
     rt.gone = nil
     if rt.id == nil then
         local id = try("GRAPHICS::_ALLOCATE_RENDER_TARGET", "i32,i32,i32,b->i32", RT_W, RT_H, 28, false)
-        if type(id) ~= "number" or id <= 0 then close("no surface for the phone's screen") return end
+        if type(id) ~= "number" or id <= 0 then close("нет поверхности для экрана телефона") return end
         rt.id = id
     end
     if rt.entity ~= e then rt.entity, rt.original = e, nil end -- the game made a new handset
@@ -292,7 +292,7 @@ local function render(dt: number)
         end
     end
     D.begin_frame(dt)
-    if D.backend() ~= "game" then D.end_frame() close("the game's drawing isn't available") return end
+    if D.backend() ~= "game" then D.end_frame() close("отрисовка игры недоступна") return end
     local ow, oh = D.width(), D.height()
     D.set_screen(RT_W, RT_H)
     try("HUD::SET_TEXT_RENDER_ID", "i32->", rt.id)
@@ -511,7 +511,7 @@ function App.is_open(): boolean return open end
 local after: (() -> ())? = nil
 function App.leave(f: () -> ())
     after = f
-    close("another app")
+    close("другое приложение")
 end
 -- go to the icon in this slot of the phone's home screen (n: how many VISE sees) and open it
 function App.visit(slot: number, n: number, on_fail: (() -> ())?)
@@ -534,7 +534,7 @@ function App.open(now: boolean?)
     if not direct and home_slot == nil then steer_ok = false end
     if steer_ok and cursor() ~= home_slot then lost, seen_away = true, true end -- opened from elsewhere: the cursor goes to our icon first
     if rt.id ~= nil then rt.leave_at, rt.free_at, rt.told = nil, nil, nil end
-    log(string.format("opened; buttons %s (pad %s, %s), our tile is in slot %s", if direct then "direct" elseif steer_ok then "shared" else "L1 / R1 only",
+    log(string.format("открыто; кнопки %s (гусь %s, %s), наша плитка в слоте %s", if direct then "direct" elseif steer_ok then "shared" else "только L1 / R1",
         tostring(input("pad_type")), tostring(input("pad_backend")), tostring(home_slot)))
 end
 -- In a vehicle the game greys out every added app and its select button does nothing: then we listen for the press ourselves.
@@ -588,7 +588,7 @@ function App.tick(dt: number)
         return
     end
     local okp, up = pcall(phone.is_open)
-    if not (okp and up == true) then trip = nil close("phone put away") return end
+    if not (okp and up == true) then trip = nil close("телефон убран") return end
     if trip ~= nil then
         for _, h in EXTRA do off(h) end
         for _, h in MENU do off(h) end
@@ -596,10 +596,10 @@ function App.tick(dt: number)
         if trip.done or trip.failed then
             local t = trip
             trip = nil
-            log(string.format("the phone's own icon %d %s", t.slot, if t.failed then "not reached" else "reached"))
+            log(string.format("собственная иконка телефона %d %s", t.slot, if t.failed then "не достигнуто" else "reached"))
             if t.failed then if t.on_fail ~= nil then t.on_fail() end lost = true else
                 accept = { wait = 0.12, until_ = 0 }
-                close("another app")
+                close("другое приложение")
             end
         end
         if open then render(dt) end

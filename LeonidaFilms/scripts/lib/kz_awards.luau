@@ -6,8 +6,8 @@ local M = {}
 
 M.WINDOW = 3 -- days of the game's clock the theatre waits for you
 M.CATS = {
-    { id = "crowd", name = "Audience Choice" }, { id = "studio", name = "Studio of the Season" }, { id = "pair", name = "Best On-Screen Pair" },
-    { id = "man", name = "Лучший актёр" }, { id = "woman", name = "Лучшая актриса" }, { id = "film", name = "Film of the Season" }, -- the big one last
+    { id = "crowd", name = "Выбор зрителей" }, { id = "studio", name = "Студия сезона" }, { id = "pair", name = "Лучшая экранная парочка" },
+    { id = "man", name = "Лучший актёр" }, { id = "woman", name = "Лучшая актриса" }, { id = "film", name = "Фильм сезона" }, -- the big one last
 }
 local FIRST = { "Midnight", "Velvet", "Neon", "Golden", "Salt", "Paradise", "Slow", "Crimson", "Electric", "Last", "Paper", "Summer", "Silver", "Hidden", "Coral", "Lucky" }
 local SECOND = { "Tides", "Hours", "Motel", "Promise", "Avenue", "Heat", "Letters", "Skyline", "Harbor", "Secrets", "Mirage", "Weekend", "Storm", "Palms", "Signal", "Hearts" }

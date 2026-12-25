@@ -43,7 +43,7 @@ function Dock.new(o: any): any
                 -- VISE holds only 16 pictures of all mods together: the icon's goes back
                 if key ~= nil and G ~= nil then pcall(G.picture_release, key) key = nil end
                 o.app.set_tile(nil)
-                vise.log(o.log .. "lives in KZIOX OS now")
+                vise.log(o.log .. "теперь живёт в KZIOX OS")
             end
             return
         end
@@ -60,10 +60,10 @@ function Dock.new(o: any): any
         if ok and type(id) == "number" then
             tile = id
             o.app.set_tile(id)
-            vise.log(o.log .. "phone app ready")
+            vise.log(o.log .. "приложение телефона готово")
         else
             local why = tostring(if ok then err else id)
-            if why ~= said then said = why vise.log(o.log .. "no phone app yet: " .. why) end
+            if why ~= said then said = why vise.log(o.log .. "приложения телефона ещё нет: " .. why) end
             if o.failed ~= nil then o.failed(why) end
         end
     end

@@ -167,7 +167,7 @@ local function mood(si: number): string
     return if v >= 4 then "Любит тебя" elseif v >= 2 then "Недурно к тебе" elseif v >= 0 then "Neutral" elseif v >= -1 then "Annoyed" else "Angry"
 end
 
-local TITLES = { { 0, "Unknown" }, { 10, "Newcomer" }, { 30, "Rising star" }, { 55, "Headliner" }, { 80, "Superstar" } }
+local TITLES = { { 0, "Unknown" }, { 10, "Newcomer" }, { 30, "Восходящая звезда" }, { 55, "Headliner" }, { 80, "Superstar" } }
 local function fame_title(): string
     local t = "Unknown"
     for _, v in TITLES do if fame >= v[1] then t = v[2] end end
@@ -185,11 +185,11 @@ local STUDIOS: { Studio } = {
     { name = "Neon Keys Media", min_fame = 0, base = 1200, set = { place = "Steamy Studios", x = -1247.7, y = 1.05, z = 2.62, lx = -1248.9, ly = 1.0, lz = 2.62 } },
     { name = "Sunset Strip Studios", min_fame = 10, base = 2000, set = { place = "Jet Set Photography", x = -1675.4, y = 255.6, z = 3.57, lx = -1674.2, ly = 256.6, lz = 3.57 } },
     { name = "Velvet Palm Pictures", min_fame = 30, base = 3500, set = { place = "Мотель «Velvet Palm»", x = -1136.2, y = -965.8, z = 5.31, lx = -1134.6, ly = -965.8, lz = 5.31 } },
-    { name = "Starlight Features", min_fame = 55, base = 6000, set = { place = "Cecilia's Mansion", x = -1418.9, y = 3362.4, z = 33.72, lx = -1418.9, ly = 3363.9, lz = 33.72 } },
-    { name = "Golden Coast Premium", min_fame = 80, base = 10000, set = { place = "Pegassi Penthouse", x = -14.7, y = -921.9, z = 184.37, lx = -13.1, ly = -921.9, lz = 184.37 } },
+    { name = "Starlight Features", min_fame = 55, base = 6000, set = { place = "Особняк Сесилии", x = -1418.9, y = 3362.4, z = 33.72, lx = -1418.9, ly = 3363.9, lz = 33.72 } },
+    { name = "Golden Coast Premium", min_fame = 80, base = 10000, set = { place = "Пентхаус Pegassi", x = -14.7, y = -921.9, z = 184.37, lx = -13.1, ly = -921.9, lz = 184.37 } },
 }
-local SHOOTS = { "romance scene", "beach house feature", "hotel suite shoot", "late-night special",
-    "pool party feature", "behind-the-scenes special" }
+local SHOOTS = { "романтическая сцена", "съёмка в доме на пляже", "съёмка в люксе отеля", "ночной спецвыпуск",
+    "вечеринка у бассейна", "закулисный спецвыпуск" }
 type Star = { name: string, model: string, woman: boolean, outfit: number?, cover: number? } -- outfit: one of the model's own
 local COSTARS: { Star } = { -- a booking remembers its star by number: add new ones at the end
     { name = "Valentina Ray", model = "0xFBC6586561543E14", woman = true, outfit = 0xBF7DBCEA, cover = 12 },
@@ -230,7 +230,7 @@ function AW.change_bond(i: number, by: number)
 end
 function AW.feeling(i: number): string
     local b = AW.bond[i] or 0
-    return if b <= -2 then "Angry with you" elseif b < 0 then "Cool" elseif b == 0 then "Новенький(ая) для тебя" elseif b < 3 then "Friendly" elseif b < 5 then "Отличная парочка" else "Inseparable"
+    return if b <= -2 then "Злится на тебя" elseif b < 0 then "Cool" elseif b == 0 then "Новенький(ая) для тебя" elseif b < 3 then "Friendly" elseif b < 5 then "Отличная парочка" else "Inseparable"
 end
 -- Jason films with women, Lucia with men. Anyone else (a mission character, or not loaded yet) changes nothing.
 local as_lucia = vise.storage.get("as_lucia") == true
@@ -331,7 +331,7 @@ local function pad_on(): boolean
     return ok and kbm == false
 end
 
--- Under VODKA the game says "pad in use" even on keyboard, so name both.
+-- Under VODKA the game says "гусь занят" even on keyboard, so name both.
 -- Is VISF ready, and which keys does it listen to? kz-visf-bridge.asi looks and says it every few seconds ("visf:setup").
 local SU: any = { got = nil, key = { quick_start = "F8", pad_quick_start = "L1 + крестовина вверх" } }
 vise.events.on("visf:setup", function(p: any)
@@ -345,8 +345,8 @@ function SU.named(k: string): string?
 end
 function SU.start_keys(): string
     local k, p = SU.named("quick_start"), SU.named("pad_quick_start")
-    if k ~= nil and p ~= nil then return k .. " on keyboard, " .. p .. " on controller" end
-    return k or p or "no key is set, see Keys in the app"
+    if k ~= nil and p ~= nil then return k .. " на клавиатуре, " .. p .. " на геймпаде" end
+    return k or p or "клавиша не назначена, см. «Клавиши» в приложении"
 end
 
 -- ---------------------------------------------------------------------------
@@ -460,7 +460,7 @@ end
 
 -- Peds come from VISE's npc_director: it streams the model in (STREAMING::REQUEST_MODEL) before
 -- VISE::_CREATE_PED and hands back the ped. v0.1-0.3 skipped the model request, so nobody appeared
--- ("the co-star never showed"). Rent's gangs use the same director on 1.0.2.1.
+-- ("партнёр так и не явился"). Rent's gangs use the same director on 1.0.2.1.
 local okND, NpcDirector = pcall(require, "npc_director")
 local cast: any = nil
 if okND then
@@ -510,7 +510,7 @@ local function save_look(p: string)
     if okc and copied == true then okl, loads = call("VISE::_LOAD_OUTFIT_COLLECTION", "u32->b", c) end
     if not (okl and loads == true) then
         call("MISC::_RELEASE_OUTFIT_COLLECTION", "u32->", c)
-        log("the co-star's look couldn't be saved")
+        log("не удалось сохранить внешний вид партнёра")
         return
     end
     look = { ped = p, coll = c, due = nil, tries = 0, given = 0 }
@@ -527,7 +527,7 @@ local function dress(p: string, star: Star)
             table.insert(held, { ped = p, req = req })
             return
         end
-        log("the usual outfit isn't available: wearing something else")
+        log("обычный наряд недоступен: надето что-то другое")
     end
     save_look(p)
 end
@@ -566,12 +566,12 @@ local function tick_look(dt: number, busy: boolean)
         if okh and ready == true then
             call("INVENTORY::_APPLY_INVENTORY_ITEM_TO_PED", "h,h,b->b", l.ped, req, false)
             l.given += 1
-            log("the co-star has her own look back")
+            log("партнёр снова в своём обычном виде")
             l.due = nil
             return
         end
     end
-    if l.tries > 20 then l.due = nil log("the co-star's look didn't load") end
+    if l.tries > 20 then l.due = nil log("не удалось загрузить внешний вид партнёра") end
 end
 
 local function let_go(p: string?)
@@ -618,7 +618,7 @@ vise.events.on("visf:scene", function(p: any)
         return
     end
     bridge_seen = true
-    if scene_active ~= (p.active == true) then log("VISF scene " .. (if p.active == true then "started" else "ended")) end
+    if scene_active ~= (p.active == true) then log("сцена VISF " .. (if p.active == true then "started" else "ended")) end
     if scene_active and p.active ~= true and look ~= nil then look.due, look.tries = 1.8, 0 end -- after VISF's own try (0.3 s)
     scene_active = p.active == true
     if type(p.serial) == "number" then
@@ -635,13 +635,13 @@ local function end_job(why: string)
     end
     local j = job :: Job
     if why ~= "unload" then vise.storage.set("booking", "") end
-    if why == "cancelled" or why == "walked off" then
+    if why == "cancelled" or why == "ушёл(ла)" then
         change_rep(j.offer.si, -1)
         cool[j.offer.si] = played + 1200
         if deal ~= nil and deal.si == j.offer.si then
             change_rep(j.offer.si, -1)
             deal = nil
-            why ..= ", contract lost"
+            why ..= ", контракт сорван"
         end
         AW.change_bond(j.offer.ci, -2)
         for i = #offers, 1, -1 do if offers[i].si == j.offer.si then table.remove(offers, i) end end
@@ -656,7 +656,7 @@ local function end_job(why: string)
     end
     let_go(j.costar)
     let_go(j.director)
-    log("job ended: " .. why)
+    log("работа окончена: " .. why)
     job = nil
 end
 
@@ -666,7 +666,7 @@ for _, f in load_list("studio_rooms") do
     local n = {}
     for i = 1, 7 do n[i] = tonumber(f[i]) end
     if #f == 7 and #n == 7 and STUDIOS[n[1]] ~= nil then
-        own[n[1]] = { place = "Your own room", x = n[2], y = n[3], z = n[4], lx = n[5], ly = n[6], lz = n[7] }
+        own[n[1]] = { place = "Твоя собственная комната", x = n[2], y = n[3], z = n[4], lx = n[5], ly = n[6], lz = n[7] }
     end
 end
 local function save_own()
@@ -695,21 +695,21 @@ local function on_foot(ped: string): boolean
 end
 local function save_room(si: number): string -- what to tell the player
     local me = H.player_ped()
-    if me == nil then return "Not now" end
+    if me == nil then return "Не сейчас" end
     if not on_foot(me) then return "Сначала выйди из машины" end
     local ok, x, y, z = H.entity_coords(me)
     local id = interior_of(me)
     log(string.format("save room: interior %d at %.1f %.1f %.1f", id, x or 0, y or 0, z or 0))
-    if not ok then return "Not now" end
-    if id == 0 then return "Go inside a building first" end
+    if not ok then return "Не сейчас" end
+    if id == 0 then return "Сначала зайди в здание" end
     local okf, fx, fy = call("ENTITY::GET_ENTITY_FORWARD_VECTOR", "h->v3", me)
-    if not (okf and type(fx) == "number" and type(fy) == "number") then return "Not now" end
+    if not (okf and type(fx) == "number" and type(fy) == "number") then return "Не сейчас" end
     local cx, cy = x + fx * 1.6, y + fy * 1.6
     local mine, theirs = ground_under(x, y, z + 0.4), ground_under(cx, cy, z + 0.4)
     if mine == nil or theirs == nil or math.abs(mine - theirs) > 0.3 then return "Встань на открытом ровном месте" end
-    own[si] = { place = "Your own room", x = cx, y = cy, z = z + (theirs - mine), lx = x, ly = y, lz = z }
+    own[si] = { place = "Твоя собственная комната", x = cx, y = cy, z = z + (theirs - mine), lx = x, ly = y, lz = z }
     save_own()
-    return STUDIOS[si].name .. " films here now"
+    return STUDIOS[si].name .. " съёмок здесь сейчас"
 end
 
 -- Going to a room: you are held in place until its floor is there, and brought back if it doesn't load.
@@ -748,7 +748,7 @@ local guest = false
 local function set_guest(on: boolean)
     local me = H.player_ped()
     if me == nil then return end
-    if on ~= guest then log(if on then "you're expected here: people and police leave you alone" else "back to normal: people and police react to you again") end
+    if on ~= guest then log(if on then "вас здесь ждут: люди и полиция вас не трогают" else "всё как обычно: люди и полиция снова реагируют на вас") end
     guest = on
     call("PLAYER::SET_EVERYONE_IGNORE_PLAYER", "h,b->", me, on)
     call("PLAYER::SET_POLICE_IGNORE_PLAYER", "h,b->", me, on)
@@ -805,12 +805,12 @@ do
         if not call("PED::GET_PED_NEARBY_PEDS", "h,buf,i32->", me, cell, -1) or ptr(cell, 0) < 0x10000 then return end
         local head = read(ptr(cell, 0), 8)
         local base = if head ~= nil then ptr(head, 0) - LIST_TYPE else 0
-        if base < 0x10000 or base % 0x1000 ~= 0 then log("doors: the game's list wasn't found") return end
+        if base < 0x10000 or base % 0x1000 ~= 0 then log("двери: список игры не найден") return end
         local m, h, p = read(base, 2), read(base + 0x7C22880, 16), read(base + 0xABBE2E8, 8)
-        if m == nil or h == nil or p == nil or r16(m, 0) ~= 0x5A4D then log("doors: the game's list wasn't found") return end
+        if m == nil or h == nil or p == nil or r16(m, 0) ~= 0x5A4D then log("двери: список игры не найден") return end
         local q = read(ptr(p, 0), 16)
         local groups, count = r32(h, 0), r32(h, 4)
-        if q == nil or groups < 16 or groups > 1024 or bit32.band(groups, groups - 1) ~= 0 or count == 0 or count > groups * 16 then log("doors: the game's list looks different") return end
+        if q == nil or groups < 16 or groups > 1024 or bit32.band(groups, groups - 1) ~= 0 or count == 0 or count > groups * 16 then log("двери: список игры выглядит иначе") return end
         scan = { at = ptr(h, 8), groups = groups, g = 0, recs = {}, k = 0, items = ptr(q, 0), size = r32(q, 8), cap = r32(q, 12), found = {} }
         if scan.size < 0x80 or scan.size > 0x400 then scan = nil end
     end
@@ -876,7 +876,7 @@ do
         if d.tries > 0 and not d.told then
             d.told = true
             unlocked += 1
-            if unlocked <= 12 then log(string.format("%s door unlocked, %.0f m away", if d.home then "studio" else "nearby", away)) end
+            if unlocked <= 12 then log(string.format("%s дверь открыта, %.0f м", if d.home then "studio" else "nearby", away)) end
         end
         if working and d.home and not scene_active and close and not d.done and t - d.swung > (if d.goes > 0 then 4 else 12) then
             local okr, open = call("OBJECT::_GET_DOOR_OPEN_RATIO", "u64->f32", d.id)
@@ -888,12 +888,12 @@ do
                     local side = if open < -0.02 then -1 else 1
                     if d.goes % 2 == 0 then side = -side end
                     call("OBJECT::_SET_DOOR_OPEN_RATIO", "u64,f32,b,i32->", d.id, side, false, 2)
-                    log(string.format("studio door told to open, side %d (%.0f m away, was %.2f)", side, away, open))
+                    log(string.format("двери студии велели открыться, сторона %d (%.0f м, было %.2f)", side, away, open))
                 end
             elseif okr and type(open) == "number" and d.goes > 0 then
                 d.goes, d.done = 0, true -- opened once per visit, or it would flap while you stand there
                 d.swung = t
-                log(string.format("studio door is open (%.2f)", open))
+                log(string.format("дверь студии открыта (%.2f)", open))
             end
         end
     end
@@ -913,7 +913,7 @@ do
                 local dx, dy, dz = tonumber(f[2]), tonumber(f[3]), tonumber(f[4])
                 if dx ~= nil and dy ~= nil and dz ~= nil and #f[1] == 18 then add(f[1], dx, dy, dz, q) end
             end
-            if #doors > 0 then log(string.format("doors: %d known here", #doors)) end
+            if #doors > 0 then log(string.format("двери: здесь известно %d", #doors)) end
         end
         if #doors == 0 and scan == nil and not scans[key] and not scene_active and (vise :: any).memory ~= nil then
             scans[key] = true
@@ -933,7 +933,7 @@ do
                 if home > 0 then save_list(key, list) end
                 log(string.format("doors: %d of the studio and %d around it, remembered", home, #doors - home))
             else
-                log("doors: none found here")
+                log("двери: здесь ничего не найдено")
             end
             return
         end
@@ -958,7 +958,7 @@ local function ring_of(star: Star): number?
         return GameUI.map.style("films_star" .. c, if sprite ~= nil then { sprite = sprite, size = 1.6 } else { sprite_color = 0xFF4FA3, size = 1.3 })
     end)
     if oks and type(st) == "number" then rings[c] = st return st end
-    log("no pink marker: " .. tostring(if oks then why2 else st))
+    log("нет розовой метки: " .. tostring(if oks then why2 else st))
     return nil
 end
 local function put_dot(j: Job, on_star: boolean)
@@ -971,14 +971,14 @@ local function put_dot(j: Job, on_star: boolean)
     local text = if on_star then name else name .. ", " .. j.offer.studio.name
     local ok, id, why = pcall(GameUI.map.blip, { x = x, y = y, z = z }, { text = text, style = if on_star then ring_of(j.offer.costar) else nil })
     if not (ok and type(id) == "number") then ok, id, why = pcall(GameUI.map.blip, { x = x, y = y, z = z }) end
-    if not (ok and type(id) == "number") then log("no dot on the map: " .. tostring(why or id)) return end
+    if not (ok and type(id) == "number") then log("нет точки на карте: " .. tostring(why or id)) return end
     if j.blip ~= nil and j.blip ~= id then
         if on_star then pcall(GameUI.map.destination.clear) end -- you have arrived
         pcall(GameUI.remove_blip, j.blip)
     end
     j.blip = id
     ;(j :: any).dot = on_star
-    if on_star then log(name .. " is on your map, in the pink ring") else pcall(GameUI.map.destination.set_blip, id) end
+    if on_star then log(name .. " на твоей карте, в розовом кольце") else pcall(GameUI.map.destination.set_blip, id) end
 end
 local dot_t = 0.0
 local function move_dot(j: Job, dt: number)
@@ -1004,7 +1004,7 @@ local function mind_costar(j: Job, dt: number)
     if off > 6 or math.abs(pz - j.z) > 3 then
         H.teleport_entity(p, j.x, j.y, j.z)
         keep(p)
-        log(string.format("the co-star strayed %.0f m: back on the mark", off))
+        log(string.format("партнёр отвлёкся на %.0f м: возвращён на место", off))
         px, py = j.x, j.y
     elseif x.after or moved then
         keep(p)
@@ -1045,7 +1045,7 @@ local function tick_warp(dt: number)
         local g = ground_under(warp.x, warp.y, warp.z + 0.4)
         if g ~= nil and math.abs(g - (warp.z - 1)) < 0.7 and (warp.out or interior_of(me) ~= 0) then
             hold(me, false)
-            log(string.format("%s через %.1f с", if warp.out then "снаружи" else "in the studio", warp.t))
+            log(string.format("%s через %.1f с", if warp.out then "снаружи" else "в студии", warp.t))
             warp = nil
             return
         end
@@ -1059,8 +1059,8 @@ local function tick_warp(dt: number)
         H.teleport_entity(me, b[1], b[2], b[3])
         set_outside(nil)
         door_rest = 60
-        log("the studio didn't load: brought back")
-        notify("The studio isn't open right now. Try again in a minute, or cancel in the app.", 6)
+        log("студия не загрузилась: возвращён назад")
+        notify("Студия сейчас не открыта. Попробуй через минуту или отмени в приложении.", 6)
     end
 end
 
@@ -1078,7 +1078,7 @@ local function book(o: Offer, x: number, y: number, z: number, exact: boolean, l
 end
 local function accept(o: Offer): boolean
     if job ~= nil then
-        notify("You already have a shoot booked. Open the app to cancel it first.", 5)
+        notify("У тебя уже забронирована съёмка. Открой приложение и сначала отмени её.", 5)
         return false
     end
     local q = set_of(o.si)
@@ -1089,7 +1089,7 @@ local function accept(o: Offer): boolean
     if at ~= nil then table.remove(offers, at) end
     fill_offers()
     offer_i = 1
-    notify(string.format("Booked: %s, %s with %s, %s. The studio is on your map: %s.", o.studio.name, o.shoot, o.costar.name, money(o.pay), q.place), 7)
+    notify(string.format("Забронировано: %s, %s с %s, %s. Студия на твоей карте: %s.", o.studio.name, o.shoot, o.costar.name, money(o.pay), q.place), 7)
     return true
 end
 local function restore_booking() -- the shoot you had booked when the game closed
@@ -1120,7 +1120,7 @@ local function tick_who(dt: number)
     if lucia == as_lucia then return end
     as_lucia = lucia
     vise.storage.set("as_lucia", lucia)
-    log("playing as " .. (if lucia then "Lucia: co-stars are men" else "Jason: co-stars are women"))
+    log("играешь за " .. (if lucia then "Лючия: партнёры — мужчины" else "Джейсон: партнёрши — женщины"))
     local function fix(o: Offer)
         if o.costar.woman == as_lucia then
             o.ci = pick_star()
@@ -1171,7 +1171,7 @@ local function wrap_up(j: Job)
         if deal.done >= 3 then
             local bonus = j.offer.studio.base * 2
             if cash(bonus) then earned += bonus end
-            extra = string.format(" Contract finished: %s bonus!", money(bonus))
+            extra = string.format(" Контракт завершён: бонус %s!", money(bonus))
             deal = nil
         end
     end
@@ -1181,14 +1181,14 @@ local function wrap_up(j: Job)
     if post_video_fwd ~= nil then
         (post_video_fwd :: (Job, number) -> ())(j, take)
     end
-    local rating = if take >= 1 and j.stages >= 4 then "\"That's a wrap - perfect!\""
-        elseif take >= 0.75 then "\"Good take, we can use that.\""
-        else "\"Short, but it'll do.\""
-    if extra_take then extra ..= " The extra 30 seconds paid 25% more." end
+    local rating = if take >= 1 and j.stages >= 4 then "\"Снято — идеально!\""
+        elseif take >= 0.75 then "\"Хороший дубль, годится.\""
+        else "\"Коротко, но сойдёт.\""
+    if extra_take then extra ..= " Дополнительные 30 секунд заплатили на 25% больше." end
     if AW.feeling(j.offer.ci) ~= was then extra ..= string.format(" %s: %s.", j.offer.costar.name, string.lower(AW.feeling(j.offer.ci))) end
     if x.film ~= nil then extra ..= " Твой фильм называется " .. x.film .. "." end
     notify(string.format("%s %s заплатили тебе %s%s. Слава +%d (%s).%s", rating, j.offer.studio.name, money(pay),
-        if paid then "" else " (payment failed - see log)", gain, fame_title(), extra), 8)
+        if paid then "" else " (выплата не прошла — см. лог)", gain, fame_title(), extra), 8)
 end
 
 local function tick_job(j: Job, dt: number)
@@ -1208,11 +1208,11 @@ local function tick_job(j: Job, dt: number)
             if (j :: any).door > (if math.abs((my_z or 0) - land[3]) > 5 then 1.5 else 15) then
                 (j :: any).door = 0
                 door_rest = 20
-                if warp_to(land, j.x, j.y) then notify("The crew lets you in.", 3) end
+                if warp_to(land, j.x, j.y) then notify("Съёмочная группа вас пропускает.", 3) end
             end
         elseif not (j :: any).park then
             (j :: any).park = true
-            notify("You're at the studio. Get out of the car and the crew lets you in.", 5)
+            notify("Ты у студии. Выйди из машины — и группа вас пропустит.", 5)
         end
     else
         (j :: any).door = 0
@@ -1226,7 +1226,7 @@ local function tick_job(j: Job, dt: number)
         end
         if near and (j :: any).twist == "late" and ((j :: any).late or 25) > 0 then
             local x = j :: any
-            if x.late == nil then x.late = 25 notify(string.format("Director: \"%s is stuck in traffic. Half a minute! I'll add 10%% for the wait.\"", j.offer.costar.name), 7) end
+            if x.late == nil then x.late = 25 notify(string.format("Режиссёр: \"%s застрял в пробке. Полминуты! Добавлю 10%% за ожидание.\"", j.offer.costar.name), 7) end
             x.late -= dt
             near = false
         end
@@ -1244,7 +1244,7 @@ local function tick_job(j: Job, dt: number)
                     mission_entity = true, block_non_temp_events = true, behavior = "none", tag = "films",
                     timeout_ms = 8000 }, function(ped: string?, err: string?)
                     if ped == nil then
-                        log(what .. " not spawned: " .. tostring(err))
+                        log(what .. " не появился(ась): " .. tostring(err))
                         return
                     end
                     if job ~= j then
@@ -1256,7 +1256,7 @@ local function tick_job(j: Job, dt: number)
             end
             log(string.format("труппа вызвана на площадку (%.0f м)", d))
             spawn(j.offer.costar.model, j.x, j.y, "co-star", function(p)
-                log("партнёр " .. j.offer.costar.name .. " is on set")
+                log("партнёр " .. j.offer.costar.name .. " на площадке")
                 j.costar = p
                 keep(p)
                 dress(p, j.offer.costar)
@@ -1265,7 +1265,7 @@ local function tick_job(j: Job, dt: number)
             -- so he must be out of that range when you stand next to your co-star
             if (j :: any).land == nil then -- in a room he directs over the phone: no space to keep him out of the way
             spawn(DIRECTOR_MODEL, j.x + 14.0, j.y + 1.0, "director", function(p)
-                log("director is on set")
+                log("режиссёр на площадке")
                 j.director = p
                 keep(p)
             end, true)
@@ -1278,19 +1278,19 @@ local function tick_job(j: Job, dt: number)
             log("площадка готова")
             put_dot(j, true)
         elseif j.timer > 20 then
-            notify("The shoot fell through - the co-star never showed. No harm done.", 5)
-            end_job("spawn failed")
+            notify("Съёмка сорвалась — партнёр так и не явился. Ничего страшного.", 5)
+            end_job("появление не удалось")
         end
     elseif j.phase == "ready" then
         if not alive(j.costar) then
             local x = j :: any -- taken away by the game: called back, the job goes on
             x.lost = (x.lost or 0) + 1
             if x.lost > 3 then
-                notify("Your co-star can't make it. The shoot is off, no harm done.", 5)
-                end_job("co-star gone")
+                notify("Партнёр не смог прийти. Съёмка отменяется, без потерь.", 5)
+                end_job("партнёр пропал(а)")
                 return
             end
-            log("the co-star is gone: calling again")
+            log("партнёр пропал(а): звоним снова")
             let_go(j.director)
             j.costar, j.director, j.phase, j.timer = nil, nil, "travel", 0
             x.told = nil
@@ -1305,27 +1305,27 @@ local function tick_job(j: Job, dt: number)
         if d < 15 and not (j :: any).told then
             (j :: any).told = true
             if not bridge_seen or SU.problem() ~= nil then
-                log("VISF isn't running, or kz-visf-bridge.asi is missing")
+                log("VISF не запущен или отсутствует kz-visf-bridge.asi")
                 local bad = SU.problem()
-                notify("VISF isn't ready" .. (if bad ~= nil then ": " .. bad.short else "") .. ". Open Leonida Films > Shoot > Setup check.", 10)
+                notify("VISF не готов" .. (if bad ~= nil then ": " .. bad.short else "") .. ". Открой Leonida Films > Съёмка > Проверка готовности.", 10)
             end
-            notify(string.format("Director: \"Places! Meet %s. Stand right next to them, then start the scene (%s).\"",
+            notify(string.format("Режиссёр: \"Места! Встреть %s. Встань прямо рядом, потом начни сцену (%s).\"",
                 j.offer.costar.name, SU.start_keys()), 9)
             if (j :: any).twist == "boss" then (j :: any).boss = 10 end
         end
         if (j :: any).boss ~= nil then
             (j :: any).boss -= dt
-            if (j :: any).boss <= 0 then (j :: any).boss = nil notify("Director: \"The producer is watching today. Variety pays double!\"", 6) end
+            if (j :: any).boss <= 0 then (j :: any).boss = nil notify("Режиссёр: \"Продюсер сегодня смотрит. Разнообразие платится вдвойне!\"", 6) end
         end
         if scene_active and last_serial ~= j.scene_serial and d < 20 then
             j.scene_serial = last_serial
             j.phase, j.timer = "filming", 0
             j.scene_time, j.stages = 0, 0
             ;(j :: any).base, (j :: any).wait, (j :: any).said = 0, nil, 0
-            notify(string.format("Director: \"...and ACTION! I need %s of this.\"", mmss(j.offer.len)), 5)
+            notify(string.format("Режиссёр: \"...и МОЦО! Мне нужно %s этого.\"", mmss(j.offer.len)), 5)
         end
         if d > 400 then -- not a take yet: the crew waits, the booking stays
-            log("you left before the first take: the booking stays")
+            log("ты ушёл(ла) до первого дубля: бронь остаётся")
             let_go(j.director)
             if cast ~= nil and j.costar ~= nil then pcall(cast.delete, cast, j.costar) end
             j.costar, j.director, j.phase, j.timer = nil, nil, "travel", 0
@@ -1337,19 +1337,19 @@ local function tick_job(j: Job, dt: number)
             local x = j :: any
             if x.wait ~= nil then -- going on after a stop
                 x.wait, x.base = nil, j.stages
-                notify("Director: \"Good, keep rolling!\"", 3)
+                notify("Режиссёр: \"Хорошо, снимаем дальше!\"", 3)
             end
             local before = j.scene_time
             j.scene_time += dt
             j.stages = x.base + scene_stages
             local len = j.offer.len
             local function passed(t: number): boolean return before < t and j.scene_time >= t end
-            if passed(len) then notify(if x.twist == "more" then "Director: \"Got it! But I love this. 30 more seconds and I add 25%.\"" else "Director: \"Got it! Finish whenever you like.\"", 7)
-            elseif x.twist == "more" and passed(len + 30) then notify("Director: \"THAT's the one. Finish whenever you like.\"", 6)
-            elseif passed(len - 15) then notify("Director: \"15 more seconds...\"", 4)
-            elseif len >= 120 and passed(len / 2) then notify("Director: \"Halfway there, looking good.\"", 4) end
+            if passed(len) then notify(if x.twist == "more" then "Режиссёр: \"Понял! Но мне это нравится. Ещё 30 секунд — и добавлю 25%.\"" else "Режиссёр: \"Понял! Заканчивай, когда захочешь.\"", 7)
+            elseif x.twist == "more" and passed(len + 30) then notify("Режиссёр: \"ВОТ это — то самое. Заканчивай, когда захочешь.\"", 6)
+            elseif passed(len - 15) then notify("Режиссёр: \"Ещё 15 секунд...\"", 4)
+            elseif len >= 120 and passed(len / 2) then notify("Режиссёр: \"Половина пройдена, выглядишь отлично.\"", 4) end
         elseif j.scene_time >= j.offer.len or d > 60 or not alive(j.costar) then
-            notify("Director: \"CUT!\"", 2)
+            notify("Режиссёр: \"СТОП!\"", 2)
             wrap_up(j)
             j.phase, j.timer = "wrap", 0
         else -- stopped too early: 3 minutes to go on, 25 s if you walk away
@@ -1357,11 +1357,11 @@ local function tick_job(j: Job, dt: number)
             local x = j :: any
             if x.wait == nil then
                 x.wait = 180
-                notify(string.format("Director: \"Wait, I still need %s! Start again or we cut here.\"", mmss(j.offer.len - j.scene_time)), 7)
+                notify(string.format("Режиссёр: \"Подожди, мне ещё нужно %s! Начни заново или обрезаем здесь.\"", mmss(j.offer.len - j.scene_time)), 7)
             end
             x.wait -= if d > 15 then dt * 7 else dt
             if x.wait <= 0 then
-                notify("Director: \"CUT!\"", 2)
+                notify("Режиссёр: \"СТОП!\"", 2)
                 wrap_up(j)
                 j.phase, j.timer = "wrap", 0
             end
@@ -1516,10 +1516,10 @@ local function tick_videos(dt: number)
                 v.edit = 0
                 if auto_post then
                     release(v)
-                    notify("Afterdark: your new film is live. " .. v.title .. ".", 6)
+                    notify("Afterdark: твой новый фильм в эфире. " .. v.title .. ".", 6)
                 else
                     save_videos()
-                    notify("Afterdark: your new film is edited. Release it in the app.", 6)
+                    notify("Afterdark: твой новый фильм смонтирован. Выпусти его в приложении.", 6)
                 end
             end
         end
@@ -1554,7 +1554,7 @@ local function short_num(n: number): string
     return tostring(math.floor(n))
 end
 local function offer_text(o: Offer): string
-    return string.format("%s wants you for a %s with %s. Pay: %s.", o.studio.name, o.shoot, o.costar.name, money(o.pay))
+    return string.format("%s хочет тебя на %s с %s. Оплата: %s.", o.studio.name, o.shoot, o.costar.name, money(o.pay))
 end
 
 -- Rival channels: they grow with the time you play.
@@ -1571,7 +1571,7 @@ end
 
 -- Career goals, paid once each.
 local GOALS = {
-    { "Первый фильм", 500, function(): (number, number) return jobs_done, 1 end }, { "10K views in total", 1000, function() local t = 0 for _, v in videos do t += v.views end return t, 10000 end },
+    { "Первый фильм", 500, function(): (number, number) return jobs_done, 1 end }, { "10 тыс. просмотров всего", 1000, function() local t = 0 for _, v in videos do t += v.views end return t, 10000 end },
     { "5 фильмов", 2500, function() return jobs_done, 5 end }, { "1 000 подписчиков", 3000, function() return subs, 1000 end },
     { "Слава 30", 5000, function() return fame, 30 end }, { "15 фильмов", 8000, function() return jobs_done, 15 end },
     { "50 тыс. подписчиков", 20000, function() return subs, 50000 end }, { "Слава 80", 30000, function() return fame, 80 end } }
@@ -1586,7 +1586,7 @@ local function tick_goals(dt: number)
         goals_paid += 1
         earned += g[2]
         save_career()
-        notify(string.format("Career goal reached: %s. Bonus %s.", g[1], money(g[2])), 6)
+        notify(string.format("Цель карьеры достигнута: %s. Бонус %s.", g[1], money(g[2])), 6)
     end
 end
 
@@ -1643,8 +1643,8 @@ do
     local okP, Pics = pcall(require, "kz_pic")
     AW.pics = Pics
     local okT, Trophies = pcall(require, "kz_trophies")
-    if not (okB and okC and okW and okT and okP) then okA = false Jury = "one of kz_business, kz_redcarpet, kz_wardrobe, kz_trophies" end
-    if not okA or not okS then log("awards: a file is missing: " .. tostring(if okA then Show else Jury)) Jury = nil end
+    if not (okB and okC and okW and okT and okP) then okA = false Jury = "один из kz_business, kz_redcarpet, kz_wardrobe, kz_trophies" end
+    if not okA or not okS then log("премия: файл отсутствует: " .. tostring(if okA then Show else Jury)) Jury = nil end
     AW.on = Jury ~= nil
     local RIVAL = { { name = "Dante Knox", woman = false, model = "0x6BF4635CB7E301F1", outfit = 0x40FB3F0F, handle = "dante_knox" }, { name = "Sienna Cross", woman = true, model = "0x42F8BE656D5B90EA", outfit = 0x30799ED4, handle = "sienna.cross" } }
     local people: { any } = {}
@@ -1666,7 +1666,7 @@ do
     -- counted in days of the game's own clock (one is two hours of play), sleeping included
     local S = { no = load_num("aw_no", 1), days = load_num("aw_days", 0), made = load_num("aw_made", 0), wait = load_num("aw_wait", Jury and Jury.WINDOW or 3), unsaved = 0.0 }
     do
-        local EVERY = { { 14, "2 недели" }, { 30, "Month" }, { 182, "Half a year" }, { 365, "Year" } }
+        local EVERY = { { 14, "2 недели" }, { 30, "Month" }, { 182, "Полгода" }, { 365, "Year" } }
         local every = math.clamp(math.floor(load_num("aw_every", 1)), 1, #EVERY)
         function AW.season(): number return EVERY[every][1] end
         function AW.every_row(): any return { icon = "clock", label = "Шоу каждые", value = EVERY[every][2], go = function() every = every % #EVERY + 1 vise.storage.set("aw_every", every) end } end
@@ -1715,7 +1715,7 @@ do
     local biz: any = nil -- what the stars do to each other
     if Jury ~= nil then
         biz = Business.new({ people = people, films = films, form = function() return form end, score = Jury.score, me = me_id, day = function() return S.days end, load = load_list, save = save_list,
-            tell = function(t: string) notify("Industry news: " .. t, 6) end, quiet = function() return scene_active or (job ~= nil and (job :: Job).phase ~= "travel") or AW.busy() or noms ~= nil or (Films ~= nil and Films.is_open()) or (After ~= nil and After.is_open()) end })
+            tell = function(t: string) notify("Новости индустрии: " .. t, 6) end, quiet = function() return scene_active or (job ~= nil and (job :: Job).phase ~= "travel") or AW.busy() or noms ~= nil or (Films ~= nil and Films.is_open()) or (After ~= nil and After.is_open()) end })
         AW.shelf = Trophies.new(call, H, function(t: string) log("премия: " .. t) end, load_list, save_list)
     end
     local hall = load_list("aw_hall") -- newest first: season, prize, winner, line, yours
@@ -1784,7 +1784,7 @@ do
         S.wait = Jury.WINDOW
         save()
         local mine = my_noms()
-        notify(if #mine > 0 then string.format("Neon Palm Awards: you're nominated! %s. The show is at the opera house, see Career.", table.concat(mine, ", ")) else "Neon Palm Awards: the nominees are out. You're not on the list this time, but you're invited. See Career.", 10)
+        notify(if #mine > 0 then string.format("Neon Palm Awards: ты номинирован(а)! %s. Шоу в оперном театре, см. «Карьера».", table.concat(mine, ", ")) else "Neon Palm Awards: номианты объявлены. Тебя в списке нет, но ты приглашён(а). См. «Карьера».", 10)
         fame = math.min(100, fame + #mine)
     end
     local PRIZE = { film = 15000, woman = 12000, man = 12000, pair = 8000, crowd = 8000, studio = 0 }
@@ -1814,7 +1814,7 @@ do
         for i = #rows, 1, -1 do table.insert(hall, 1, rows[i]) end
         while #hall > 36 do table.remove(hall) end
         if got > 0 and cash(got) then earned += got end
-        notify(if #won > 0 then string.format("You won: %s! Prize money %s.", table.concat(won, ", "), money(got)) elseif was_there then "No award for you tonight. A new season starts now." else "The Neon Palm Awards went on without you. The winners are in your app.", 9)
+        notify(if #won > 0 then string.format("Ты победил(а): %s! Приз %s.", table.concat(won, ", "), money(got)) elseif was_there then "Сегодня без премии для тебя. Начинается новый сезон." else "Neon Palm Awards прошли без тебя. Победители — в твоём приложении.", 9)
         S.no += 1
         S.days, S.made, S.wait = 0, 0, Jury.WINDOW
         table.clear(films) table.clear(used)
@@ -1843,8 +1843,8 @@ do
     end
     local function go_in()
         local p = Show.PLACE
-        if job ~= nil and ((job :: Job).phase == "filming" or (job :: Job).phase == "wrap") then notify("Finish the shoot first.", 4) return end
-        if scene_active then notify("Not in the middle of a scene.", 4) return end
+        if job ~= nil and ((job :: Job).phase == "filming" or (job :: Job).phase == "wrap") then notify("Сначала закончи съёмку.", 4) return end
+        if scene_active then notify("Не посреди сцены.", 4) return end
         if AW.carpet and AW.walked ~= true then
             local me = H.player_ped()
             if me == nil or not on_foot(me) then notify("Сначала выйди из машины.", 4) return end
@@ -1877,7 +1877,7 @@ do
             vise.storage.set("aw_date", AW.date)
         end
         local now = if table.find(AW.dates(), AW.date) ~= nil then AW.date else ""
-        return { icon = "heart", label = "Walk in with", value = if now == "" then "Кто подойдёт" elseif now == "-" then "Nobody" else now, side = turn, go = function() turn(1) end }
+        return { icon = "heart", label = "Войди с", value = if now == "" then "Кто подойдёт" elseif now == "-" then "Nobody" else now, side = turn, go = function() turn(1) end }
     end
     function AW.company(): number?
         if AW.date == "-" then return nil end
@@ -1937,7 +1937,7 @@ do
         end)
         if not ok and closet ~= nil then closet.home() end
         closet = nil
-        if ok then evening = e log("премия: шоу начинается") else log("awards: the show can't start: " .. tostring(e)) finish(true) end
+        if ok then evening = e log("премия: шоу начинается") else log("премия: шоу не может начаться: " .. tostring(e)) finish(true) end
     end
     local was_down = false
     local function next_pressed(): boolean
@@ -1965,8 +1965,8 @@ do
     -- ---------- the rival ----------
     local steal = 420 + math.random() * 300
     AW.boast = 0
-    local LINES = { "Cute. I shot that in one take.", "My cat has more range.", "See you at the Neon Palms. In the audience.", "Someone get them an acting coach.", "I turned this script down.", "Bold choice, releasing this in the same week as mine." }
-    local PROUD = { "Did you see who won? Me.", "My trophy says hi.", "Best of the season. It's official now." }
+    local LINES = { "Мило. Я снял(а) это с одного дубля.", "У моего кота актёрский диапазон шире.", "Увидимся на Neon Palms. В зале.", "Кого-нибудь пришлите им на курсы актерского мастерства.", "Я отказался(ась) от этого сценария.", "Смелый ход — выпускать это в ту же неделю, что и моё." }
+    local PROUD = { "Видел(а), кто победил? Я.", "Моя статуэтка здоровается.", "Лучший за сезон. Теперь официально." }
     function AW.rival_comment(k: number): (string, string)
         local l = if AW.boast > 0 then PROUD else LINES
         return rival().handle, l[k % #l + 1]
@@ -1984,7 +1984,7 @@ do
         if #pick == 0 then return end
         local o = table.remove(offers, pick[math.random(#pick)]) :: Offer
         offer_i = 1
-        notify(string.format("%s just took the %s job with %s. Be quicker next time.", rival().name, o.studio.name, o.costar.name), 6)
+        notify(string.format("%s только что забрал(а) работу %s с %s. В следующий раз будь быстрее.", rival().name, o.studio.name, o.costar.name), 6)
     end
 
     function AW.tick(dt: number)
@@ -2001,7 +2001,7 @@ do
         tick_rival(dt)
         biz.tick(dt)
         AW.shelf.tick(dt)
-        if AW.post_told == false and S.days >= 0.3 and not scene_active then AW.post_told = true notify("Afterdark: the pictures from the awards night are out.", 6) end
+        if AW.post_told == false and S.days >= 0.3 and not scene_active then AW.post_told = true notify("Afterdark: фото с церемонии вышли.", 6) end
         local gone = AW.days_passed(dt)
         if gone > 0 then
             if noms == nil then S.days += gone else S.wait -= gone end
@@ -2017,7 +2017,7 @@ do
         end
         if going > 0 then
             going -= dt
-            if warp == nil and me ~= nil and interior_of(me) ~= 0 then start_show() elseif going <= 0 or (warp == nil and going < 6) then going = 0 notify("The opera house didn't open. Try again in a moment.", 5) end
+            if warp == nil and me ~= nil and interior_of(me) ~= 0 then start_show() elseif going <= 0 or (warp == nil and going < 6) then going = 0 notify("Оперный театр не открылся. Попробуй через минуту.", 5) end
             return
         end
         if S.wait <= 0 then drop_pin() finish(false) return end
@@ -2031,24 +2031,24 @@ do
     -- ---------- in the app ----------
     local function card_head(line: string, part: number?): (any) -> (number, number)
         return function(ui: any)
-            hero(ui, "career", "NEON PALM AWARDS", "Season " .. S.no, line, part)
+            hero(ui, "career", "NEON PALM AWARDS", "Сезон " .. S.no, line, part)
             return 356, 7
         end
     end
     local function films_view(): any
-        return { title = "In the running", rows = function()
+        return { title = "В гонке", rows = function()
             local out = {}
             for i = #films, 1, -1 do
                 local f = films[i]
                 local mine = f.a == 15 or f.a == 16
                 table.insert(out, { icon = if mine then "career" else "shoot", label = f.title, sub = (if f.a == me_id() then "You" else names[f.a]) .. " and " .. names[f.b], value = buzz(f), tint = if mine then GOLD else nil })
             end
-            if #out == 0 then table.insert(out, { icon = "shoot", label = "No films yet this season", off = true }) end
+            if #out == 0 then table.insert(out, { icon = "shoot", label = "В этом сезоне фильмов ещё нет", off = true }) end
             return out
         end, head = function() return 128, 9 end }
     end
     local function noms_view(): any
-        return { title = "The nominees", rows = function()
+        return { title = "Номианты", rows = function()
             local out = {}
             for _, c in Jury.CATS do
                 local l = table.clone((noms or {})[c.id] or {})
@@ -2059,16 +2059,16 @@ do
         end, head = function() return 128, 9 end }
     end
     local function hall_view(only_mine: boolean?): any
-        return { title = if only_mine then "Твои статуэтки" else "Past winners", rows = function()
+        return { title = if only_mine then "Твои статуэтки" else "Прошлые победители", rows = function()
             local out = {}
             if only_mine and AW.trophies > 0 then
-                table.insert(out, { icon = "up", label = "Put them in front of you", sub = "Stand at a shelf or a table at home", tint = GOOD, go = function()
+                table.insert(out, { icon = "up", label = "Поставь их перед собой", sub = "Встань у полки или стола дома", tint = GOOD, go = function()
                     Films.say(if AW.shelf.place(math.floor(AW.trophies)) then "Вот они" else "Нет места. Подойди ближе")
                 end })
-                if AW.shelf.count() > 0 then table.insert(out, { icon = "lock", label = "Put them away again", go = function() AW.shelf.remove() Films.say("Back in the box") end }) end
+                if AW.shelf.count() > 0 then table.insert(out, { icon = "lock", label = "Убери их обратно", go = function() AW.shelf.remove() Films.say("Опять в коробке") end }) end
             end
-            for _, h in hall do if only_mine and h[5] ~= 1 and h[5] ~= "1" then continue end table.insert(out, { icon = if h[5] == 1 or h[5] == "1" then "career" else "people", label = tostring(h[3]), sub = string.format("%s, season %s", tostring(h[2]), tostring(h[1])), tint = if h[5] == 1 or h[5] == "1" then GOLD else nil }) end
-            if #out == 0 then table.insert(out, { icon = "career", label = if only_mine then "None yet. The jury is waiting" else "Nobody has won yet", off = true }) end
+            for _, h in hall do if only_mine and h[5] ~= 1 and h[5] ~= "1" then continue end table.insert(out, { icon = if h[5] == 1 or h[5] == "1" then "career" else "people", label = tostring(h[3]), sub = string.format("%s, сезон %s", tostring(h[2]), tostring(h[1])), tint = if h[5] == 1 or h[5] == "1" then GOLD else nil }) end
+            if #out == 0 then table.insert(out, { icon = "career", label = if only_mine then "Пока никого. Жюри ждёт" else "Пока никто не выиграл", off = true }) end
             return out
         end, head = function() return 128, 9 end }
     end
@@ -2102,13 +2102,13 @@ do
         return string.sub(t, 1, cut - 1), string.sub(t, cut + 1)
     end
     function AW.news_view(): any
-        return { title = "Industry news", rows = function()
+        return { title = "Новости индустрии", rows = function()
             local out = {}
             for _, n in biz.news() do
                 local a, b = AW.split(n.text)
                 table.insert(out, { icon = n.icon, label = a, sub = b })
             end
-            if #out == 0 then table.insert(out, { icon = "chat", label = "Quiet for once", off = true }) end
+            if #out == 0 then table.insert(out, { icon = "chat", label = "Тихий раз", off = true }) end
             return out
         end, head = function() return 128, 9 end }
     end
@@ -2125,23 +2125,23 @@ do
         local r = rival()
         local rival_won = AW.boast > 0
         local says = {
-            { r.handle, if rival_won then "I cleared a shelf in January. Never in doubt." elseif mine_won then "Congratulations. The jury was paid in sandwiches, right?" else "Neither of us won. I did it with better hair." },
-            { "sunny_vb", (best.woman or "She") .. " deserved it. I will hear nothing else." }, { "nightowl", (best.man or "He") .. "? Over everybody? OK, fine. Fine." },
-            { "neonrider", "Who picked that music and can they do my wedding?" }, { "mrs_palms", "The dresses! The suits! The chairs could be softer." }, { "keylento_kai", if mine_won then "Told you. Subscriber since day one." else "You were robbed. Next season." },
-            { "dj_tide", "The carpet photos are better than my whole camera roll." } }
+            { r.handle, if rival_won then "Я освободил(а) полку ещё в январе. Ни капли сомнений." elseif mine_won then "Поздравляю. Жюри было откуплено сэндвичами, да?" else "Никто из нас не выиграл. Я сделал(а) это с лучшей причёской." },
+            { "sunny_vb", (best.woman or "She") .. " заслужил(а) это. Больше ничего слушать не буду." }, { "nightowl", (best.man or "He") .. "? Перед всеми? Ладно, нормально. Нормально." },
+            { "neonrider", "Кто выбрал эту музыку — и на мою свадьбу его позвать?" }, { "mrs_palms", "Платья! Костюмы! Стулья могли бы быть мягче." }, { "keylento_kai", if mine_won then "Говорила(а) же. Подписчик(ца) с первого дня." else "Тебя обокрали. В следующий сезон." },
+            { "dj_tide", "Фото с красной дорожки лучше всей моей галереи." } }
         for _, c in says do local a, b = AW.split(c[2]) table.insert(rows, { icon = "chat", label = a, sub = (if b ~= nil then b .. "  " else "") .. "@" .. c[1] }) end
-        return { title = "Awards night", rows = function() return table.clone(rows) end, head = function(ui: any) hero(ui, "career", "ПОСЛЕ ВЕЧЕРА", "Neon Palm Awards", "Season " .. (S.no - 1) .. ": who won", nil) return 356, 7 end }
+        return { title = "Вечер премии", rows = function() return table.clone(rows) end, head = function(ui: any) hero(ui, "career", "ПОСЛЕ ВЕЧЕРА", "Neon Palm Awards", "Сезон " .. (S.no - 1) .. ": кто победил", nil) return 356, 7 end }
     end
     function AW.post_row(): any
         if S.no < 2 or S.days < 0.3 or S.days > 4 or noms ~= nil or #hall == 0 or tonumber(hall[1][1]) ~= S.no - 1 then return nil end
-        return { icon = "career", label = "The awards night", sub = "Winners and comments", value = "HOT", tint = GOLD, go = function() After.show(AW.post_view()) end }
+        return { icon = "career", label = "Вечер премии", sub = "Победители и комментарии", value = "HOT", tint = GOLD, go = function() After.show(AW.post_view()) end }
     end
     function AW.rules_view(): any
         return { title = "Как голосует жюри", rows = function() return {
-            { icon = "clock", label = "A full take counts most", sub = "Give the director all the time asked for" }, { icon = "shoot", label = "Then variety", sub = "Five changes in a film is the top" },
-            { icon = "heart", label = "Then the audience", sub = "Likes on Afterdark" }, { icon = "studios", label = "And a little: the studio", sub = "Bigger names, better sets" },
-            { icon = "people", label = "То же для всех", sub = "Three films a star count, and juries have moods" },
-            { icon = "ranks", label = "Nobody sweeps the night", sub = "Two prizes at most for one film or one star" }, } end, head = function() return 128, 9 end }
+            { icon = "clock", label = "Полный дубль считается больше всего", sub = "Дай режиссёру всё запрошенное время" }, { icon = "shoot", label = "Потом разнообразие", sub = "Пять изменений в фильме — это максимум" },
+            { icon = "heart", label = "Потом зрители", sub = "Лайки на Afterdark" }, { icon = "studios", label = "И немного: студия", sub = "Крупнее имена, лучше декорации" },
+            { icon = "people", label = "То же для всех", sub = "Три фильма на звезду в зачёте, у жюри бывает настроение" },
+            { icon = "ranks", label = "Никто не забирает всё вечером", sub = "Не больше двух наград на один фильм или одну звезду" }, } end, head = function() return 128, 9 end }
     end
     function AW.view(): any
         return { title = "Awards", rows = function()
@@ -2154,17 +2154,17 @@ do
                         local ok, id = pcall(GameUI.map.blip, { x = p.x, y = p.y, z = p.z }, { text = "Neon Palm Awards" })
                         if ok and type(id) == "number" then pin = id pcall(GameUI.map.destination.set_blip, id) end
                     end
-                    Films.say("It's on your map")
+                    Films.say("Оно на твоей карте")
                 end })
-                table.insert(out, { icon = "people", label = "The nominees", value = if #my_noms() > 0 then "Ты: " .. #my_noms() else nil :: any, tint = GOLD, go = function() Films.show(noms_view()) end })
+                table.insert(out, { icon = "people", label = "Номианты", value = if #my_noms() > 0 then "Ты: " .. #my_noms() else nil :: any, tint = GOLD, go = function() Films.show(noms_view()) end })
             end
-            table.insert(out, { icon = "ranks", label = "Best Actress race", value = (function() local q = biz.race(true)[1] return if q ~= nil then (if q.i == me_id() then "You" else string.split(q.name, " ")[1]) else nil end)(), go = function() Films.show(AW.race_view(true)) end })
-            table.insert(out, { icon = "ranks", label = "Best Actor race", value = (function() local q = biz.race(false)[1] return if q ~= nil then (if q.i == me_id() then "You" else string.split(q.name, " ")[1]) else nil end)(), go = function() Films.show(AW.race_view(false)) end })
+            table.insert(out, { icon = "ranks", label = "Борьба за лучшую роль (актриса)", value = (function() local q = biz.race(true)[1] return if q ~= nil then (if q.i == me_id() then "You" else string.split(q.name, " ")[1]) else nil end)(), go = function() Films.show(AW.race_view(true)) end })
+            table.insert(out, { icon = "ranks", label = "Борьба за лучшую роль (актёр)", value = (function() local q = biz.race(false)[1] return if q ~= nil then (if q.i == me_id() then "You" else string.split(q.name, " ")[1]) else nil end)(), go = function() Films.show(AW.race_view(false)) end })
             table.insert(out, { icon = "people", label = "Feuds", go = function() Films.show(AW.feuds_view()) end })
-            table.insert(out, { icon = "chat", label = "Industry news", go = function() Films.show(AW.news_view()) end })
-            table.insert(out, { icon = "shoot", label = "Films in the running", value = tostring(#films), go = function() Films.show(films_view()) end })
+            table.insert(out, { icon = "chat", label = "Новости индустрии", go = function() Films.show(AW.news_view()) end })
+            table.insert(out, { icon = "shoot", label = "Фильмы в гонке", value = tostring(#films), go = function() Films.show(films_view()) end })
             table.insert(out, { icon = "career", label = "Твои статуэтки", value = tostring(math.floor(AW.trophies)), tint = GOLD, go = function() Films.show(hall_view(true)) end })
-            table.insert(out, { icon = "ranks", label = "Past winners", go = function() Films.show(hall_view()) end })
+            table.insert(out, { icon = "ranks", label = "Прошлые победители", go = function() Films.show(hall_view()) end })
             table.insert(out, AW.every_row())
             table.insert(out, { icon = "route", label = "Красная дорожка", value = if AW.carpet then "On" else "Off", go = function() AW.carpet = not AW.carpet vise.storage.set("aw_carpet", if AW.carpet then 1 else 0) end })
             if AW.carpet then table.insert(out, AW.date_row()) end
@@ -2174,55 +2174,55 @@ do
             return out
         end, head = function(ui: any)
             if noms ~= nil then return card_head("Шоу ждёт " .. AW.in_days(S.wait), nil)(ui) end
-            return card_head("Nominees in " .. AW.in_days(AW.season() - S.days), S.days / AW.season())(ui)
+            return card_head("Номианты через " .. AW.in_days(AW.season() - S.days), S.days / AW.season())(ui)
         end }
     end
     function AW.row(): any
-        return { icon = "career", label = "Neon Palm Awards", sub = if noms ~= nil then "The show is on!" else "Season " .. S.no, value = if noms ~= nil then AW.in_days(S.wait) else AW.in_days(AW.season() - S.days), tint = GOLD, go = function() Films.show(AW.view()) end }
+        return { icon = "career", label = "Neon Palm Awards", sub = if noms ~= nil then "Шоу началось!" else "Сезон " .. S.no, value = if noms ~= nil then AW.in_days(S.wait) else AW.in_days(AW.season() - S.days), tint = GOLD, go = function() Films.show(AW.view()) end }
     end
 end
 
 -- ---------- setup check and keys ----------
 do
-    local PORT = "On LibertyCity it is called \"VISF - VISE Compatible\", by Frou Dump."
+    local PORT = "На LibertyCity он называется \"VISF - VISE Compatible\", от Frou Dump."
     -- each check: icon, label, state ("ok", "look", "bad", "wait"), value, short, text
     function SU.checks(): { any }
         local g, out = SU.got, {}
         local function add(icon: string, label: string, state: string, value: string, text: string, short: string?)
             table.insert(out, { icon = icon, label = label, state = state, value = value, text = text, short = short or value })
         end
-        add("check", "VISE", "ok", "Running", "VISE runs this mod. It works, or you wouldn't see this page.")
+        add("check", "VISE", "ok", "Running", "Мод запускает VISE. Если бы он не работал, ты бы не видел эту страницу.")
         if g == nil then
-            if clock < 25 then add("clock", "Helper plugin", "wait", "Looking...", "Give it a few seconds after the game has started.")
+            if clock < 25 then add("clock", "Вспомогательный плагин", "wait", "Looking...", "Дай пару секунд после запуска игры.")
             else
-                add("cross", "Helper plugin", "bad", if bridge_seen then "Old version" else "Missing", "Copy kz-visf-bridge.asi from the zip into your plugins folder, over the old one if you have it. Close the game first, because Windows locks the file while it runs.",
-                    if bridge_seen then "the helper plugin is an old version" else "the helper plugin is missing")
+                add("cross", "Вспомогательный плагин", "bad", if bridge_seen then "Старая версия" else "Missing", "Скопируй kz-visf-bridge.asi из архива в папку плагинов, поверх старого если есть. Сначала закрой игру — Windows блокирует файл пока она работает.",
+                    if bridge_seen then "вспомогательный плагин старой версии" else "вспомогательный плагин отсутствует")
             end
             return out
         end
-        add("check", "Helper plugin", "ok", "OK", "kz-visf-bridge.asi is there and tells the app about VISF.")
+        add("check", "Вспомогательный плагин", "ok", "OK", "kz-visf-bridge.asi на месте и рассказывает приложению про VISF.")
         local n = (if g.port then 1 else 0) + (if g.vise_port then 1 else 0) + (if g.original then 1 else 0) + (if g.plus then 1 else 0)
         if n == 0 then
             if g.f_port or g.f_vise_port or g.f_original or g.f_plus then
-                add("cross", "VISF", "bad", "Не запущен", "The files are there, but the game didn't load them. Check that VISF is switched on in the mod list of your launcher, then start the game again. " .. PORT, "it is installed but didn't start")
+                add("cross", "VISF", "bad", "Не запущен", "Файлы на месте, но игра их не загрузила. Проверь что VISF включён в списке модов лаунчера, потом запусти игру заново. " .. PORT, "он установлен, но не запустился")
             else
-                add("cross", "VISF", "bad", "Not installed", "VISF is a separate mod. This one can't film without it. " .. PORT .. " Copy its files into your game folder with the game closed.", "it is not installed")
+                add("cross", "VISF", "bad", "Не установлен", "VISF — отдельный мод. Без него этот не снимает. " .. PORT .. " Скопируй его файлы в папку игры при закрытой игре.", "он не установлен")
             end
             return out
         end
-        if n > 1 then add("cross", "VISF", "bad", "Two at once", "Two versions of VISF are running. Close the game and keep one. To keep the VISE Compatible one, take bbc_mods.dll away. Leave xinput1_4.dll alone, VISE needs it.", "two versions run at once")
-        elseif g.original then add("check", "VISF", "look", "Original", "This is the original VISF. It can have trouble next to VISE. If scenes work for you, change nothing. If they don't, use the VISE Compatible version. " .. PORT)
-        elseif g.plus then add("check", "VISF", "look", "VISF+", "This is VISF+, a different version. This mod wasn't tested with it. If scenes work for you, change nothing.")
-        else add("check", "VISF", "ok", "OK", "VISF for VISE is running.") end
+        if n > 1 then add("cross", "VISF", "bad", "Две сразу", "Работают две версии VISF. Закрой игру и оставь одну. Чтобы оставить VISE Compatible — убери bbc_mods.dll. xinput1_4.dll не трогай, он нужен VISE.", "две версии работают одновременно")
+        elseif g.original then add("check", "VISF", "look", "Original", "Это оригинальный VISF. Рядом с VISE может глючить. Если сцены работают — ничего не меняй. Если нет — используй VISE Compatible. " .. PORT)
+        elseif g.plus then add("check", "VISF", "look", "VISF+", "Это VISF+, другая версия. Этот мод с ней не тестировали. Если сцены работают — ничего не меняй.")
+        else add("check", "VISF", "ok", "OK", "VISF для VISE запущен.") end
         local e = string.lower(tostring(g.enabled or ""))
         if e == "0" or e == "false" or e == "off" then
-            add("cross", "Switched on", "bad", "Off", "VISF is switched off. Open the pause menu, look for VISF Settings (or Mod Settings > Intimacy) and turn it on.", "it is switched off")
-        elseif e == "" then add("check", "Switched on", "look", "Not set", "Your mods.ini has no line for VISF. If scenes don't start, open the pause menu, look for VISF Settings (or Mod Settings > Intimacy) and turn it on.")
-        else add("check", "Switched on", "ok", "Yes", "VISF is switched on.") end
-        if (tonumber(g.packs) or 0) < 1 then add("cross", "Animation files", "bad", "Missing", "VISF's animation files are not where they should be. Copy the whole VISF zip again, with its folders, not only the .dll file.", "its animation files are missing")
-        else add("check", "Animation files", "ok", string.format("%d паков", g.packs), "VISF's animation files are in place.") end
-        if not g.log and not bridge_seen then add("cross", "Working", "bad", "No answer", "VISF was loaded but hasn't written anything to its log. Start the game again. If it stays like this, VISF may not fit your game version (it needs 1.0.2.1).", "it gives no answer")
-        else add("check", "Working", "ok", "Yes", "VISF answers.") end
+            add("cross", "Включён", "bad", "Off", "VISF выключен. Открой меню паузы, найди VISF Settings (или Mod Settings > Intimacy) и включи.", "он выключен")
+        elseif e == "" then add("check", "Включён", "look", "Не задано", "В твоём mods.ini нет строки для VISF. Если сцены не запускаются — открой меню паузы, найди VISF Settings (или Mod Settings > Intimacy) и включи.")
+        else add("check", "Включён", "ok", "Yes", "VISF включён.") end
+        if (tonumber(g.packs) or 0) < 1 then add("cross", "Файлы анимаций", "bad", "Missing", "Файлы анимаций VISF не на месте. Скопируй весь VISF-архив заново, с папками, не только .dll файл.", "его файлы анимаций отсутствуют")
+        else add("check", "Файлы анимаций", "ok", string.format("%d паков", g.packs), "Файлы анимаций VISF на месте.") end
+        if not g.log and not bridge_seen then add("cross", "Working", "bad", "Нет ответа", "VISF загрузился, но ничего не записал в свой лог. Запусти игру заново. Если так и будет — VISF может не подходить к твоей версии игры (ему нужна 1.0.2.1).", "он не отвечает")
+        else add("check", "Working", "ok", "Yes", "VISF отвечает.") end
         return out
     end
     function SU.problem(): any
@@ -2237,7 +2237,7 @@ do
         end
         return { title = label, rows = function() return {} end, head = function(ui: any)
             local c = now()
-            if c == nil then ui.wrap("Fix the point above it first.", 32, 140, 30, ui.W - 64, ui.C.TEXT) return 560, 2 end
+            if c == nil then ui.wrap("Сначала исправь пункт выше.", 32, 140, 30, ui.W - 64, ui.C.TEXT) return 560, 2 end
             ui.icon(c.icon, 32, 136, 52, TINT[c.state])
             ui.text(c.value, 100, 138, 44, TINT[c.state], "condensed")
             ui.wrap(c.text, 32, 220, 30, ui.W - 64, ui.C.TEXT)
@@ -2245,14 +2245,14 @@ do
         end }
     end
     function SU.keys_view(): any
-        local LIST = { { "quick_start", "Start a scene", "play" }, { "end_scene", "End the scene", "cross" }, { "next_stage", "Next stage", "right" }, { "prev_stage", "Previous stage", "left" },
-            { "next_pack", "Next animation pack", "right" }, { "prev_pack", "Previous pack", "left" }, { "speed_up", "Faster", "up" }, { "speed_down", "Slower", "clock" }, { "cycle_camera", "Change camera", "videos" } }
+        local LIST = { { "quick_start", "Начать сцену", "play" }, { "end_scene", "Закончить сцену", "cross" }, { "next_stage", "Следующая стадия", "right" }, { "prev_stage", "Предыдущая стадия", "left" },
+            { "next_pack", "Следующий пак анимаций", "right" }, { "prev_pack", "Предыдущий пак", "left" }, { "speed_up", "Faster", "up" }, { "speed_down", "Slower", "clock" }, { "cycle_camera", "Сменить камеру", "videos" } }
         return { title = "Клавиши VISF", rows = function()
             local out = {}
-            for _, k in LIST do table.insert(out, { icon = k[3], label = k[2], sub = "Гусь: " .. (SU.named("pad_" .. k[1]) or "not set"), value = SU.named(k[1]) or (if SU.got == nil then "?" else "Не задано") }) end
+            for _, k in LIST do table.insert(out, { icon = k[3], label = k[2], sub = "Гусь: " .. (SU.named("pad_" .. k[1]) or "не задано"), value = SU.named(k[1]) or (if SU.got == nil then "?" else "Не задано") }) end
             return out
         end, head = function(ui: any)
-            ui.text("Start: stand next to your co-star", 32, 126, 25, ui.C.DIM)
+            ui.text("Старт: встань рядом с партнёром", 32, 126, 25, ui.C.DIM)
             return 176, 6 -- the game draws 360 pieces at most, and every letter is one
         end }
     end
@@ -2264,8 +2264,8 @@ do
             return out
         end, head = function(ui: any)
             local bad = SU.problem()
-            ui.text(if bad ~= nil then "Ещё не готово" elseif SU.got == nil then "Looking..." else "Ready to film", 32, 126, 44, if bad ~= nil then BAD elseif SU.got == nil then DIM else GOOD, "condensed")
-            ui.wrap(if bad ~= nil then "Open the red line to see what to do." else "Open a line to read more.", 32, 186, 25, ui.W - 64, ui.C.DIM)
+            ui.text(if bad ~= nil then "Ещё не готово" elseif SU.got == nil then "Looking..." else "Готово к съёмке", 32, 126, 44, if bad ~= nil then BAD elseif SU.got == nil then DIM else GOOD, "condensed")
+            ui.wrap(if bad ~= nil then "Открой красную строку, чтобы увидеть, что делать." else "Открой строку, чтобы прочитать больше.", 32, 186, 25, ui.W - 64, ui.C.DIM)
             return 236, 8
         end }
     end
@@ -2282,23 +2282,23 @@ local function offer_view(o: Offer)
         local out: { any } = {}
         if job ~= nil then table.insert(out, { icon = "lock", label = "У тебя забронирована съёмка", off = true, go = function() Films.go("shoot") end })
         else table.insert(out, { icon = "check", label = "Accept", value = money(o.pay), tint = GOOD, go = function()
-            if accept(o) then Films.go("shoot") Films.say("Booked. The studio is on your map") end end }) end
-        table.insert(out, { icon = "money", label = if o.asked then "Final offer" else "Ask for 20% more", off = o.asked, go = function()
-            if o.asked then Films.say("They won't go higher") return end
+            if accept(o) then Films.go("shoot") Films.say("Забронировано. Студия на твоей карте") end end }) end
+        table.insert(out, { icon = "money", label = if o.asked then "Финальное предложение" else "Попросить на 20% больше", off = o.asked, go = function()
+            if o.asked then Films.say("Они не пойдут выше") return end
             o.asked = true
             if math.random() < math.clamp(0.35 + fame / 200 + rep[o.si] * 0.06, 0.1, 0.9) then
                 o.pay = math.floor(o.pay * 1.2 / 50 + 0.5) * 50
                 Films.say("Они сказали «да»!")
-            elseif math.random() < 0.5 then Films.say("No, that's our final offer")
+            elseif math.random() < 0.5 then Films.say("Нет, это наше финальное предложение")
             else
                 local at = table.find(offers, o)
                 if at ~= nil then table.remove(offers, at) end
                 fill_offers()
                 Films.show(nil)
-                Films.say("They gave the job to someone else")
+                Films.say("Они отдали работу другому")
             end
         end })
-        table.insert(out, { icon = "heart", label = AW.feeling(o.ci), sub = if AW.holders[AW.pid(o.ci)] then "Award winner: 10% more pay" else o.costar.name, tint = if AW.bond[o.ci] >= 3 then GOLD else nil })
+        table.insert(out, { icon = "heart", label = AW.feeling(o.ci), sub = if AW.holders[AW.pid(o.ci)] then "Премия получена: +10% к оплате" else o.costar.name, tint = if AW.bond[o.ci] >= 3 then GOLD else nil })
         return out
     end, head = function(ui: any)
         local y = art_head(ui, photo_of(o.si, o.card), cap(o.shoot), "с " .. o.costar.name, set_of(o.si).place)
@@ -2310,10 +2310,10 @@ local function studio_view(si: number)
     local st = STUDIOS[si]
     return { title = st.name, rows = function()
         local mine = deal ~= nil and deal.si == si
-        local label, value, ok = "Sign for 3 films", money(st.base * 2) .. " bonus", false
+        local label, value, ok = "Подписать на 3 фильма", money(st.base * 2) .. " бонус", false
         if fame < st.min_fame then label, value = "Locked", string.format("Слава %d", st.min_fame)
-        elseif mine then label, value = "Your contract", string.format("%d из 3 фильмов", deal.done)
-        elseif deal ~= nil then label, value = "Signed with another studio", nil :: any
+        elseif mine then label, value = "Твой контракт", string.format("%d из 3 фильмов", deal.done)
+        elseif deal ~= nil then label, value = "Заключён с другой студией", nil :: any
         elseif rep[si] < 1 then label, value = "Сначала сним для них хороший фильм", nil :: any
         else ok = true end
         local out: { any } = { { icon = if ok or mine then "check" else "lock", label = label, value = value, off = not (ok or mine), go = function()
@@ -2321,16 +2321,16 @@ local function studio_view(si: number)
                 deal = { si = si, done = 0 }
                 fill_offers()
                 save_career()
-                Films.say("Signed! +15% pay until it's done")
+                Films.say("Подписано! +15% оплаты пока не закончится")
             end
         end } }
         if fame >= st.min_fame then
             local busy = job ~= nil and (job :: Job).phase ~= "travel"
             local q = set_of(si)
             table.insert(out, { icon = "home", label = "Посетить студию", value = q.place, off = busy, go = function()
-                if not busy and warp_to({ q.lx, q.ly, q.lz }, q.x, q.y) then Films.say("Moving you there") end
+                if not busy and warp_to({ q.lx, q.ly, q.lz }, q.x, q.y) then Films.say("Перемещаю тебя туда") end
             end })
-            table.insert(out, { icon = "check", label = "Film in the room I'm in", go = function() Films.say(save_room(si)) end })
+            table.insert(out, { icon = "check", label = "Снимать в комнате, где я", go = function() Films.say(save_room(si)) end })
             if own[si] ~= nil then
                 table.insert(out, { icon = "cross", label = "Обратно к " .. st.set.place, go = function()
                     own[si] = nil
@@ -2342,25 +2342,25 @@ local function studio_view(si: number)
         return out
     end, head = function(ui: any)
         local wait = cool[si] - played
-        art_head(ui, photo_of(si, 6), "От " .. money(st.base), if fame < st.min_fame then string.format("Нужна слава %d, у тебя %d", st.min_fame, math.floor(fame)) elseif wait > 0 then "Not calling you for " .. mmss(wait) else "Calls you with offers", mood(si))
-        ui.wrap("A contract pays 15% more per film and a bonus after three.", 32, 446, 25, ui.W - 64, ui.C.DIM)
+        art_head(ui, photo_of(si, 6), "От " .. money(st.base), if fame < st.min_fame then string.format("Нужна слава %d, у тебя %d", st.min_fame, math.floor(fame)) elseif wait > 0 then "Не звонят тебе " .. mmss(wait) else "Звонит тебе с предложениями", mood(si))
+        ui.wrap("Контракт платит на 15% больше за фильм и бонус после трёх.", 32, 446, 25, ui.W - 64, ui.C.DIM)
         return 526, 4
     end }
 end
 if okKit then
-    Films = Kit.new({ name = "Leonida Films", log = "leonida_films: app: ", accent = { 250, 200, 92, 1 }, picture = "leonida_films/studio.png", picture_name = "leonida_films_studio", clock = clock_text,
+    Films = Kit.new({ name = "Leonida Films", log = "leonida_films: приложение: ", accent = { 250, 200, 92, 1 }, picture = "leonida_films/studio.png", picture_name = "leonida_films_studio", clock = clock_text,
         pages = { { id = "jobs", tab = "Jobs", title = "Leonida Films", icon = "jobs" }, { id = "shoot", tab = "Shoot", title = "Моя съёмка", icon = "shoot" },
             { id = "career", tab = "Career", title = "Career", icon = "career" }, { id = "studios", tab = "Studios", title = "Studios", icon = "studios" } },
         rows = function(p: string)
             local out: { any } = {}
             if p == "jobs" then
                 local bad = SU.problem()
-                if bad ~= nil then table.insert(out, { icon = "cross", label = "VISF isn't ready", value = "Fix", tint = BAD, go = function() Films.show(SU.view()) end }) end
+                if bad ~= nil then table.insert(out, { icon = "cross", label = "VISF не готов", value = "Fix", tint = BAD, go = function() Films.show(SU.view()) end }) end
                 for i, o in offers do
                     if bad ~= nil and i > 3 then break end -- room on the page
                     table.insert(out, { icon = "shoot", label = o.studio.name, sub = mmss(o.len) .. ", " .. o.shoot .. " с " .. o.costar.name, value = money(o.pay), tint = GOOD, go = function() Films.show(offer_view(o)) end })
                 end
-                if #out == 0 then table.insert(out, { icon = "clock", label = "No offers right now", off = true }) end
+                if #out == 0 then table.insert(out, { icon = "clock", label = "Сейчас нет предложений", off = true }) end
             elseif p == "shoot" then
                 local me = H.player_ped()
                 if outside ~= nil and me ~= nil and interior_of(me) ~= 0 and (job == nil or (job :: Job).phase == "wrap") then
@@ -2368,22 +2368,22 @@ if okKit then
                 end
                 if job == nil then
                     local function set(by: number) free_goal = math.clamp(free_goal + by * 30, 30, 600) vise.storage.set("free_goal", free_goal) end
-                    table.insert(out, { icon = "jobs", label = "Find a job", go = function() Films.go("jobs") end })
+                    table.insert(out, { icon = "jobs", label = "Найти работу", go = function() Films.go("jobs") end })
                     table.insert(out, { icon = "clock", label = "Таймер без работы", value = mmss(free_goal), side = set, go = function() if free_goal >= 600 then free_goal = 0 end set(1) end })
                     SU.rows(out)
                     return out
                 end
                 local j = job :: Job
                 local busy = j.phase == "filming" or j.phase == "wrap"
-                table.insert(out, { icon = "route", label = "Mark the studio on the map", off = busy, go = function()
+                table.insert(out, { icon = "route", label = "Отметить студию на карте", off = busy, go = function()
                     if j.blip ~= nil and GameUI ~= nil then pcall(GameUI.map.destination.set_blip, j.blip) end
-                    Films.say("It's on your map")
+                    Films.say("Оно на твоей карте")
                 end })
-                table.insert(out, { icon = "up", label = "Пропустить поездку", off = busy, go = function() if not busy then hub_action = "films_goto" Films.say("Moving you to the studio") end end })
+                table.insert(out, { icon = "up", label = "Пропустить поездку", off = busy, go = function() if not busy then hub_action = "films_goto" Films.say("Перемещаю тебя в студию") end end })
                 local hot = clock < confirm_until
-                table.insert(out, { icon = "cross", label = if hot then "Sure? Press again" else "Cancel the shoot", tint = BAD, off = busy, go = function()
+                table.insert(out, { icon = "cross", label = if hot then "Уверен(а)? Нажми ещё раз" else "Отменить съёмку", tint = BAD, off = busy, go = function()
                     if busy then return end
-                    if clock < confirm_until then confirm_until = 0 end_job("cancelled") Films.say("Cancelled. They won't be happy") else confirm_until = clock + 3 end
+                    if clock < confirm_until then confirm_until = 0 end_job("cancelled") Films.say("Отменено. Они будут недовольны") else confirm_until = clock + 3 end
                 end })
                 SU.rows(out)
             elseif p == "career" then
@@ -2401,7 +2401,7 @@ if okKit then
                 for i, st in STUDIOS do
                     local locked = fame < st.min_fame
                     table.insert(out, { icon = if locked then "lock" else "studios", label = st.name, off = locked,
-                        sub = if locked then string.format("Opens at fame %d", st.min_fame) elseif deal ~= nil and deal.si == i then string.format("Contract: %d of 3 films", deal.done) else mood(i),
+                        sub = if locked then string.format("Откроется при славе %d", st.min_fame) elseif deal ~= nil and deal.si == i then string.format("Контракт: %d из 3 фильмов", deal.done) else mood(i),
                         value = money(st.base) .. "+", go = function() Films.show(studio_view(i)) end })
                 end
             end
@@ -2409,29 +2409,29 @@ if okKit then
         end,
         head = function(p: string, ui: any)
             if p == "jobs" then
-                hero(ui, "career", string.upper(fame_title()), string.format("Слава %d", math.floor(fame)), string.format("New offers in %s", mmss(offer_refresh)), fame / 100)
+                hero(ui, "career", string.upper(fame_title()), string.format("Слава %d", math.floor(fame)), string.format("Новые предложения через %s", mmss(offer_refresh)), fame / 100)
                 return 356, 7
             elseif p == "shoot" then
                 if job == nil then
-                    hero(ui, "shoot", "НИЧЕГО НЕ ЗАБРОНИРОВАНО", "Свободно сегодня", "Pick a job, then go to the studio")
+                    hero(ui, "shoot", "НИЧЕГО НЕ ЗАБРОНИРОВАНО", "Свободно сегодня", "Выбери работу, потом иди в студию")
                     return 356, 5
                 end
                 local j = job :: Job
-                local word = if j.phase == "travel" then "Идти на площадку" elseif j.phase == "spawning" then "Cast is arriving" elseif j.phase == "ready" then "Готово к съёмке" elseif j.phase == "filming" then "Filming" else "Wrapped"
-                local y = art_head(ui, photo_of(j.offer.si, j.offer.card), cap(j.offer.shoot), "with " .. j.offer.costar.name .. " for " .. j.offer.studio.name, word)
-                ui.tiles(y, { { "money", "Pay", money(j.offer.pay) }, if j.phase == "filming" then { "clock", "Take", mmss(j.scene_time) .. " / " .. mmss(j.offer.len) } else { "route", "Distance", if j.phase == "travel" then string.format("%d m", (j :: any).dist or 0) else "On set" } })
-                ui.text(if j.phase == "ready" then "Рядом с партнёром: " .. (SU.named("quick_start") or "?") .. " or " .. (SU.named("pad_quick_start") or "?") else string.format("The director needs %s. Variety pays extra.", mmss(j.offer.len)), 32, y + 126, 25, ui.C.DIM, nil, nil, ui.W - 64)
+                local word = if j.phase == "travel" then "Идти на площадку" elseif j.phase == "spawning" then "Труппа прибывает" elseif j.phase == "ready" then "Готово к съёмке" elseif j.phase == "filming" then "Filming" else "Wrapped"
+                local y = art_head(ui, photo_of(j.offer.si, j.offer.card), cap(j.offer.shoot), "с " .. j.offer.costar.name .. " for " .. j.offer.studio.name, word)
+                ui.tiles(y, { { "money", "Pay", money(j.offer.pay) }, if j.phase == "filming" then { "clock", "Take", mmss(j.scene_time) .. " / " .. mmss(j.offer.len) } else { "route", "Distance", if j.phase == "travel" then string.format("%d m", (j :: any).dist or 0) else "На площадке" } })
+                ui.text(if j.phase == "ready" then "Рядом с партнёром: " .. (SU.named("quick_start") or "?") .. " or " .. (SU.named("pad_quick_start") or "?") else string.format("Режиссёру нужно %s. Разнообразие платится сверху.", mmss(j.offer.len)), 32, y + 126, 25, ui.C.DIM, nil, nil, ui.W - 64)
                 return y + 168, 3
             elseif p == "career" then
-                ui.tiles(128, { { "career", "Fame", string.format("%d", math.floor(fame)) }, { "shoot", "Films", tostring(math.floor(jobs_done)) }, { "money", "Earned", money(earned) }, { "money", "Best pay", money(best_pay) } })
+                ui.tiles(128, { { "career", "Fame", string.format("%d", math.floor(fame)) }, { "shoot", "Films", tostring(math.floor(jobs_done)) }, { "money", "Earned", money(earned) }, { "money", "Лучшая оплата", money(best_pay) } })
                 return 384, 6
             end
             return 128, 9
         end })
 
     -- ---------- Afterdark ----------
-    local COMMENTS = { "That lighting is unreal.", "Best one yet!", "The camera work is so good.", "Who picked this location? Wow.", "Subscribed right away.", "Leonida's finest.", "This studio never misses.", "The ending got me.",
-        "Watching from Port Gellhorn.", "Upload more please.", "The soundtrack though!", "Pure cinema.", "Mile Zero says hi.", "Is that Vice Beach?", "10/10, no notes.", "Worth the subscription.", "My new favourite channel." }
+    local COMMENTS = { "Этот свет нереальный.", "Лучший пока!", "Работа камеры отличная.", "Кто выбрал это место? Уах.", "Подписался(ась) сразу.", "Лучшее в Леониде.", "Эта студия никогда не промахивается.", "Концовка меня зацепила.",
+        "Смотрю из Порт-Геллхорна.", "Загружай ещё, пожалуйста.", "Саундтрек — огонь!", "Чистое кино.", "Mile Zero шлёт привет.", "Это что, Vice Beach?", "10/10, без замечаний.", "Стоит подписки.", "Мой новый любимый канал." }
     local NAMES = { "sunny_vb", "gatorfan88", "neonrider", "keylento_kai", "mrs_palms", "late_shift", "boardwalk_bo", "dj_tide", "leo_nida", "marinamike", "nightowl", "coastalcat" }
     local function comment(v: Video, i: number): (string, string)
         local k = #v.title * 7 + math.floor(v.peak) % 97 + i * 5
@@ -2447,9 +2447,9 @@ if okKit then
     end
     local function player_view(v: Video)
         playing = { v = v, t = 0, on = true }
-        return { title = "Now playing", rows = function()
+        return { title = "Сейчас играет", rows = function()
             local p = playing
-            return { { icon = if p.on then "pause" else "play", label = if p.t >= v.len then "Play again" elseif p.on then "Pause" else "Play", go = function() if p.t >= v.len then p.t = 0 end p.on = not p.on end,
+            return { { icon = if p.on then "pause" else "play", label = if p.t >= v.len then "Смотреть заново" elseif p.on then "Pause" else "Play", go = function() if p.t >= v.len then p.t = 0 end p.on = not p.on end,
                 side = function(by) p.t = math.clamp(p.t + by * 10, 0, v.len) end, value = mmss(p.t) .. " / " .. mmss(v.len) } }
         end, head = function(ui: any)
             local p, w, h = playing, ui.W - 48, 326
@@ -2486,73 +2486,73 @@ if okKit then
                 local who, what = comment(v, i)
                 table.insert(out, { icon = "chat", label = what, sub = who })
             end
-            if #out == 0 then table.insert(out, { icon = "chat", label = "No comments yet", off = true }) end
+            if #out == 0 then table.insert(out, { icon = "chat", label = "Комментариев пока нет", off = true }) end
             return out
         end, head = function() return 128, 9 end }
     end
     local function video_view(v: Video): any
         return { title = "Video", rows = function()
             local out: { any } = {}
-            if not v.out and v.edit > 0 then table.insert(out, { icon = "clock", label = "Being edited", value = mmss(v.edit), off = true })
-            elseif not v.out then table.insert(out, { icon = "up", label = "Release now", value = if prime() then "Прайм-тайм" else "Лучше после 19:00", tint = if prime() then GOOD else GOLD, go = function() After.say(release(v)) end }) end
+            if not v.out and v.edit > 0 then table.insert(out, { icon = "clock", label = "Идёт монтаж", value = mmss(v.edit), off = true })
+            elseif not v.out then table.insert(out, { icon = "up", label = "Выпустить сейчас", value = if prime() then "Прайм-тайм" else "Лучше после 19:00", tint = if prime() then GOOD else GOLD, go = function() After.say(release(v)) end }) end
             table.insert(out, { icon = "play", label = if v.out then "Play" else "Preview", go = function() After.show(player_view(v)) end })
             table.insert(out, { icon = "tag", label = "Price", value = PRICES[v.price].name, side = function(by) v.price = math.clamp(v.price + by, 1, 3) end, go = function() v.price = v.price % 3 + 1 end })
             if v.out then
                 local cost = promo_cost(v)
                 local done = v.promos >= 2
-                table.insert(out, { icon = "up", label = if v.promo > 0 then "Promotion running" elseif done then "Уже продвигался дважды" else "Продвинуть", value = if v.promo > 0 then mmss(v.promo) elseif done then nil :: any else money(cost),
+                table.insert(out, { icon = "up", label = if v.promo > 0 then "Промо идёт" elseif done then "Уже продвигался дважды" else "Продвинуть", value = if v.promo > 0 then mmss(v.promo) elseif done then nil :: any else money(cost),
                     off = done and v.promo <= 0, tint = GOLD, go = function()
                         if v.promo > 0 or done then return end
                         if cash(-cost) then
                             v.promo, v.promos = 600, v.promos + 1
                             save_videos()
-                            After.say("Promotion on for 10 minutes")
-                        else After.say("You don't have enough cash") end
+                            After.say("Промо на 10 минут")
+                        else After.say("У тебя не хватает денег") end
                     end })
                 table.insert(out, { icon = "chat", label = "Comments", value = short_num(v.views * 0.002), go = function() After.show(comments_view(v)) end })
             end
             return out
         end, head = function(ui: any)
-            local y = art_head(ui, v.card, v.title, if v.place ~= "" then v.studio .. ", " .. v.place else v.studio, if v.out then mmss(v.len) elseif v.edit > 0 then "Editing" else "Not released")
+            local y = art_head(ui, v.card, v.title, if v.place ~= "" then v.studio .. ", " .. v.place else v.studio, if v.out then mmss(v.len) elseif v.edit > 0 then "Editing" else "Не выпущен")
             ui.tiles(y, if v.out then { { "play", "Views", short_num(v.views) }, { "heart", "Likes", string.format("%d%%", math.floor(v.likes_pct * 100 + 0.5)) } }
                 else { { "clock", "Length", mmss(v.len) }, { "tag", "За 1 тыс. просмотров", money(PRICES[v.price].share) } })
             return y + 126, 4
         end }
     end
     local function video_row(v: Video): any
-        return { icon = if v.out then "videos" else "up", label = v.title, sub = if v.out then string.format("%d%% лайков, %s", math.floor(v.likes_pct * 100 + 0.5), PRICES[v.price].name) elseif v.edit > 0 then (if auto_post then "Goes live in " else "Ready in ") .. mmss(v.edit) else "Ready to release",
+        return { icon = if v.out then "videos" else "up", label = v.title, sub = if v.out then string.format("%d%% лайков, %s", math.floor(v.likes_pct * 100 + 0.5), PRICES[v.price].name) elseif v.edit > 0 then (if auto_post then "Выйдет через " else "Готов через ") .. mmss(v.edit) else "Готов к выпуску",
             value = if v.out then short_num(v.views) else "NEW", tint = if v.out then nil else GOLD, go = function() After.show(video_view(v)) end }
     end
     After = Kit.new({ name = "Afterdark", log = "leonida_films: afterdark: ", accent = { 255, 92, 122, 1 }, picture = "leonida_films/studio.png", picture_name = "leonida_films_studio", clock = clock_text,
         pages = { { id = "home", tab = "Home", title = "Afterdark", icon = "home" }, { id = "videos", tab = "Videos", title = "Мои видео", icon = "videos" },
-            { id = "ranks", tab = "Ranks", title = "Top channels", icon = "ranks" }, { id = "money", tab = "Earnings", title = "Earnings", icon = "money" } },
+            { id = "ranks", tab = "Ranks", title = "Топ каналов", icon = "ranks" }, { id = "money", tab = "Earnings", title = "Earnings", icon = "money" } },
         rows = function(p: string)
             local out: { any } = {}
             if p == "home" then
                 local post = if AW.post_row ~= nil then AW.post_row() else nil
                 if post ~= nil then table.insert(out, post) end
                 for i = 1, math.min(3, #videos) do table.insert(out, video_row(videos[i])) end
-                if #videos == 0 then table.insert(out, { icon = "shoot", label = "Видео пока нет", sub = "Finish a Leonida Films shoot first", off = true }) end
+                if #videos == 0 then table.insert(out, { icon = "shoot", label = "Видео пока нет", sub = "Сначала закончи съёмку Leonida Films", off = true }) end
                 local _, at = ranking()
-                table.insert(out, { icon = "ranks", label = "Your rank", value = "#" .. at, go = function() After.go("ranks") end })
+                table.insert(out, { icon = "ranks", label = "Твоё место", value = "#" .. at, go = function() After.go("ranks") end })
             elseif p == "videos" then
                 for _, v in videos do table.insert(out, video_row(v)) end
-                if #videos == 0 then table.insert(out, { icon = "shoot", label = "Видео пока нет", sub = "Finish a Leonida Films shoot first", off = true }) end
+                if #videos == 0 then table.insert(out, { icon = "shoot", label = "Видео пока нет", sub = "Сначала закончи съёмку Leonida Films", off = true }) end
             elseif p == "ranks" then
                 local list, at = ranking()
                 for i, c in list do
                     table.insert(out, { icon = if i == 1 then "career" else "people", label = string.format("%d. %s", i, c[1]), value = short_num(c[2]), tint = if i == at then GOLD else nil })
                 end
             else
-                table.insert(out, { icon = "money", label = "Cash out now", sub = "10% fee, or wait for the free payout", value = money(due * 0.9), tint = GOOD, off = due * 0.9 < 1, go = function()
+                table.insert(out, { icon = "money", label = "Забрать деньги", sub = "10% комиссия, или жди бесплатной выплаты", value = money(due * 0.9), tint = GOOD, off = due * 0.9 < 1, go = function()
                     local pay = pay_out(0.9)
-                    After.say(if pay > 0 then money(pay) .. " is in your wallet" else "Nothing to pay out yet")
+                    After.say(if pay > 0 then money(pay) .. " в твоём кошельке" else "Пока нечего выплачивать")
                 end })
                 table.insert(out, { icon = "clock", label = "Следующая выплата", value = mmss(payout_timer) })
                 local function flip() auto_post = not auto_post vise.storage.set("auto_post", auto_post) end
-                table.insert(out, { icon = "up", label = "Post new films", value = if auto_post then "Само" else "Спроси меня", side = function() flip() end, go = flip })
+                table.insert(out, { icon = "up", label = "Публиковать новые фильмы", value = if auto_post then "Само" else "Спроси меня", side = function() flip() end, go = flip })
                 local function price(by: number) new_price = (new_price - 1 + by) % 3 + 1 vise.storage.set("new_price", new_price) end
-                table.insert(out, { icon = "tag", label = "Price of new films", value = PRICES[new_price].name, side = price, go = function() price(1) end })
+                table.insert(out, { icon = "tag", label = "Цена новых фильмов", value = PRICES[new_price].name, side = price, go = function() price(1) end })
             end
             return out
         end,
@@ -2560,10 +2560,10 @@ if okKit then
             if p == "home" then
                 local now, total = 0, 0
                 for _, v in videos do now += rate(v) total += v.views end
-                hero(ui, "people", "SUBSCRIBERS", short_num(subs), string.format("%s views, +%s a minute", short_num(total), short_num(now * 60)))
+                hero(ui, "people", "SUBSCRIBERS", short_num(subs), string.format("%s просмотров, +%s в минуту", short_num(total), short_num(now * 60)))
                 return 356, 7
             elseif p == "money" then
-                ui.tiles(128, { { "money", "Not paid yet", money(due) }, { "money", "Paid so far", money(ad_total) } })
+                ui.tiles(128, { { "money", "Еще не выплачено", money(due) }, { "money", "Выплачено пока", money(ad_total) } })
                 ui.part("tile", 24, 252, ui.W - 48, 300)
                 ui.text("Последние выплаты", 48, 268, 26, ui.C.DIM, "bold")
                 local top = 1
@@ -2572,7 +2572,7 @@ if okKit then
                     local h = math.max(3, v / top * 180)
                     ui.box(48 + (i - 1) * 44, 530 - h, 32, h, if i == #payouts then ui.C.GOLD else ui.C.ACC)
                 end
-                if #payouts == 0 then ui.text("Здесь появится твоя первая выплата", ui.W / 2, 390, 27, ui.C.DIM, nil, "center") else ui.text("Best " .. money(top), ui.W - 48, 268, 26, ui.C.TEXT, "bold", "right") end
+                if #payouts == 0 then ui.text("Здесь появится твоя первая выплата", ui.W / 2, 390, 27, ui.C.DIM, nil, "center") else ui.text("Лучший " .. money(top), ui.W - 48, 268, 26, ui.C.TEXT, "bold", "right") end
                 return 566, 4
             end
             return 128, 9
@@ -2594,10 +2594,10 @@ end
 
 -- KZIOX Mods menu (keyboard)
 local function hub_rows()
-    vise.events.emit("kz_hub:add", { id = "films_accept", label = "Accept the current offer", group = "Leonida Films" })
-    vise.events.emit("kz_hub:add", { id = "films_next", label = "Next offer", group = "Leonida Films" })
-    vise.events.emit("kz_hub:add", { id = "films_goto", label = "Go to the set (next to your co-star)", group = "Leonida Films" })
-    vise.events.emit("kz_hub:add", { id = "films_cancel", label = "Cancel the booked shoot", group = "Leonida Films" })
+    vise.events.emit("kz_hub:add", { id = "films_accept", label = "Принять текущее предложение", group = "Leonida Films" })
+    vise.events.emit("kz_hub:add", { id = "films_next", label = "Следующее предложение", group = "Leonida Films" })
+    vise.events.emit("kz_hub:add", { id = "films_goto", label = "Идти на площадку (рядом с партнёром)", group = "Leonida Films" })
+    vise.events.emit("kz_hub:add", { id = "films_cancel", label = "Отменить забронированную съёмку", group = "Leonida Films" })
 end
 vise.events.on("kz_hub:hello", function()
     hub_rows()
@@ -2629,8 +2629,8 @@ do
         local done = k >= 1
         local cr, cg, cb = 0.98, 0.78, 0.36
         if done then cr, cg, cb = 0.41, 0.87, 0.59 elseif wait ~= nil then cr, cg, cb = 0.96, 0.36, 0.38 end
-        local line = if wait ~= nil then string.format("Start again within %d s, %s still needed", math.ceil(wait), mmss(need - t))
-            elseif done and shoot then "Finish whenever you like, " .. mmss(t) else string.format("%s of %s", mmss(t), mmss(need))
+        local line = if wait ~= nil then string.format("Начать заново в течение %d с, ещё нужно %s", math.ceil(wait), mmss(need - t))
+            elseif done and shoot then "Заканчивай когда хочешь, " .. mmss(t) else string.format("%s of %s", mmss(t), mmss(need))
         rect(0, 0, 430, 62, 0.07, 0.05, 0.10, 0.84)
         text(12, 9, if wait ~= nil then "STOPPED" elseif done and shoot then "ПОНЯТНО" elseif done then "GOAL" elseif shoot then "REC" else "TIME", cr, cg, cb)
         text(90, 9, line, 0.93, 0.92, 0.97)
@@ -2682,7 +2682,7 @@ vise.on_tick(function(dt: number)
             if offers[offer_i] ~= nil then notify(offer_text(offers[offer_i]), 7) end
         elseif a == "films_goto" then
             if job == nil then
-                notify("No shoot booked. Accept one in the Leonida Films app first.", 4)
+                notify("Съёмка не забронирована. Сначала прими её в приложении Leonida Films.", 4)
             else
                 local j = job :: Job
                 local tx, ty, tz = j.x, j.y, j.z
@@ -2707,7 +2707,7 @@ vise.on_tick(function(dt: number)
             leave_studio()
         elseif a == "films_cancel" and job ~= nil then
             end_job("cancelled")
-            notify("Shoot cancelled.", 3)
+            notify("Съёмка отменена.", 3)
         end
     end
     tick_who(step)
@@ -2726,12 +2726,12 @@ vise.on_tick(function(dt: number)
         After.tick(step)
     end
     if scene_active and not (job ~= nil and (job :: Job).phase == "filming") then
-        if free_t == nil then log("scene started (no shoot): timer on") end
+        if free_t == nil then log("сцена началась (без брони): таймер вкл") end
         local before = free_t or 0
         free_t = before + step
         if before < free_goal and before + step >= free_goal then notify("Таймер: ты достиг " .. mmss(free_goal) .. ".", 4) end
     elseif free_t ~= nil then
-        log("scene over after " .. mmss(free_t :: number))
+        log("сцена окончена после " .. mmss(free_t :: number))
         free_t = nil
     end
     tick_player(step)
@@ -2742,7 +2742,7 @@ vise.on_tick(function(dt: number)
     offer_refresh -= step
     if offer_refresh <= 0 and job == nil then
         refresh_offers()
-        notify("Leonida Films: new job offers are in. Check the app.", 5)
+        notify("Leonida Films: новые предложения работы. Загляни в приложение.", 5)
     end
 
     if cast ~= nil then
@@ -2783,4 +2783,4 @@ vise.on_unload(function()
     end
 end)
 
-log(string.format("v1.4 loaded. %s, fame %d, %d jobs, $%d earned.", fame_title(), fame, jobs_done, earned))
+log(string.format("v1.4 загружен. %s, слава %d, %d работ, заработано $%d.", fame_title(), fame, jobs_done, earned))

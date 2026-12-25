@@ -7,17 +7,17 @@ export type Ctx = {
     load: (string) -> { any }, save: (string, { any }) -> (), tell: (string) -> (), quiet: () -> boolean,
 }
 local TOOK = { -- first the one who gets the part, then the one who had it
-    "%s took a lead role from %s. The ink wasn't dry.", "%s outbid %s for a part. By one dollar.", "%s is in, %s is out. The studio blames the schedule.",
-    "%s had lunch with a producer. %s lost a role over dessert.", "%s showed up at %s's audition. And got it.", "%s got the script first. %s got the news second.",
-    "%s now has the trailer with the window. %s had it on Monday.", "%s replaced %s two days before the shoot.",
+    "%s отобрал(а) главную роль у %s. Чернила ещё не высохли.", "%s перебил(а) %s ставку за роль. На один доллар.", "%s внутри, %s вне. Студия винит расписание.",
+    "%s обедал с продюсером. %s потерял(а) роль из-за десерта.", "%s явился(ась) на прослушивание %s. И получил(а) роль.", "%s первым(ая) получил(а) сценарий. %s вторым(ая) получил(а) новости.",
+    "Теперь у %s гримёрка с окном. У %s она была в понедельник.", "%s заменил(а) %s за два дня до съёмок.",
 }
 local SAID = { -- something in between, no harm done
-    "%s, asked about %s: \"Who?\"", "%s купил(а) билборд напротив дома %s.", "%s sent %s a cactus. No card.", "%s and %s wore the same jacket. Neither went home to change.",
-    "%s unfollowed %s. Then followed again, to be seen unfollowing.", "%s says %s is \"a very brave actor\".", "%s parked in %s's spot at the studio. All week.",
+    "%s, спросили про %s: \"Кто?\"", "%s купил(а) билборд напротив дома %s.", "%s отправил(а) %s кактус. Без открытки.", "%s и %s пришли в одинаковых куртках. Никто не поехал переодеться.",
+    "%s отписался(ась) от %s. Потом подписался(ась) снова, чтобы это заметили.", "%s говорит, что %s — \"очень смелый актёр\".", "%s припарковался(ась) на месте %s у студии. На всю неделю.",
 }
-local AHEAD = { "%s moves ahead of %s in the race for the Neon Palm.", "%s overtakes %s. The bookmakers are awake.", "New leader in the feud: %s passes %s." }
-local HIT = { "%s with %s and %s is the talk of the town.", "Critics stood up for %s, with %s and %s." }
-local FLOP = { "%s with %s and %s opened to four people. One was asleep.", "%s: %s and %s would like you to forget it." }
+local AHEAD = { "%s обгоняет %s в гонке за Neon Palm.", "%s обгоняет %s. Букмекеры проснулись.", "Новый лидер вражды: %s обходит %s." }
+local HIT = { "%s с %s и %s — тема города.", "Критики заступились за %s, с %s и %s." }
+local FLOP = { "%s с %s и %s открылись для четырёх человек. Один спал.", "%s: %s и %s хотели бы чтобы ты забыл(а) это." }
 local MAX_NEWS = 14
 
 function M.new(c: Ctx): any
@@ -151,7 +151,7 @@ function M.new(c: Ctx): any
             local x, y = won[f.a] or 0, won[f.b] or 0
             if x ~= y then
                 local w, l = if x > y then f.a else f.b, if x > y then f.b else f.a
-                add("career", string.format("%s beat %s at the Neon Palms. That feud is settled. For now.", name(w), name(l)))
+                add("career", string.format("%s обыграл(а) %s на Neon Palms. Эта вражда улажена. Пока.", name(w), name(l)))
             end
         end
         S.new_season()

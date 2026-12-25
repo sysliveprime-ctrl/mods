@@ -38,7 +38,7 @@ function M.get(path: string, name: string): any
         return p
     end
     wait[path] = clock + 1.5
-    if not said then said = true vise.log("kz_pic: no room for " .. path .. " yet: " .. tostring(if ok then why else key)) end
+    if not said then said = true vise.log("kz_pic: no room for " .. path .. " ещё нет: " .. tostring(if ok then why else key)) end
     return nil
 end
 function M.drop(path: string)

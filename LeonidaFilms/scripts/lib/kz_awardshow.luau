@@ -10,7 +10,7 @@ local Lines = require("kz_awardlines")
 local Wardrobe = require("kz_wardrobe")
 M.late = Wardrobe.late -- every tick, also between the shows
 local X0, Y0, Z = -491.7, 700.7, 3.1 -- the spots below are metres from the front door; Z is a person on the lower floor
-M.PLACE = { x = X0 - 7.3, y = Y0 - 19.5, z = Z, name = "Galina Opera House" }
+M.PLACE = { x = X0 - 7.3, y = Y0 - 19.5, z = Z, name = "Оперный театр Галины" }
 -- The foyer becomes a theatre for the evening: a red curtain and a stage in front of the glass doors, rows of seats with an
 -- aisle, and black drapes behind the last row. The stage looks north; the hall looks south.
 local STAGE = { -5.0, -20.25 }
@@ -225,7 +225,7 @@ function M.new(ctx: Ctx, cats: { any }, noms: any, done: (boolean) -> ())
         H.teleport_entity(p, x, y, Z - 0.45, math.pi)
         if type(anim) == "table" and anim.play ~= nil then
             local ok, res = pcall(anim.play, p, if woman then SIT_W else SIT_M, "base", { loop = true, blend_in = 0, blend_out = 0.1, start_phase = math.random(), block_ik = true, ik_flags = 1 })
-            if S.sat == nil then S.sat = true ctx.log("awards: sitting down: " .. (if ok and type(res) == "table" then tostring(res.status) else tostring(res))) end
+            if S.sat == nil then S.sat = true ctx.log("премия: садятся: " .. (if ok and type(res) == "table" then tostring(res.status) else tostring(res))) end
         else
             ctx.hold(p, false)
             call("TASK::TASK_START_SCENARIO_AT_POSITION", "h,u32,v3,f32,i32,b,b,i32,f32,b->", p, SIT, x, y, Z - 0.45, math.pi, -1, true, true, 0, -1.0, false)
@@ -294,7 +294,7 @@ function M.new(ctx: Ctx, cats: { any }, noms: any, done: (boolean) -> ())
     local function call_in(key: any, model: string, s: { number }, h: number, outfit: number?)
         local x, y = off(s[1], s[2])
         cast:spawn_async({ model = model, x = x, y = y, z = Z, heading = h, snap_ground = false, mission_entity = true, block_non_temp_events = true, behavior = "none", tag = "awards", timeout_ms = 9000 }, function(p: string?, err: string?)
-            if p == nil then ctx.log("awards: a guest couldn't come: " .. tostring(err)) return end
+            if p == nil then ctx.log("премия: гость не смог прийти: " .. tostring(err)) return end
             if over then pcall(cast.delete, cast, p) return end
             peds[key] = p
             call("PED::SET_BLOCKING_OF_NON_TEMPORARY_EVENTS", "h,b->", p, true)
@@ -600,7 +600,7 @@ function M.new(ctx: Ctx, cats: { any }, noms: any, done: (boolean) -> ())
                 local me = H.player_ped()
                 if me ~= nil then sit_me() end
                 cut(-4.0, -18.6, 4.9, -11.5, -6.0, 6.2, 62, -0.12, 0.05, 0.02)
-                draw = { kind = "title", line = "The guests are arriving" }
+                draw = { kind = "title", line = "Гости прибывают" }
                 sound("opening.wav", 0.75)
                 evening_time()
             end
@@ -608,12 +608,12 @@ function M.new(ctx: Ctx, cats: { any }, noms: any, done: (boolean) -> ())
             local here = 0
             for _ in peds do here += 1 end
             if (here >= #wanted and set_ready and closet.idle() and t > 9) or t > 34 then
-                ctx.log(string.format("awards: %d of %d guests are here, %d of %d things on the set, %d old ones cleared", here, #wanted, set_count, #THINGS_NOW, swept))
-                if not set_ready then local m = {} for _, o in THINGS_NOW do if not o.down then m[o.m] = (m[o.m] or 0) + 1 end end for k, n in m do ctx.log("awards: missing " .. n .. " x " .. (if k == TV then "the big screen" else k)) end end
+                ctx.log(string.format("премия: %d из %d гостей здесь, %d из %d предметов на площадке, %d старых убрано", here, #wanted, set_count, #THINGS_NOW, swept))
+                if not set_ready then local m = {} for _, o in THINGS_NOW do if not o.down then m[o.m] = (m[o.m] or 0) + 1 end end for k, n in m do ctx.log("премия: нет " .. n .. " x " .. (if k == TV then "большой экран" else k)) end end
                 cheer(nil, false)
                 if peds.host ~= nil and vise.native.handle_valid(peds.host) then put(peds.host, HOST, TURN) stand(peds.host) end -- not on top of the lectern
                 at_host()
-                draw = { kind = "line", who = "Your host", text = "Good evening, Leonida! No speeches over ten seconds, please." }
+                draw = { kind = "line", who = "Твой ведущий", text = "Добрый вечер, Леонида! Речи дольше десяти секунд, пожалуйста." }
                 sound("clap.wav", 0.7)
                 to("hello")
             end
@@ -866,7 +866,7 @@ function M.new(ctx: Ctx, cats: { any }, noms: any, done: (boolean) -> ())
         elseif d.kind == "noms" and S.board and #d.list > 0 and #d.list[1].who == 0 then -- the big screen has it
         elseif d.kind == "noms" then
             img("card.png", 270, 416, 1100, 337)
-            text("THE NOMINEES", 820, 432, 22, SOFT, 0.5)
+            text("НОМИНАНТЫ", 820, 432, 22, SOFT, 0.5)
             text(string.upper(d.name), 820, 458, 40, GOLD, 0.5, 800)
             local n = #d.list
             for i, q in d.list do
@@ -904,11 +904,11 @@ function M.new(ctx: Ctx, cats: { any }, noms: any, done: (boolean) -> ())
             local a = ease(k / 0.6) * math.clamp(6 - k, 0, 1)
             if a > 0 then
                 text("ПОСЛЕ ВЕЧЕРИНКИ", 728, 330, 110, GOLD, 0.5, nil, a)
-                text("Thank you, Leonida. See you next season.", 728, 490, 34, WHITE, 0.5, nil, a)
+                text("Спасибо, Леонида. Увидимся в следующем сезоне.", 728, 490, 34, WHITE, 0.5, nil, a)
             end
         elseif d.kind == "end" then
             img("card.png", 178, 200, 1100, 440)
-            text("TONIGHT'S WINNERS", 728, 218, 44, GOLD, 0.5)
+            text("СЕГОДНЯШНИЕ ПОБЕДИТЕЛИ", 728, 218, 44, GOLD, 0.5)
             for i, w in d.list do
                 local y = 284 + (i - 1) * 52
                 text(w.cat.name, 270, y + 6, 24, SOFT, 0, 330)
@@ -921,7 +921,7 @@ function M.new(ctx: Ctx, cats: { any }, noms: any, done: (boolean) -> ())
                 if (q <= 26 or d.kind == "winner") and b[2] > -10 and b[2] < 830 then local c = C[b[5]] rect(b[1], b[2], 4 + 5 * math.abs(math.sin(total * 5 + b[4])), 8, c, 0.95) end
             end
         end
-        if k > 1 and d.kind ~= "envelope" and d.kind ~= "title" then rect(1306, 84, 126, 38, { 0.07, 0.03, 0.12 }) rect(1306, 84, 3, 38, GOLD) text("Cross: next", 1370, 91, 20, SOFT, 0.5) end
+        if k > 1 and d.kind ~= "envelope" and d.kind ~= "title" then rect(1306, 84, 126, 38, { 0.07, 0.03, 0.12 }) rect(1306, 84, 3, 38, GOLD) text("Крест: далее", 1370, 91, 20, SOFT, 0.5) end
     end
     -- what the big screen shows; same units as above
     local function board()
@@ -983,15 +983,15 @@ function M.new(ctx: Ctx, cats: { any }, noms: any, done: (boolean) -> ())
             local ok, id = call("GRAPHICS::_ALLOCATE_RENDER_TARGET", "i32,i32,i32,b->i32", BOARD, BOARD, 28, false)
             if not ok or type(id) ~= "number" or id <= 0 then -- none left: the show goes on, and asks again
                 S.board_next = total + 1
-                if S.board_try == 1 or S.board_try == 20 then ctx.log("awards: no surface for the big screen (" .. tostring(id) .. "), asking again") end
+                if S.board_try == 1 or S.board_try == 20 then ctx.log("awards: no surface for the big screen (" .. tostring(id) .. "), спрашиваем снова") end
                 return
             end
-            ctx.log(string.format("awards: big screen surface %d, %d wide, try %d", id, BOARD, S.board_try))
+            ctx.log(string.format("премия: поверхность большого экрана %d, ширина %d, пробуем %d", id, BOARD, S.board_try))
             board_id = id
         end
         board_n += 1
         if board_n > 3 then call("GRAPHICS::_UPDATE_RENDER_TARGET_ON_ENTITY", "h,i32,i32->i32", tv, 0, board_id) end
-        if board_n == 10 then S.board = true ctx.log("awards: the big screen is on") end
+        if board_n == 10 then S.board = true ctx.log("премия: большой экран включён") end
         if board_n > 6 and board_n % 3 ~= 0 then return end -- the picture stays; ten times a second is plenty
         local ow, oh, was = Draw.width(), Draw.height(), ui_scale
         Draw.set_screen(BOARD, BOARD)
@@ -1003,7 +1003,7 @@ function M.new(ctx: Ctx, cats: { any }, noms: any, done: (boolean) -> ())
         call("HUD::SET_TEXT_RENDER_ID", "i32->", if type(screen) == "number" then screen else 0)
         Draw.set_screen(ow, oh)
         ui_scale = was
-        if not ok and S.board_said == nil then S.board_said = true ctx.log("awards: big screen: " .. tostring(e)) end
+        if not ok and S.board_said == nil then S.board_said = true ctx.log("премия: большой экран: " .. tostring(e)) end
     end
     -- once every tick
     function S.paint(dt: number)
