@@ -161,6 +161,58 @@ local TW, TH = Kit.width, Kit.height
 local ICONS: { [string]: { number } } = Kit.icons or {}
 local glyph_index: { { [number]: number } } = {}
 
+-- Cyrillic fallback: a picture of the Russian letters (lib/letters_rus_cyr.png,
+-- same sheet as the Dirty Work page: cells 52x104, 19 columns, rows at 0/104/208/312).
+-- The game's own atlas is Latin-only, so every Cyrillic letter is drawn from here
+-- instead of falling back to "?".
+local CYR_SHEET_W, CYR_SHEET_H = 52, 104
+local CYR_COLS = 19
+local CYR_Y = { [0] = 0, 104, 208, 312 }
+local CYR_ORDER = { "А", "Б", "В", "Г", "Д", "Е", "Ж", "З", "И", "Й", "К", "Л", "М", "Н", "О", "П", "Р", "С", "Т", "У", "Ф", "Х", "Ц", "Ч", "Ш", "Щ", "Ъ", "Ы", "Ь", "Э", "Ю", "Я", "Ё",
+	"а", "б", "в", "г", "д", "е", "ж", "з", "и", "й", "к", "л", "м", "н", "о", "п", "р", "с", "т", "у", "ф", "х", "ц", "ч", "ш", "щ", "ъ", "ы", "ь", "э", "ю", "я", "ё" }
+local CYR_W = { ["А"] = 0.885, ["Б"] = 0.712, ["В"] = 0.731, ["Г"] = 0.615, ["Д"] = 0.865, ["Е"] = 0.712, ["Ж"] = 0.885, ["З"] = 0.712, ["И"] = 0.731, ["Й"] = 0.731,
+	["К"] = 0.769, ["Л"] = 0.75, ["М"] = 0.769, ["Н"] = 0.712, ["О"] = 0.75, ["П"] = 0.712, ["Р"] = 0.731, ["С"] = 0.712, ["Т"] = 0.788, ["У"] = 0.846,
+	["Ф"] = 0.769, ["Х"] = 0.846, ["Ц"] = 0.769, ["Ч"] = 0.712, ["Ш"] = 0.769, ["Щ"] = 0.808, ["Ъ"] = 0.827, ["Ы"] = 0.75, ["Ь"] = 0.712, ["Э"] = 0.712,
+	["Ю"] = 0.788, ["Я"] = 0.75, ["Ё"] = 0.712,
+	["а"] = 0.654, ["б"] = 0.692, ["в"] = 0.673, ["г"] = 0.5, ["д"] = 0.827, ["е"] = 0.654, ["ж"] = 0.865, ["з"] = 0.596, ["и"] = 0.692, ["й"] = 0.692,
+	["к"] = 0.712, ["л"] = 0.731, ["м"] = 0.731, ["н"] = 0.673, ["о"] = 0.692, ["п"] = 0.673, ["р"] = 0.731, ["с"] = 0.596, ["т"] = 0.654, ["у"] = 0.75,
+	["ф"] = 0.769, ["х"] = 0.769, ["ц"] = 0.75, ["ч"] = 0.635, ["ш"] = 0.769, ["щ"] = 0.808, ["ъ"] = 0.808, ["ы"] = 0.75, ["ь"] = 0.635, ["э"] = 0.577,
+	["ю"] = 0.788, ["я"] = 0.712, ["ё"] = 0.654 }
+local CYR_INDEX: { [number]: number } = {}   -- utf8 code -> sheet index
+for k, L in ipairs(CYR_ORDER) do
+	local bytes = { L:byte(1, -1) }
+	local code = if #bytes == 2 then (bytes[1] - 192) * 64 + (bytes[2] - 128)
+		elseif #bytes == 3 then (bytes[1] - 224) * 4096 + (bytes[2] - 128) * 64 + (bytes[3] - 128)
+		else 0 end
+	if code ~= 0 then
+		CYR_INDEX[code] = k - 1
+	end
+end
+local CYR_TRACK = 0.012
+local cyr_key, cyr_hash, cyr_asked = nil, 0, 0
+local function cyr_ready()
+	if cyr_key ~= nil then return true end
+	if cyr_asked > 0 then return false end
+	cyr_asked = 1
+	local g = vise and (vise :: any).gameui
+	local load = if type(g) == "table" then g.picture_load else nil
+	if type(load) ~= "function" then return false end
+	local ok, k, why = pcall(load, "lib/letters_rus_cyr.png", "ui_kit_letters_rus")
+	if ok and type(k) == "string" then
+		cyr_key, cyr_hash = k, vise.joaat("ui_kit_letters_rus")
+		log("cyrillic letters sheet loaded from lib/letters_rus_cyr.png")
+		return true
+	end
+	cyr_asked = 0   -- try again next second
+	return false
+end
+local function cyr_uv(k: number): (number, number, number, number)
+	local row = math.floor(k / CYR_COLS)
+	local v0 = CYR_Y[row] or 0
+	return (k % CYR_COLS) * CYR_SHEET_W / 1024, v0 / 1024,
+		((k % CYR_COLS) + 1) * CYR_SHEET_W / 1024, (v0 + CYR_SHEET_H) / 1024
+end
+
 local function index_glyphs()
     glyph_index = {}
     for f, font in ipairs(Text.fonts) do
@@ -968,8 +1020,15 @@ local function utf8_char(code: number): string
 end
 
 local function advance(fi: number, font: any, code: number): number
-    local i = glyph_index[fi][code] or glyph_index[fi][63]
-    return if i ~= nil then font.glyphs[i + 6] else font.size * 0.5
+    local i = glyph_index[fi][code]
+    if i ~= nil then
+        return font.glyphs[i + 6]
+    end
+    if code >= 0x0400 and code <= 0x045F and CYR_INDEX[code] ~= nil then
+        -- Cyrillic width comes from the letter sheet table (same units as the Dirty Work page).
+        return font.size * ((CYR_W[utf8_char(code)] or 0.7) + CYR_TRACK)
+    end
+    return font.size * 0.5
 end
 
 -- Width of a line of text at a size (UI units).
@@ -1075,7 +1134,7 @@ local function draw_codes(cs: { number }, fi: number, font: any, x: number, y: n
     local map = glyph_index[fi]
     local pen = x
     for _, code in ipairs(cs) do
-        local i = map[code] or map[63]
+        local i = map[code]
         if i ~= nil then
             local gx, gy, gw, gh, xoff, adv = g[i + 1], g[i + 2], g[i + 3], g[i + 4], g[i + 5], g[i + 6]
             if code ~= 32 and code ~= 0xA0 then
@@ -1083,6 +1142,16 @@ local function draw_codes(cs: { number }, fi: number, font: any, x: number, y: n
                     gx / TW, gy / TH, (gx + gw) / TW, (gy + gh) / TH, nil, "glyph")
             end
             pen += adv * scale + (tracking or 0)
+        elseif code >= 0x0400 and code <= 0x045F and cyr_ready() then
+            -- Cyrillic: the game's atlas has no such glyph, draw it from the letter sheet.
+            local k = CYR_INDEX[code]
+            local u1, v1, u2, v2 = cyr_uv(k)
+            local wch = (CYR_W[utf8_char(code)] or 0.7) * scale
+            piece(cyr_key, cyr_hash, pen, y, wch * CYR_SHEET_H / CYR_SHEET_W, CYR_SHEET_H / CYR_SHEET_W * scale, c,
+                u1, v1, u2, v2, nil, "glyph")
+            pen += (wch + (tracking or 0)) + CYR_TRACK * scale
+        else
+            pen += font.size * 0.5 * scale + (tracking or 0)
         end
     end
 end
