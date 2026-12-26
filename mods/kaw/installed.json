@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "packages": {},
+  "packages2": {
+    "phoneunlock": {
+      "needs": 2,
+      "title": "Phone unlock (the home screen scrolls)",
+      "version": "0.2.0"
+    }
+  },
+  "targets": {
+    "data.rpf": {
+      "checks": [
+        {
+          "entry": "f1a2138fa194fa06",
+          "hash": "8c342a3ea26545ec",
+          "nested": "data/ui/ui_content.rpf"
+        }
+      ],
+      "fp": "485478624:4e1ea116f7589dbc:d67ce2ff815f4c58",
+      "origin": "inplace"
+    }
+  }
+}

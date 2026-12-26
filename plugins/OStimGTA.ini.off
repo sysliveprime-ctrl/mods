@@ -1,0 +1,119 @@
+; OStimGTA.ini — Configuration for OStimGTA.asi (Grand Theft Auto VI 1.0.2.1 / ViceHook)
+; Ergonomic 65% keyboard defaults (NO Numpad; zero conflicts with VODKA / Kerosene / BodyDetails / ViceHook)
+; Key values accept VK_* names (VK_OEM_1, VK_END, ...), single letters (K, L, P), or hex codes (0xBA).
+
+[Keys]
+keyMenuStart=VK_OEM_1 ; ';' (RU 'Ж') - tap: menu/2P start, hold 1.0s: solo
+keyEndScene=VK_END ; End - end active scene
+keyFreeCam=VK_OEM_7 ; ''' (RU 'Э') - toggle FreeCam
+keySpeedDown=VK_OEM_COMMA ; ',' - decrease animation speed
+keySpeedUp=VK_OEM_PERIOD ; '.' - increase animation speed
+keyAlignMenu=VK_OEM_2 ; '/' - open 6-DOF Alignment Editor
+keySearchMenu=K ; K - scene search browser (in-scene)
+keyAutoMode=L ; L - toggle Auto-Mode (in-scene)
+keyPullout=P ; P - pullout / climax action (in-scene)
+keyToggleHud=VK_OEM_MINUS ; '-' - toggle HUD overlay
+keyCinematicCam=C ; C - cycle Cinematic Camera Director / First-Person POV (in-scene)
+keyHideAllUi=H ; H - hide/show ALL OStim UI (menus + HUD + hints)
+
+[Gameplay]
+language=auto
+resetPositionOnEnd=true
+enablePenetrationAim=true
+maxPartnerScaleChange=0.08
+autoScaleActors=true
+enableContactIK=true
+useContactTracks=true
+enableHeadIK=true
+enableLegIK=true
+enableBodyPhysics=true
+bodyPhysicsStrength=1.00
+enablePPA=true
+ppaStrength=1.00
+enableBreathingAndSpasms=true
+enableHairBaldFix=false
+npcSearchRadius=12.0
+furnitureSearchRadius=6.0
+autoUseFurniture=false
+
+[Undressing]
+autoUndress=true
+undressAtStart=false
+partialUndressing=true
+applyAnatomy=true
+redressOnEnd=true
+noDirt=true ; keep scene actors clean (wash ground dirt + blood; tattoos/makeup/wetness untouched)
+
+[Appearance]
+rememberAppearance=false
+femaleNipples=true
+femaleAreolaStyle=-1
+femaleGenitals=true
+femaleGenitalPack=-1
+femalePubicStyle=-1
+maleGenitals=true
+malePubicStyle=-1
+
+[Excitement]
+maleExcitementMult=1.00
+femaleExcitementMult=1.00
+excitementDecayRate=0.35
+postOrgasmExcitement=15.0
+climaxDurationSec=5.0
+useAutoClimaxAnims=true
+enableAfterglow=true
+enableClimaxAhegao=true
+enableEdging=false
+enableClimaxSlowMo=false
+endOnPlayerOrgasm=false
+endOnAllOrgasm=false
+
+[AutoMode]
+enableAutoModeDefault=false
+autoSpeedControl=true
+autoModeAnimDurationSec=20.0
+autoModeForeplayThreshold=35.0
+autoModeForeplayDurationSec=16.0
+autoModePullout=true
+autoModePulloutThreshold=88.0
+
+[Audio]
+enableAudio=true
+audioVolume=0.75
+moanVolume=1.00
+sfxVolume=1.00
+moanIntervalScale=1.00
+enableStrokeFoley=true
+
+[Facial]
+enableFacial=true
+useNativeMood=true
+facialIntensity=1.00
+useJsonExpressions=true
+enableAutoEyeContact=true
+
+[Camera]
+freeCamAutoOnStart=false
+freeCamStartOrbit=false
+freeCamSpeed=3.00
+freeCamFov=55.0
+cinematicAutoOnStart=false
+cinematicCutIntervalSec=9.0
+cinematicClimaxFocus=true
+cinematicHandheld=0.70
+cinematicWallAvoid=true
+
+[HUD]
+showExcitementBars=true
+matchBarColorToGender=false
+showKeyHints=true
+
+[Compatibility]
+allowSignatureResolve=false ; RISKY: run on an unknown game build if all core addresses are found
+dumpSignatureBytes=false ; debug: write OStimGTA_signature_bytes.txt once (known build only)
+hairClothFix=0 ; EXPERIMENTAL: hair sinking through the head: 0 = off, 1 = log only (changes nothing), 2 = fix
+poseRecord=false ; debug: record helper bones outside scenes to OStimGTA_pose_rec.csv
+
+[Paths]
+; Leave empty to auto-detect (<dllDir>\OStimGTA, then dev fallback)
+dataDir=

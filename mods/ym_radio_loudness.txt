@@ -1,0 +1,11 @@
+# vi_radio: loudness of Spotify local files (LUFS, seconds measured, measured from the file or while it played, title, artist, album). Delete a line (or the file) to measure again.
+-15.20	217.6	live	Бабочка	L-Jane	Бабочка
+-17.96	226.0	live	Взгляни на небо	Дыши	Взгляни на небо
+-16.12	116.8	live	КИС Ю	NEXTIME, Даник	КИНУЛА / КИС Ю
+-20.58	215.9	live	Люблю тебя	Петлюра	Скорый поезд
+-16.04	212.6	live	МОЙ РАЙ	МакSим	МОЙ РАЙ
+-15.16	222.1	live	Младшая сестра	Дора	Младшая сестра
+-14.93	196.1	live	Мы все куда-то опоздали	GUT1K	Мы все куда-то опоздали
+-11.75	162.8	live	По барабану	Сергей Завьялов, IL'GIZ	По барабану
+-14.97	183.3	live	Танцевали	SowCon, lampa4ka, свои люди	Танцевали
+-14.25	167.3	live	Туфли на каблуках	IL'GIZ	Туфли на каблуках

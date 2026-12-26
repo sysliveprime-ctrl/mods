@@ -1,0 +1,31 @@
+BriansMarina: version 1.2.4 starting.
+ViceHook present
+VISE present
+[nmvi] client menus will be built when the game loads its stock menus
+Marina: resource registration ready.
+Marina: using the active UI owner for phone and notices.
+BriansMarina: game timer callback installed.
+[nmvi] client marina: built 6 screens from 13 stock entries, all hashes match
+[nmvi] composed phone app personal_vessel
+[nmvi] composed client marina: resource=marina_services route=to_brians_marina channels=MARINA contextual screens=5
+[nmvi] flow written: 1 client(s), 20212 bytes
+[nmvi] menu build finished in 109 ms: shop=ready phone=ready
+[nmvi] composed menu installed: NativeUI shop key=ab1eae3a slot=317156 before=00e20308 after=00000011 raw=17 verified=1
+[nmvi] composed menu installed: NativeUI shop key=ad589263 slot=317171 before=00e20311 after=00000013 raw=19 verified=1
+Hooks: first game calls after 38 s. game timer: BriansMarina.dll > ViceHook.dll > Motels.dll > game
+BriansMarina: game script context selected.
+[NMVI 0] Framework initialized (NMVI client ABI 1, composition ABI 1).
+[NMVI 0] Compatibility: shop entry guards passed.
+Marina: NMVI contextual shop bound.
+[NMVI 0] Phone t=1024995609 foreground=1 UI ready=1
+[NMVI 0] Phone personal_vessel icon from the mod's own folder.
+[NMVI 0] Phone personal_vessel tile=4c415008 status=7 (nonzero id may be queued).
+[NMVI 0] Phone t=1025000484 poll status=0
+[NMVI 0] Phone t=1025000484 open=0 query=0 foreground=1
+BriansMarina: game script context selected.
+Brian's Marina: opening balances wallet=c0000003 checking=0 pools=[364,3180,0,0,0]
+Marina: slot 1 field=b4e2a49d index=0 Empty
+Marina: slot 2 field=0108e9d8 index=0 Empty
+Marina: slot 3 field=d38a6558 index=0 Empty
+Marina: slot 4 field=3da6364a index=0 Empty
+Marina: slot 5 field=a751a9cd index=0 Empty

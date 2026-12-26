@@ -1,0 +1,462 @@
+CONTRACTOR for GTA VI (VISE, on VODKA)
+======================================
+Hit contracts as an app on the game's phone. Made for game build 1.0.2.1 and VISE 0.5.0,
+installed beside vodka.exe. Every path below is inside VODKA's own folder, the one vodka.exe
+is in. It was written and played on LarpCity; on VODKA it has been installed and its files
+checked, but see the install folder's README.txt for what has been tried in the game.
+
+
+HOW IT PLAYS
+------------
+Take the game's phone out. "CONTRACTOR" joins the game's own prompts at the bottom right, on
+the right bumper (RB / R1). On the keyboard that bumper is VODKA's RB: Q, or mouse button 5
+(bindings.ini, or F10 -> Controls in the game; if you change RB there, change keys_open in
+contractor.luau to match). The phone comes out on the D-pad's up: the Up arrow. Press RB and
+the app is on the phone. With VISE 0.5.0 the app also has its own tile among the phone's apps
+on the home screen, a green cicada: choose it to open the app (tile = false turns it off).
+In a vehicle you can still accelerate and steer with the app open: there the list is the
+mod's own (the rows on the phone's screen; the d-pad or the arrows, A or Enter, B or Backspace),
+and only the game's other buttons are held (drive_list = false: the game's list there too,
+which stops the car's controls):
+
+  * The app's first page is a choice: STORY MODE (the chain, below), CONTRACTS, RECORD and
+    MORE. CONTRACTS is the kinds of work, each with its own pixel picture: HITS (a
+    pistol), STEALTH (a knife), KIDNAPPINGS & INTERROGATIONS (handcuffs), LONG SHOTS (a
+    scope), DRIVE-BYS (a car), AT SEA (yacht parties and speedboat chases), then RECORD. The display shows each kind's picture, how many
+    of its files you have closed and what the work is. A kind with nothing open yet is
+    ENCRYPTED and says which file opens it. Pick a kind for its files, then BACK.
+  * HITS: ten files, one contract each. Only the first is open; the others read ??????? until the
+    file before them is closed. Each is harder than the last: less time, body armour, a mark
+    who drives, bodyguards, and police the moment it is done, from no stars on the first file
+    to five on the last three. The pay climbs slowly, and the big money is only in the last,
+    hardest files.
+  * The files are worked with the game's own list menu (D-pad up / down, A picks, B goes back;
+    the game holds your other controls while it is open). The phone's display shows the file
+    the list is on.
+  * Pick an open file, then ACCEPT CONTRACT: the app shows CONTRACT ACCEPTED for a few
+    seconds, then the file. The area gets the game's objective marker on the map, and a path on
+    the satnav, as the Drug Dealer mod's drop-offs have. Your own map waypoint is never used:
+    set one and the marker and the path stay. What to do now
+    is said on the game's own objective line at the bottom of the screen ("Get a boat and go
+    to the marked area out at sea.", "Take out Marcus Ibarra.", "Get clear of the body and
+    lose the wanted level."); objective = false at the top of scripts\lib\contractor_yacht.luau
+    switches it off. Within 70 m the mark is picked out of the people there.
+    From then on the game's own objective marker, made red, floats over their head and
+    follows them, on the map too, the same kind of marker the Drug Dealer mod's route to the
+    Plug uses. The game draws it, so it holds at range for scouting or sniping (marker_up
+    and marker_icon in CONFIG change its height and picture). Kill them, get 150 m clear of the body and lose the police. Then you are paid
+    (see below), and the next file decrypts.
+  * With a contract running the app shows it: LOCATE TARGET (the answer is on the app),
+    ABORT CONTRACT.
+  * Nothing stops play. The Contractor's messages and instructions come in the game's help
+    box (top left); what happens in the app is said on the app. (texts = "card" puts the
+    messages on the game's card, top right, instead; this VISE build leaves an empty space
+    on it where a picture goes.)
+  * Aim at the mark (L2 / LT, or the right mouse button) within 40 m and their name shows
+    in the help box for as long as you do.
+  * A closed file can be taken again, at 40% of its price.
+
+RB (or Q) again, or B on the first list, closes the app. B on a kind's list goes back to the
+first one.
+
+MORE, the last row of the first list, holds CONTROLS, DISGUISE TIP, HOW TO PLAY (the work in five
+lines) and ABOUT (the version, and where to report a fault). DISGUISE TIP is a switch: OFF takes
+away the note that names the key for taking someone's clothes when you stand over a body (the
+key still works); it is kept for the next game. CONTROLS sets every key and button of the
+mod: opening the app (a controller button and two keys), the no-phone key (F2), the mark's
+name while aiming (LT and the right mouse button), the disguise held (both sticks and B) and
+the disguise tapped (Y, the floating prompt's button; no key). The floating prompt can only
+show Y: with the tap on another button it is left off and a tip over the body names it. Pick a row, press the
+key or button you want, or two together, and let go: it is kept for the next game (in
+lib\contractor_keys.luau's storage). Backspace sets none, and ten seconds with nothing pressed
+changes nothing. A key that another of the mod's actions has too is shown in red. RESET ALL
+puts them all back as the mod came. The app's prompt on the phone shows the open button when
+the game has a prompt for it (RB, X, Y or the D-pad); for any other the prompt is left off
+and the tile and the button still open the app. The keys in CONFIG at the top of
+contractor.luau (pad_open, keys_open, key_anywhere, aim_keys) and contractor_cover.luau (key,
+pad) are what the mod comes with.
+
+  File  Name             Pays up to Time     Police on the kill
+  01    THE DEBTOR       $1,000     12 min   none
+  02    THE WITNESS      $2,000     11 min   2 stars
+  03    THE COURIER      $3,000     10 min   2 stars
+  04    THE BROKER       $5,000     10 min   3 stars
+  05    THE ENFORCER     $8,000      9 min   3 stars
+  06    THE INFORMANT    $13,000     9 min   4 stars
+  07    THE LIEUTENANT   $20,000     8 min   4 stars
+  08    THE JUDGE        $40,000     8 min   5 stars
+  09    THE KINGPIN      $75,000     7 min   5 stars
+  10    THE ARCHITECT    $150,000    7 min   5 stars
+
+A file's price is what a SILENT ASSASSIN gets; the other ratings get a share of it (THE RATING,
+below). On top: +5% for a kill in the first half of the time, +5% for a kill the game counts as
+a stealth kill, +2% for each contract in a row (up to +10%). A file taken again pays 40%.
+
+THE MARK AND THE DETAIL (VISE 0.5.0 or later): the mark is made for the contract once you are
+within 170 m of the area. They walk the area and stop now and then to take a call (that is
+your window), or drive. Files with a detail have one to three bodyguards walking with them
+(the app's dossier says how many; when Lucia plays, one of them is a woman, a security guard
+of the same kind, so she has clothes to take). Within about 7 m of the mark, seen by the
+detail as a stranger, they tell you to back off; stay there three seconds more, aim at the
+mark where they can see you (within 30 m), or start a fight, and they turn on you while the mark runs (more than 320 m away and they have got
+away). If they see you near the body afterwards, they come for you.
+  * Who a disguise fools: a bodyguard's own clothes make you one of them, and you can walk
+    with the detail. A police uniform gets you close while they are calm. Anyone else's
+    clothes still make you a stranger to them.
+  * The enforcer: with two or more bodyguards, the first is their lead. He knows his people:
+    when he sees you in a disguise from close by, the SUSPICION meter under the tracker fills.
+    Halfway, you are told he is looking hard at you; full, they see through you and draw.
+    Keep your distance from him, or keep out of his sight, and it drains.
+  * Being seen doing odd things fills the meter too, in any clothes: running, a gun raised,
+    standing over a body.
+  * Bodies: anyone you put down near you, and any bodyguard you take out, is a body for them
+    to find. Seen going down, the detail draws at once. Found later by a bodyguard or the mark
+    (about 22 m, in sight), the detail goes on ALERT for two minutes: the mark is taken away
+    from the body and settles somewhere new, strangers are warned off from further away, and a
+    police uniform no longer gets you close. A knocked-out bodyguard who comes round raises
+    the alarm himself. A found body costs you SILENT ASSASSIN.
+  * Every minute or so, while all is calm, one bodyguard (never the lead) walks the
+    perimeter on his own for half a minute: the time to take him, and his clothes, unseen.
+  * DEMO MODE, for filming or trying it all out: demo = true at the top of
+    lib\contractor_crew.luau (then save contractor.luau) gives every file but the rooftop ones
+    two bodyguards or more, and one of them walks the perimeter alone about every 20 seconds
+    (with Lucia, the woman of the detail). Set it back to false for the real thing.
+  * The bodyguards are not given guns for now: the first time the game was asked to arm one,
+    it froze. They fight with what they carry. CONFIG.arm in lib\contractor_crew.luau turns
+    arming back on, at your own risk.
+On take-alive files the mark gives up only once the detail is down
+(or never noticed you); the client's crew waits at the meet, with a car where one can be made,
+and takes the mark off your hands. A file with four stars or more leaves you an unlocked
+getaway car (marked on your map) near the body. Should the game not make people on your setup,
+the mark is picked out of the crowd as before and nobody guards them (vise.log says so).
+CONFIG.spawn = false does that on purpose, CONFIG.spawn_cars = false leaves out the cars.
+
+THE RATING: every paid contract gets one, and it decides the pay. SILENT ASSASSIN, the full
+price: nobody alerted, nobody warned you, no body found, nobody but the mark dead (knocked out
+is fine), no wanted level before the kill. PROFESSIONAL, 80%: the detail noticed you, a body
+was found, or a bodyguard died, but no alarm and no police. CONTRACTOR, 60%: an alarm or
+police. BUTCHER, 35%: three bodyguards or more dead. Each bodyguard killed takes 5% more off (at
+most 25%). The shares and extras are at the top of scripts\lib\contractor_rank.luau. The
+app shows the DEBRIEF the next time you open it, and again from RECORD, the last row of the
+first list, which shows your rank: UNKNOWN, ASSET (3 hits), OPERATIVE (8 hits, 1 silent
+assassin), SPECIALIST (15, 3), PHANTOM (25, 6), CICADA (40, 10). The rank is also at the foot.
+
+THE OTHER KINDS OF WORK: each opens once enough HITS files are closed, and each can be taken
+again at 40%. All the files are in scripts\lib\contractor_files.luau (a file's kind is its
+"kind"; the pictures and words of each kind are at the top of lib\contractor_screen.luau).
+
+  Kind                Name             Pays up to Time    Opens after
+  Stealth             THE SLEEPER      $2,000     12 min  from the start
+  Stealth             THE CONFESSOR    $7,000     11 min  file 04
+  Stealth             THE CHEMIST      $16,000    10 min  file 07
+  Kidnapping          THE ACCOUNTANT   $4,000     18 min  file 02
+  Kidnapping          THE NEPHEW       $10,000    18 min  file 05
+  Kidnapping          THE BANKER       $30,000    18 min  file 09
+  Long shot           THE COLUMNIST    $2,500     15 min  file 01   on foot
+  Long shot           THE PLAYBOY      $5,000     15 min  file 03   in a car
+  Long shot           THE SENATOR      $14,000    14 min  file 06   on foot
+  Long shot           THE HEIR         $25,000    14 min  file 08   in a car
+  Drive-by            THE PROMOTER     $3,500     12 min  file 02   2 stars
+  Drive-by            THE RUNNER       $11,000    11 min  file 05   3 stars, armoured
+  Drive-by            THE CAPTAIN      $26,000    10 min  file 08   5 stars, armoured
+  Yacht party         THE FINANCIER    $14,000    20 min  file 03   4 security, 8 guests, a Dibnah
+  Speedboat chase     THE SMUGGLER     $18,000    15 min  file 04   3 security, 1 boat
+  Yacht party         THE PRODUCER     $35,000    20 min  file 06   5 security, 10 guests, a Yakuruna
+  Speedboat chase     THE SPEEDSTER    $45,000    15 min  file 07   5 security, 2 boats
+  Yacht party         THE OLIGARCH     $100,000   20 min  file 09   7 security, 12 guests, a Yakuruna
+
+  * Long shot: go to the marked area and get up high, on foot, within 220 m of the marker and
+    at least 7 m above its street: a rooftop, a balcony, a parking deck. The tracker and
+    LOCATE TARGET say how high you are. Only once you are up there is the mark picked: someone
+    down on the street below. For the "in a car" files the nest waits 12 s for someone in an
+    expensive car and 25 s for someone in any car, then marks someone on foot. As it stands a
+    mark in a car is rare: the game call that looked for passing cars faulted inside the game
+    (11 December 2026, the game went down) and is no longer used, so someone in a car is only
+    found when the search for people answers with them. The mark is 35 to 180 m from you and well below
+    you. The kill counts only from up there: from less than 30 m, or from the street, the
+    contract fails. From 100 m or more it pays 20% more. A mark who gets more than 250 m away
+    is let go and another one is picked. Its numbers are at the top of
+    scripts\lib\contractor_snipe.luau. There are no fixed rooftops: any high place near the
+    marker will do.
+  * What the agency gives you (scripts\lib\contractor_kit.luau, with spawning on): AT SEA, a
+    boat at the nearest water's edge to you, marked on your map (a Seashark for a party, a
+    Speeder 700 GT for a chase, to keep up). Stealth files with a bodyguard detail: our man on
+    the detail waits away from the mark with a spare uniform (marked on your map; he is of your sex,
+    so it fits). Walk up and take it as from a body: the detail takes you for one of them, all
+    but their lead. Then he gives you the intel: each bodyguard is marked on the
+    map until the job is over.
+  * Yacht party: the mark's party on their superyacht out at sea (one yacht: a Calder
+    Dibnah or Yakuruna): guests in swimwear on its decks, security posted round them, and the
+    mark, the only one in a suit (or formal wear), with their bodyguards. Get a boat. Take a
+    guest's clothes, or security's, and nobody looks twice; only what you do gives you away
+    (running, a gun raised, standing over a body, the kill seen). A disguise has its limits:
+    a guest who hangs about right by the mark is noticed, and their lead knows his own
+    security, so don't stand right next to him for long in their clothes. Swimwear is a
+    guest's at any pool or boat party, whoever wore it, your own too: turn up in a bikini
+    or trunks and you are one of the party (SWIMWEAR on screen). A guest keeps away from
+    security all the same: within about 2.5 m of a guard who sees you, he works out in a
+    few seconds that nobody let you in. Kill the mark
+    unseen and nobody ever knows you were there: no police at all. Then get 150 m clear.
+    Aboard in your own clothes, the first guard who sees you warns you off, then they draw.
+    Go loud (security draws on you, or the police get involved while you are aboard) and it
+    is five stars, held at five for two minutes whatever you do, and four more armoured
+    security come up on deck. How the party is made, from about 650 m out: open water is
+    found round the file's spot (off South Beach, off Ocean Beach, South Vice Bay), the yacht
+    is put out, anchored and held still, its decks are read point by point (every level with
+    room to stand), and the people are put on them (anyone who falls in at the start is put
+    back). If the yacht does not come, the other one is tried; if neither does, the
+    contract is void with no penalty.
+  * Speedboat chase: the mark cruises at the wheel of a speedboat (a Speeder 700 GT) with a
+    bodyguard beside them, and one or two boats of armed security follow. Get a fast boat.
+    Once the mark is marked (about 70 m), they see you coming: the mark runs flat out and the
+    security turns on you. Let the mark get 450 m ahead and they got away. Kill them any way
+    you can, then get clear and lose the police as after any hit.
+    vise.log, "contractor: yacht:" lines, says how each step of the work at sea went. The
+    numbers are at the top of scripts\lib\contractor_yacht.luau.
+  * Drive-by: the mark is always on the road, in their own car. Kill them while you are in a
+    car (driving or not): if they go down with you on foot, the contract fails. Then get
+    clear and lose the police as on any hit.
+  * Stealth: kill the mark without being seen. If they fight you, run from you, or any police
+    turn up at any point, the contract is off. If they start getting suspicious, the help box
+    says so once.
+  * Kidnappings & interrogations (take alive): aim at the mark (L2 / LT or the right mouse button) from within 15 m for about
+    a second and they put their hands up. Pull a car up next to them (within 12 m) and they get
+    in; if they're slow, they're put in after 12 s. The meet is then marked 450 to 900 m away,
+    with a path on the satnav. Stop within 15 m of the meet with no police on you: the mark is
+    let out, is "collected", and you're paid. If the mark dies,
+    gets away (80 m), or the time runs out, the contract fails. If the mark gets out on the
+    way, get them back in.
+  * No car waits at the meet any more: finding a parked one used the same game call that
+    faulted (see the long shot), so it was taken out. The game has no way for a script to make
+    new cars or people either.
+
+DISGUISES (scripts\contractor_cover.luau, a script of its own): walk up to someone you have
+knocked out or killed, on foot. From 3.5 m a TAKE DISGUISE prompt floats above them (before the
+game's own OPEN one, which needs you closer): press its button, or hold B, or press in both
+sticks, for 0.7 s. You put on their clothes and the police lose your description: every
+wanted star comes off (a yacht party's five-star hold ends too), and a stealth file's mark does
+not make you. The cover holds until someone sees through it (CONFIG seconds: 0; set a number
+of seconds for a cover that wears off).
+Police clothes keep their own law: stations, impound lots and other restricted ground are open
+to you and officers overlook small crimes, but hurting an officer, or hurting a second person in
+front of the police (within two minutes), blows the cover. A car the police are looking for does
+not blow a cover when no officer sees you get in: it is marked, and the cover holds until an
+officer near you sees you in it (leave the car and it no longer matters).
+Every disguise knows what it is (a police uniform, a guard's, work clothes, airport staff, a
+boat crew, fire gear, a medic's, the military (combat troops and navy pilots), the navy, a workplace's staff: every service person of the game,
+by their model) and who can see through it: the senior ones of its kind (a tactical officer or
+SWAT, the head of security, the site supervisor, a pilot, the captain, a doctor, the manager).
+Where they see you, a suspicion meter fills under the disguise's chip, in a few seconds close up;
+full, the cover is blown. People in the same clothes notice you only when you linger right next
+to them, and anyone of the kind, or the police, when you run, raise a gun or stand over a body
+where they see it (in police clothes only the look counts). Bodyguards keep their own meter.
+Uniforms carry a vehicle keycard (the last line of the disguise's list): police vehicles, military
+vehicles, navy vessels (military vehicles and boats), aircraft for airport staff, boats for a boat
+crew, construction vehicles (forklifts, diggers, bulldozers, cranes, tippers) for work clothes,
+fire trucks, ambulances, security vans; and any vehicle of the workplace whose clothes you wear.
+The vehicle you get into is unlocked, needs no hotwiring and is yours: taking it is no crime. A
+police version of a civilian model (a police Buffalo) opens only when the game says it belongs
+to the police. The cover is blown if you are seen committing a crime
+in the new clothes (a new wanted level), or if a bodyguard detail sees through the disguise and
+draws on you: then the police have your new clothes and the stars you had come back. One body
+gives one disguise. After a disguise goes on, the next one waits 75 seconds: press the prompt
+sooner and a DISGUISE card says how long is left. The key and the buttons are set on the
+app's CONTROLS page; the numbers (stars_off, keep_last, stars_back, cooldown) are in CONFIG
+at the top of that file. A knocked-out body keeps its prompt for as long as it lies there,
+also when you walk off and come back: after a while the game stops saying it is knocked out,
+so the mod remembers who it saw go down (and counts anyone lying still for two seconds).
+  * The rule, as in Hitman: you can only wear the clothes of your own sex. Women's for Lucia,
+    men's for Jason. Everyone you put down gets the prompt; press it over someone of the
+    other sex and a DISGUISE card says you cannot wear their clothes. The same for the few
+    people whose clothes are all one piece (the game lists no garments for them). With bodies
+    of both sexes in reach, the prompt goes to one whose clothes you can wear.
+  * You get their very garments, same cut and colours, over your own body, head and hair. It
+    stays your own character, and nothing of the clothes you wore before stays.
+  * The stars and the cover come only with the clothes: if the game does not take them, the
+    body can be tried again.
+  * Hold B with nobody down near you for 2 s to get your own clothes back.
+  * Disguises need contractor-dress.asi version 6 (loaded when the game starts), and Lucia or
+    Jason as themselves: with the Protagonist Swap mod set to play as someone else (its
+    settings, mods\protagonist-swap.ini), the app says so. Pick Lucia or Jason again in that
+    mod's menu (F5), then save and restart the game: that mod gives the lead the other
+    character's body when the game starts, and switching back in its menu changes only the
+    clothes until the next start.
+
+
+THE QUIET MOVES (scripts\contractor_moves.luau)
+-----------------------------------------------
+ASSASSINATE works on anyone, on a contract or off it. Come up behind someone who has not
+noticed you (not alerted, not fighting or running from you) and the game's prompt shows on
+them, from about two metres. Press its button: you take them in the game's own grab from
+behind, and they go down without a shot. Whoever sees it happen still sees it.
+It does not show: through anything solid (a wall, a door, a car: the game's ray from your chest
+to theirs); where the game does not let you take out a weapon (safe places), not even on a
+contract's people; on the story's people, the game's named characters (lib\contractor_story.luau
+lists their models; a contract never makes one its mark) and anyone the game's own missions
+put in place (the people this mod makes always count as ours); on someone the game would not let
+die once already (the log names their model). CONFIG in contractor_moves.luau has a switch for
+each: walls, no_weapons, story.
+Who sees what is worked out by the mod (lib\contractor_stealth.luau), for the bodyguards, the
+guards and the people who look at a disguise: a view cone (well ahead, less to the sides,
+nothing behind), a line of sight that walls, cars and anything solid stop, and how you move
+(seen from less far standing still or walking slowly, from further running, and a runner is
+heard from behind).
+  * Bushes: with leaves between you and a watcher you are hidden, unless they are within a few
+    metres or you run. A chip, HIDDEN IN THE BUSHES, shows for a few seconds when you get in
+    (off a contract too, so you can tell which bushes count). A low hedge is under the line from
+    a watcher to your chest, so leaves round you count as well: on 3 of 8 sides, at your hips or
+    your chest.
+  * Bodies are seen the same way: behind a wall or in bushes one is not found. To hide one,
+    pick it up the game's own way (its button held over someone who is down), carry it into
+    bushes and put it down. BODY HIDDEN shows when the leaves are enough. Water hides one too:
+    dropped, thrown or fallen in, it is hidden for as long as it is in the water. Picked up
+    again, or out of the water, it can be found again. Only the people the mod follows count: the mark, the guards, and
+    anyone you assassinated.
+  * On a contract, H whistles (RS + D-pad left): the nearest guard within 14 m comes to where
+    you stood. J throws a coin (RS + D-pad right) 12 m the way you look: the guard nearest to
+    where it lands, within 10 m, goes to look. Four seconds between two lures.
+  * F3 (RS + D-pad down) lies you down, and gets you up again. Crawl with the stick. Lying,
+    you are seen from half as far and low walls hide you; with plugins\contractor-prone.asi a
+    gun stays in your hands and works. Its settings: scripts\lib\contractor_prone.luau.
+The keys and numbers are in CONFIG at the top of that file (strike = false makes ASSASSINATE
+drop them at once, with no move). Remove the file to turn the quiet moves off.
+
+The mansion ("A message to the cartel", MANSIONS in the app, $60,000, 25 minutes): a cartel
+boss at home in his mansion in the city, two bodyguards with him, six armed guards round the
+grounds, a pool party of twelve, and his tiger out on the grounds by the pool (the house is
+shut). You are paid once the boss and the tiger are both dead and you are clear. In a guard's
+clothes the whole house takes you for one of theirs, and in swimwear you are one of the
+party; the tiger is not fooled up close. The house is read when you come within
+about 170 m (floors, roofs, the pool); if it cannot be read, the contract is void at no cost.
+The boss keeps a routine, round and round while the house is calm: his office, the pool with
+his guests, a spot by the house on his own, a back room on his own, and the office again
+(35 to 50 seconds at each). One bodyguard goes with him and keeps about 7 m back at the two
+stops he wants to himself; the other stays at the office. Every second guard on the grounds
+walks a beat of three stops and back, the others keep their posts. A found body holds all of
+it until the house is calm again; once the house is loud it is over.
+
+The patron ("A patron of the concert hall", LONG SHOTS in the app, $30,000, 25 minutes): a long
+shot at a place chosen by hand. The objective takes you to Maven Residences, then up to its
+roof (a lift inside goes up): the helipad is the nest. Far below, about 250 m north, the
+walkway by the concert hall fills while you go up: the mark and nine people walking it end to
+end, two of them dressed like him. He has the contract's marker over him; he is also the
+man in the suit who keeps stopping (the others never do), and his round takes him out of your sight and back. Hit
+somebody else and it costs a quarter of the pay; that, or a shot landing near them, and they
+all run: he is gone in 40 seconds. The kill counts from up high only, as any long shot.
+The walkway's shape is read from the game once the mark stands on it; if it cannot be read
+(vise.log says "loose"), everyone walks about near one point instead.
+
+STORY MODE (the chain): one story, played in order, from the bottom of a chain of money,
+blackmail and protection to the top. The app shows it as a ladder of the chapters made so far,
+each one decrypted when you cut the one below it. Each chapter keeps your best run as up to three
+marks (done, professional, silent assassin), and COLD BLOODED if you earned it. The story
+plays like any contract (the same disguises, bodyguards and pay), with the Cicada's texts
+along the way. Chapters also count for your record and rank.
+
+The chapters: 1 THE COURIER (the rooftop bar of Effluvia), 2 THE PATRON (the long shot from
+the helipad of Maven Residences), 3 CARTEL MESSAGE (the mansion: the boss and his tiger) and
+4 THE FINANCIER (the party on his yacht). Chapters 2 to 4 were contracts: they moved to STORY
+MODE, and whatever you had done of them stays done. MANSIONS is no longer a kind of contract,
+since its one house is chapter 3 now.
+
+Chapter 1, the courier ("A courier with a habit", $15,000, 30 minutes): a courier who carries
+uncut stones drinks every night at the rooftop bar of Effluvia, with one bodyguard, two of
+security and a crowd of ten. First get a parachute from Ammu-Nation (it is the one quick way
+off that roof): the nearest one is marked, with the pink route going there. If the cash you carry
+there is under $1,000, the Cicada fronts the rest, and it comes off your fee. Then go up to
+the bar. He keeps a round there like the mansion's boss. Once he knows (the bar goes loud, his
+bodyguard draws, or you aim at him from within about 30 m) he does not run, there is nowhere
+to go: he is scared and puts his hands up where he stands. Face to face with him (within about
+3.5 m) he goes down and begs; what he says is the objective line. Kill him then for the COLD
+BLOODED bonus (+10%). The roof is read when you come within about 170 m.
+
+Every contract's area (the pink circle on the map) has the game's route going to it, in pink.
+A waypoint of your own takes over while you have one; once you clear it or reach it, the pink
+route to the contract comes back. It is gone when the contract ends.
+
+WHAT IT STANDS ON, AND WHAT IT CANNOT DO
+----------------------------------------
+  * It needs a helper plugin, which comes with this install as plugins\contractor-helper.dll.
+    It is the Drug Dealer mod's plugin (drug-inv.asi) under a name of the Contractor's own, so
+    that neither mod's installer ever touches the other's file. Only one copy may run: with
+    the Drug Dealer mod installed, its drug-inv.asi serves both mods; without it,
+    contractor-pay.asi loads contractor-helper.dll when the game starts (contractor-pay.log
+    says which, on a line starting "helper:"). The plugin draws the app into the
+    phone's own screen, the way that mod's TRAP app is drawn; it reads the controller (VISE
+    sees no controller in this setup, so RB / R1 works only through it); it draws the satnav
+    path (route number 3; the Drug Dealer mod uses 1 and 2); and it pays you.
+    Without it the phone's screen goes blank while the app is open, and only Q opens it.
+  * It is not an icon on the phone's home screen: VISE 0.3.2 cannot add one.
+  * The pay goes into Buckme through plugins\contractor-pay.asi, the Contractor's own small
+    plugin (source in the install folder, under "source"). Version 8 has the game make a real
+    payment: when the helper makes its cash add for the pay, the plugin has the game's own
+    routine put it in your Buckme slot (006854cf) instead of your pocket, as a transaction like
+    any other, so the game knows about it. It does this only while the helper and the game are
+    the builds it was written from (it checks their bytes), and contractor-pay.log says
+    "real payments are on" at the start when it will.
+    If the game will not take the payment, the plugin does what it did before: it finds your
+    Buckme stack in the game's memory and changes the amount (the figure in the HUD corner then
+    follows only when the game itself next uses Buckme, ordering a ScooterBros ride for one).
+    Either way it keeps the pay only if the game's own cash list then shows it, and logs every
+    step. If it can't be sure, or pay_to_buckme = false, the helper pays cash.
+    The game does not keep a Buckme balance over $15,000 between starts here: every start it is
+    back at $15,000. So the plugin keeps what the Contractor has paid into Buckme
+    (contractor-pay.ledger) and pays it in again at each start. cash_cut in CONFIG sends a
+    share of each payout as cash instead, which the game's saves do keep.
+    If a real payment ever faults, the plugin turns them off (contractor-pay.native says
+    "failed" or "trying"); delete that file to let it try again.
+    If it does not arrive, what you earn is kept on a tab (it is saved) and asked for again
+    each time you open the app.
+  * With VISE's overlay on (enable_overlay = true in vise.ini) a small tracker shows the
+    contract on screen while the app is closed; hud = false in contractor.luau turns it off.
+    This install starts with the overlay off: it is VISE drawing into the runner's picture,
+    and that has not been tried on VODKA. Tracker-Overlay-On.cmd in the install folder turns
+    it on, Tracker-Overlay-Off.cmd off again (the game must be closed). Without it the app
+    itself, LOCATE TARGET and the messages say the same things.
+  * A script cannot make the mark: they are picked from the people the game has at the spot.
+    vise.log says how each way of looking went ("contractor: finder ...").
+  * If the game does not say whether its phone is out, the app opens with F2 instead.
+
+
+FILES
+-----
+  scripts\contractor.luau              the mod (its settings are at its top)
+  scripts\lib\contractor_font.luau     the letters the app is drawn with
+  scripts\lib\contractor_files.luau    every file, of every kind
+  scripts\lib\contractor_snipe.luau    the long shots: the nest, the mark below it, the shot
+  scripts\lib\contractor_stage.luau    a long shot at a place chosen by hand: the helipad and the walkway
+  scripts\lib\contractor_yacht.luau    work at sea: the yacht, its decks, the party, going loud; the chases
+  scripts\lib\contractor_kit.luau      what the agency gives you: the boat, the inside man, the intel
+  scripts\lib\contractor_tile.luau     the app's tile on the phone's home screen
+  scripts\lib\contractor_carlist.luau  the app's list in a vehicle, which leaves you the driving
+  scripts\lib\contractor_stealth.luau  who sees what: view cones, walls, bushes
+  scripts\lib\contractor_mansion.luau  the mansion: reading the house, its people, the tiger
+  scripts\lib\contractor_routine.luau  people who keep a routine: the boss's day, the guards' beats
+  scripts\contractor_moves.luau        the quiet moves: ASSASSINATE, the whistle, the coin, hiding a body
+  scripts\lib\contractor_screen.luau   the app's pages and the drawing into the phone
+  scripts\lib\contractor_crew.luau     the marks, bodyguards, crews and cars it makes
+  scripts\lib\contractor_story.luau    the story's named characters, never assassinated or marked
+  scripts\lib\contractor_rank.luau     the ratings and the ranks
+  scripts\lib\contractor_icon.png      the app's tile on the phone's home screen
+  plugins\contractor-dress.asi         puts a body's clothes on you (Lucia and Jason)
+  scripts\contractor_cover.luau        cover taken from a body (remove it to turn that off)
+  scripts\contractor.readme.txt        this file
+  scripts\.data\contractor.json        your progress (delete it to start over)
+  plugins\contractor-helper.dll        the helper plugin (the Drug Dealer mod's, see above)
+
+VISE takes a script or library of at most 65536 bytes under an older vise.ini; contractor.luau
+is about 60100, so new things go into lib\ files or scripts of their own.
+
+Edit CONFIG in contractor.luau and save: it reloads while the game runs. After editing a file
+in lib\, change and save contractor.luau as well (VISE reloads a script only when its own
+text changes). Close the app first: a list left open by a reload stays on screen.
+
+
+IF SOMETHING DOES NOT SHOW
+--------------------------
+Look in vise.log for lines that start with "contractor:".
+  * No "contractor: loaded" line: the script did not load; the line above says why.
+  * "the app is on the phone's screen" but the screen is blank: the helper did not load
+    (look for "drug_inv" lines near the top of vise.log, and "helper:" in contractor-pay.log).
+  * "the game's list would not open": the app's rows could not be shown; the line says why.
+  * "finder closest: ..." after you reach the area: how looking for the mark went.

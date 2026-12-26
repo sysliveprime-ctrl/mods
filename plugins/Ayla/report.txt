@@ -1,0 +1,252 @@
+=== Ayla 0.11.4, spots: 14798, categories: 77
+game build: 1.0.2.1, VISE plugin version: 1.10
+--- at start, some mods may load later
+system: Windows 11 build 26300, memory 31 GB, free 4 GB
+runner: vodka-continued.exe
+mod file: plugins\Ayla.asi
+running on: VISE
+loaders and mods (+ running, - not running):
+  + ViceHook.dll  0.31.0.0  2961 KB
+  + vise_core.dll  4056 KB
+  + xinput1_4.dll  146 KB
+  + plugins\!!OneBind.asi  1445 KB
+  + plugins\00_IncreasedStashBagSize.asi  134 KB
+  + plugins\AutoIndicators.asi  181 KB
+  + plugins\AVURKeyless.asi  258 KB
+  + plugins\Ayla.asi  1431 KB
+  - plugins\BetterSpeedometer.asi  510 KB
+  - plugins\bhm-alarm-guard.asi  168 KB
+  - plugins\contractor-dress.asi  198 KB
+  - plugins\contractor-helper.dll  292 KB
+  - plugins\contractor-pay.asi  231 KB
+  - plugins\contractor-prone.asi  162 KB
+  - plugins\FairProfile.asi  208 KB
+  - plugins\fr-keep-input.asi  211 KB
+  - plugins\Kerosene.asi  7865 KB
+  - plugins\kz-visf-bridge.asi  235 KB
+  - plugins\patchbay-panel.asi  460 KB
+  - plugins\phone-kit.asi  147 KB
+  - plugins\phone-tune.asi  104 KB
+  - plugins\ProneRestored.asi  225 KB
+  - plugins\RealisticDamage.asi  207 KB
+  - plugins\RealisticTrunks.asi  288 KB
+  - plugins\rubber_items.asi  71 KB
+  - plugins\SmoothPedals.asi  1195 KB
+  - plugins\swipe-partner.asi  166 KB
+  - plugins\swipe-screen.asi  214 KB
+  - plugins\ViceDealerships.asi  186 KB
+  - plugins\ViceEditor.asi  1328 KB
+  - plugins\ViceJS.asi  1642 KB
+  - plugins\ViceLua.asi  2928 KB
+  - plugins\ViceLuau.asi  3168 KB
+  - plugins\ViceMenu.asi  6408 KB
+  - plugins\ViceModSdk.asi  200 KB
+  - plugins\vise-luau.asi  2134 KB
+  - plugins\vise-menu.asi  6428 KB
+  - plugins\vise-mnk.asi  348 KB
+  - plugins\vise-textures.asi  367 KB
+  - plugins\vise-vfs.asi  966 KB
+  - plugins\weight-tap.asi  168 KB
+  - plugins\yandaxi-locale.asi  164 KB
+  + mods\homestead.dll  38414 KB
+  + mods\Motels.dll  497 KB
+  + mods\PhoneUnlock.asi  239 KB
+  + mods\vicerpf_mods.dll  220 KB
+  + mods\visf.dll  2901 KB
+  + mods\VODKA-CarPacks.dll  79 KB
+  + mods\yandex-radio.dll  933 KB
+  - scripts\bhm.luau  181 KB
+  - scripts\BurnoutSmokeV8.luau  12 KB
+  - scripts\calmer_npc_vehicle_reactions.luau  8 KB
+  - scripts\contractor.luau  70 KB
+  - scripts\contractor_cover.luau  79 KB
+  - scripts\contractor_moves.luau  38 KB
+  - scripts\dirty_work.luau  287 KB
+  - scripts\fishing_business_v020_inventory.luau  113 KB
+  - scripts\leonida_films.luau  161 KB
+  - scripts\mobile_tuning_network.luau  54 KB
+  - scripts\OneBind.luau  4 KB
+  - scripts\open_access.luau  62 KB
+  - scripts\patchbay.luau  260 KB
+  - scripts\phone_kit_runtime.luau  18 KB
+  - scripts\phone_paging_diagnostics.luau  2 KB
+  - scripts\real_apps_vi.luau  6 KB
+  - scripts\real_south_florida.luau  12 KB
+  - scripts\rubber_bullets.luau  34 KB
+  - scripts\swipe.luau  6 KB
+  - scripts\the_big_w.luau  70 KB
+  - scripts\yandaxi.luau  32 KB
+game thread: running, waiting for the character
+icon veh_sport.png: VISE refused (out_of_memory)
+icon veh_muscle.png: VISE refused (out_of_memory)
+icon veh_car.png: VISE refused (out_of_memory)
+icon veh_bike.png: VISE refused (out_of_memory)
+icon veh_boat.png: VISE refused (out_of_memory)
+icon veh_air.png: VISE refused (out_of_memory)
+custom icons: 57 of 63
+screen: 2560 x 1440, panel ready
+character found after 0 s
+--- in the game
+system: Windows 11 build 26300, memory 31 GB, free 15 GB
+runner: vodka-continued.exe
+mod file: plugins\Ayla.asi
+running on: VISE + Kerosene 0.14.5.0 + VISE Menu + ViceMenu 0.31.0.0
+loaders and mods (+ running, - not running):
+  + ViceHook.dll  0.31.0.0  2961 KB
+  + vise_core.dll  4056 KB
+  + xinput1_4.dll  146 KB
+  + plugins\!!OneBind.asi  1445 KB
+  + plugins\00_IncreasedStashBagSize.asi  134 KB
+  + plugins\AutoIndicators.asi  181 KB
+  + plugins\AVURKeyless.asi  258 KB
+  + plugins\Ayla.asi  1431 KB
+  + plugins\BetterSpeedometer.asi  510 KB
+  + plugins\bhm-alarm-guard.asi  168 KB
+  + plugins\contractor-dress.asi  198 KB
+  + plugins\contractor-helper.dll  292 KB
+  + plugins\contractor-pay.asi  231 KB
+  + plugins\contractor-prone.asi  162 KB
+  + plugins\FairProfile.asi  208 KB
+  + plugins\fr-keep-input.asi  211 KB
+  + plugins\Kerosene.asi  0.14.5.0  7865 KB
+  + plugins\kz-visf-bridge.asi  235 KB
+  + plugins\patchbay-panel.asi  460 KB
+  + plugins\phone-kit.asi  147 KB
+  + plugins\phone-tune.asi  104 KB
+  + plugins\ProneRestored.asi  225 KB
+  + plugins\RealisticDamage.asi  207 KB
+  + plugins\RealisticTrunks.asi  288 KB
+  + plugins\rubber_items.asi  71 KB
+  + plugins\SmoothPedals.asi  1195 KB
+  + plugins\swipe-partner.asi  166 KB
+  + plugins\swipe-screen.asi  214 KB
+  + plugins\ViceDealerships.asi  186 KB
+  + plugins\ViceEditor.asi  1328 KB
+  + plugins\ViceJS.asi  1642 KB
+  + plugins\ViceLua.asi  2928 KB
+  + plugins\ViceLuau.asi  3168 KB
+  + plugins\ViceMenu.asi  0.31.0.0  6408 KB
+  + plugins\ViceModSdk.asi  200 KB
+  + plugins\vise-luau.asi  2134 KB
+  + plugins\vise-menu.asi  6428 KB
+  + plugins\vise-mnk.asi  348 KB
+  + plugins\vise-textures.asi  367 KB
+  + plugins\vise-vfs.asi  966 KB
+  + plugins\weight-tap.asi  168 KB
+  + plugins\yandaxi-locale.asi  164 KB
+  + mods\homestead.dll  38414 KB
+  + mods\Motels.dll  497 KB
+  + mods\PhoneUnlock.asi  239 KB
+  + mods\vicerpf_mods.dll  220 KB
+  + mods\visf.dll  2901 KB
+  + mods\VODKA-CarPacks.dll  79 KB
+  + mods\yandex-radio.dll  933 KB
+  - scripts\bhm.luau  181 KB
+  - scripts\BurnoutSmokeV8.luau  12 KB
+  - scripts\calmer_npc_vehicle_reactions.luau  8 KB
+  - scripts\contractor.luau  70 KB
+  - scripts\contractor_cover.luau  79 KB
+  - scripts\contractor_moves.luau  38 KB
+  - scripts\dirty_work.luau  287 KB
+  - scripts\fishing_business_v020_inventory.luau  113 KB
+  - scripts\leonida_films.luau  161 KB
+  - scripts\mobile_tuning_network.luau  54 KB
+  - scripts\OneBind.luau  4 KB
+  - scripts\open_access.luau  62 KB
+  - scripts\patchbay.luau  260 KB
+  - scripts\phone_kit_runtime.luau  18 KB
+  - scripts\phone_paging_diagnostics.luau  2 KB
+  - scripts\real_apps_vi.luau  6 KB
+  - scripts\real_south_florida.luau  12 KB
+  - scripts\rubber_bullets.luau  34 KB
+  - scripts\swipe.luau  6 KB
+  - scripts\the_big_w.luau  70 KB
+  - scripts\yandaxi.luau  32 KB
+  + packages\atm_mod\plugins\atm-mod.asi  0 KB
+problems: none found
+settings: menu key N, mark key J, range 250 m, categories on 77 of 77, menu bottom
+unknown game icon 0x72D47255 / 0xD54799BB near robs -1764.18 -2215.41 5.71
+unknown game icon 0x99514BBE / 0xD54799BB near atmt -2131.66 -5519.32 4.06
+unknown game icon 0x881D1193 / 0xD54799BB near atmt -2596.18 -3192.26 8.06
+unknown game icon 0x944EC65D / 0xD54799BB near atmt -2543.46 -3318.90 8.50
+already on the game's map (96 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 1 of 10; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140;
+Kerosene page: ok, Kerosene 0.14.5-alpha
+unknown game icon 0x00000000 / 0xD54799BB near atmt -2596.18 -3192.26 8.06
+unknown game icon 0x9386A142 / 0xD54799BB near den 489.20 1212.50 3.00
+unknown game icon 0xECC8E234 / 0xD54799BB near jewe -3174.11 -6665.40 3.97
+already on the game's map (129 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140;
+found in the game: Trading cards 1 of 482; Flamingos 0 of 125; Doubloons 0 of 99; Kenton's treasures 0 of 49; Meteorites 0 of 312; Magazines 6 of 109; Hairstyle magazines 0 of 28; Street art 0 of 117; WAiNK spots 1 of 108; Luxury watches 0 of 33; Underwater 1 of 33; Other collectibles 0 of 14;
+unknown game icon 0xC9A8F541 / 0xD54799BB near robs -2783.26 4566.67 24.69
+range 250 m: requested 92, placed 92, alive after 3 s: 92, refused 0, average 37 fps, worst frame 34 ms
+keys: VISE sends them
+range 250 m: requested 37, placed 37, alive after 3 s: 37, refused 0, average 38 fps, worst frame 250 ms
+keys: VISE does not send them, taken from Kerosene
+sync button: 74 found, 74 before
+range 250 m: requested 37, placed 37, alive after 3 s: 37, refused 0, average 46 fps, worst frame 23 ms
+range 50 m: requested 8, placed 8, alive after 3 s: 8, refused 0, average 46 fps, worst frame 24 ms
+language: ru
+range 50 m: requested 8, placed 8, alive after 3 s: 8, refused 0, average 46 fps, worst frame 24 ms
+sync button: 74 found, 74 before
+range 50 m: requested 10, placed 10, alive after 3 s: 10, refused 0, average 46 fps, worst frame 24 ms
+range 50 m: requested 9, placed 9, alive after 3 s: 9, refused 0, average 46 fps, worst frame 23 ms
+range 50 m: requested 8, placed 8, alive after 3 s: 8, refused 0, average 44 fps, worst frame 250 ms
+marked: mags -2350.70 -5517.65 5.47
+marked: medi -2348.00 -5517.20 4.97
+marked: mags -2348.92 -5526.09 6.73
+marked: mags -2346.91 -5527.90 6.78
+range 50 m: requested 4, placed 4, alive after 3 s: 4, refused 0, average 35 fps, worst frame 31 ms
+range 50 m: requested 4, placed 4, alive after 3 s: 4, refused 0, average 35 fps, worst frame 31 ms
+range 100 m: requested 9, placed 9, alive after 3 s: 9, refused 0, average 35 fps, worst frame 31 ms
+marked: hoop -2346.21 -5527.25 4.93
+marked: mags -2348.54 -5521.20 1.85
+unknown game icon 0x8514E071 / 0xD54799BB near crix -2005.59 -5708.35 2.94
+marked: ybox -2699.71 -6194.72 5.48
+unknown game icon 0x682549AA / 0xD54799BB near robs -2804.75 -6301.01 5.13
+unknown game icon 0xF2B1EE77 / 0xD54799BB near robs -2804.75 -6301.01 5.13
+already on the game's map (144 game markers): Criminal dens 2 of 42; Store robberies 13 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140;
+marked: robs -2804.75 -6301.01 5.13
+unknown game icon 0x1524541F / 0xD54799BB near robs -2804.75 -6301.01 5.13
+already on the game's map (129 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140;
+unknown game icon 0xB1E8F755 / 0xD54799BB near robs -2804.75 -6301.01 5.13
+marked: ybox -2816.55 -6286.70 4.13
+marked: weap -2850.82 -6240.38 5.33
+the game says found: flam -3000.03 -6317.22 0.02
+the game says found: unde -3006.34 -6280.94 -5.50
+the game says found: mete -3003.21 -6284.17 -6.60
+unknown game icon 0x64B67C65 / 0xD54799BB near jewe -3174.11 -6665.40 3.97
+already on the game's map (136 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 7 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140;
+already on the game's map (138 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140;
+unknown game icon 0xBF2A6939 / 0xD54799BB near jewe -3174.11 -6665.40 3.97
+unknown game icon 0xF8C8A815 / 0xD54799BB near jewe -3174.11 -6665.40 3.97
+already on the game's map (134 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 5 of 29; Electronics 1 of 18; Bars 3 of 140;
+already on the game's map (134 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140;
+unknown game icon 0x9E25E68D / 0xD54799BB near robs -2005.04 -5332.97 6.39
+already on the game's map (120 game markers): Store robberies 14 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140;
+already on the game's map (117 game markers): Store robberies 14 of 131; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140;
+already on the game's map (132 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140;
+the game says found: colx -1941.57 -5485.91 1.33
+marked: bus -1970.33 -5373.44 4.55
+already on the game's map (134 game markers): Criminal dens 2 of 42; Store robberies 13 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140;
+already on the game's map (133 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140;
+the game says found: cards -2017.33 -5350.76 10.74
+marked: pump -2018.79 -5349.94 5.30
+marked: ybox -2405.27 -5597.77 3.56
+the game says found: cards -2392.06 -5576.97 3.74
+marked: hoop -2346.21 -5527.26 4.93
+already on the game's map (131 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 1 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140;
+already on the game's map (132 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140;
+already on the game's map (134 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140; Races 1 of 48;
+already on the game's map (126 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140;
+already on the game's map (134 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140; Races 1 of 48;
+unknown game icon 0xE5981006 / 0xD54799BB near atmt -2596.18 -3192.26 8.06
+already on the game's map (164 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Bars 3 of 140; Races 1 of 48;
+already on the game's map (165 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140; Races 1 of 48;
+already on the game's map (120 game markers): Store robberies 14 of 131; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140;
+marked: cards -2244.14 -5266.12 2.96
+the game says found: cards -2244.14 -5266.12 2.96
+marked: club -2246.50 -5273.79 4.22
+marked: pool -2254.70 -5279.61 4.00
+marked: arca -2250.30 -5266.30 4.10
+already on the game's map (135 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 1 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140; Races 1 of 48;
+already on the game's map (143 game markers): Criminal dens 2 of 42; Store robberies 14 of 131; Contacts & fences 2 of 10; Garages 9 of 21; Mod shops 4 of 16; Pay 'n' Spray 2 of 19; Gas stations 5 of 57; Car washes 1 of 6; Single gas pumps 5 of 386; Gun stores 4 of 26; Clothing & shoes 8 of 87; Hair & tattoos 6 of 29; Electronics 1 of 18; Bars 3 of 140; Races 1 of 48;
+marked: weap -2361.13 -5543.96 2.20

@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "ui": {
+    "theme": 4,
+    "pos_x": 0.0240,
+    "pos_y": 0.0360,
+    "width": 0.2250,
+    "ui_scale": 0.85,
+    "font_scale": 1.00,
+    "menu_opacity": 0.95,
+    "toggle_vk": 45,
+    "picture_previews": true,
+    "show_telemetry_hud": false,
+    "show_perf_hud": false,
+    "gamepad_enabled": true,
+    "gamepad_combo": 0,
+    "sound_haptics": true,
+    "live_hover_previews": true,
+    "pause_quit_row": false,
+    "save_warning_mode": "Temporary",
+    "language": "ru"
+  },
+  "tuning": {
+    "speedometer_enabled": false,
+    "speed_use_mph": false,
+    "fast_run_mult": 1.00,
+    "super_jump": false,
+    "boost_speed": 70.0,
+    "longarm_carry_limit": 2,
+    "noclip_speed": 35.0,
+    "freecam_speed": 30.0,
+    "save_toggles": true,
+    "save_protection": true,
+    "godmode": false,
+    "never_wanted": false,
+    "infinite_ammo": false,
+    "infinite_focus": false,
+    "vehicle_godmode": false,
+    "seatbelt": false,
+    "noclip_hotkey_vk": 0,
+    "freecam_hotkey_vk": 0,
+    "waypoint_tp_hotkey_vk": 0,
+    "heal_hotkey_vk": 0,
+    "firstperson_hotkey_vk": 0,
+    "criminal_profile_lock": false,
+    "criminal_profile_lock_key": 0,
+    "criminal_profile_lock_value": 0.00,
+    "criminal_profile_lock_condition": 0,
+    "criminal_profile_character": 0
+  },
+  "row_key_bindings": {
+    "enabled": false,
+    "items": []
+  },
+  "bookmarks": [
+  ]
+}

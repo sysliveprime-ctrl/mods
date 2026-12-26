@@ -1,0 +1,11 @@
+﻿{
+    "id":  "phoneunlock",
+    "title":  "Phone Unlock",
+    "version":  "1.0.0",
+    "packages":  [
+                     "phoneunlock"
+                 ],
+    "files":  [
+                  "PhoneUnlock.asi"
+              ]
+}
